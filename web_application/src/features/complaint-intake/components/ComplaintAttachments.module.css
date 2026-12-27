@@ -1,1 +1,128 @@
-/* مؤجل إلى Sprint 3 (تقديم الشكوى): تقديم الشكوى ونموذجها ومرفقاتها (FR-09، FR-10، FR-30). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+/* The files of a complaint (FR-30): the picker of the submission form, and the list in the complaint panel. */
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.pickerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The real file input: kept for the browser's file dialog, never shown (the button opens it). */
+.fileInput {
+  display: none;
+}
+
+.files {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--card);
+}
+
+.fileIcon {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+
+.fileText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+/* A file name may be long and has no spaces: it is cut with an ellipsis, the full name stays in the title. */
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileNameButton {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fileNameButton:hover {
+  text-decoration: underline;
+}
+
+.fileMeta {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.fileActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sectionHeader h2 {
+  margin: 0;
+}
+
+.none {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.problems {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.confirmText {
+  margin: 0;
+}

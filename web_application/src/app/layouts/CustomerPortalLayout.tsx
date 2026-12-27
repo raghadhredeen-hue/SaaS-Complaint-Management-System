@@ -1,11 +1,11 @@
-import { UserRound } from "lucide-react";
+import { ClipboardList, FilePlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { AreaFrame } from "./AreaFrame";
 import { useTenantAreaIdentity } from "./areaIdentity";
 import { NavigationLink } from "./NavigationLink";
 
-/** Customer area. Sprint 1 (account management): my profile; their complaints and a new complaint return with Sprints 3 and 5. */
+/** Customer area: their complaints and a new complaint. */
 export function CustomerPortalLayout() {
   const { t } = useTranslation();
   const identity = useTenantAreaIdentity();
@@ -14,7 +14,8 @@ export function CustomerPortalLayout() {
       identity={identity}
       navigationLinks={
         <>
-          <NavigationLink to="/my-profile" icon={UserRound} label={t("layout.myProfile")} />
+          <NavigationLink to="/my-complaints" icon={ClipboardList} label={t("layout.myComplaints")} end />
+          <NavigationLink to="/my-complaints/new" icon={FilePlus} label={t("layout.newComplaint")} />
         </>
       }
     />

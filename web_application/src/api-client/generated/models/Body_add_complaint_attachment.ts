@@ -1,2 +1,8 @@
-// مؤجل إلى Sprint 3 (تقديم الشكوى): نوع مولَّد من OpenAPI يخص المرفقات (FR-30). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export type Body_add_complaint_attachment = {
+    file: string;
+};
+

@@ -1,4 +1,6 @@
 import {
+  $ComplaintFormFieldInput,
+  $ComplaintSubmissionRequest,
   $ComplaintTypeDefinitionRequest,
   $DepartmentDefinitionRequest,
   $EmployeeAccountCreationRequest,
@@ -14,8 +16,8 @@ import {
  * Core Service defines each limit once; the UI never repeats the numbers, so a
  * changed limit reaches the forms with the next `npm run generate-api-client`.
  *
- * Sprint 2 (platform administration and tenant setup): the limits of the account, plan, department and complaint
- * type forms. The other forms' limits return with their schemas (Sprints 3 to 6).
+ * Sprint 3 (complaint submission): the limits of the account, plan, department, complaint type, complaint and form
+ * builder forms. The other forms' limits return with their schemas (Sprints 4 to 6).
  */
 type FieldSchema = {
   readonly maxLength?: number;
@@ -47,4 +49,7 @@ export const fieldLimits = {
   subscriptionPlanName: maximumLengthOf($SubscriptionPlanDefinitionRequest.properties.name_ar),
   planLimitMaximum: maximumOf($SubscriptionPlanDefinitionRequest.properties.max_active_employee_accounts),
   rejectionReason: maximumLengthOf($TenantRegistrationRejectionRequest.properties.reason),
+  complaintTitle: maximumLengthOf($ComplaintSubmissionRequest.properties.complaint_title),
+  complaintDescription: maximumLengthOf($ComplaintSubmissionRequest.properties.complaint_description),
+  formFieldLabel: maximumLengthOf($ComplaintFormFieldInput.properties.label_ar),
 };

@@ -1,1 +1,40 @@
-/* مؤجل إلى Sprint 3 (تقديم الشكوى): تقديم الشكوى ونموذجها ومرفقاتها (FR-09، FR-10، FR-30). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+/* The complaint form builder (FR-09): the fixed fields, the editable ones, then add and publish. */
+.version {
+  margin-block: var(--space-1) 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.fixedFields {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-xl);
+  color: var(--muted-foreground);
+}
+
+.fixedFieldsLabel {
+  font-size: var(--font-size-small);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.hint {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}

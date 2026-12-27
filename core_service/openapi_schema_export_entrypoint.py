@@ -14,6 +14,7 @@ PLACEHOLDER_SETTINGS = ApplicationSettings(
     directory_database_url="postgresql+psycopg://placeholder/directory",
     tenant_database_url_template="postgresql+psycopg://placeholder/{database_name}",
     access_token_signing_key="placeholder-signing-key-used-only-for-the-schema",
+    document_database_url="mongodb://placeholder:27017",  # the client connects on first use: never here
 )
 
 

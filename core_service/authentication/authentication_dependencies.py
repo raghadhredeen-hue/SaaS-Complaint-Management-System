@@ -7,6 +7,7 @@ from fastapi import Depends, Request
 from core_service.authentication.access_token_dependency import get_access_token_issuance
 from core_service.authentication.access_token_issuance import AccessTokenIssuance
 from core_service.authentication.account_permission_codes import AccountPermissionCodes
+from core_service.authentication.complaint_visibility_scope import ComplaintVisibilityCheck
 from core_service.authentication.login_attempt_limit import LoginAttemptLimit
 from core_service.authentication.password_change import PasswordChange
 from core_service.authentication.password_reset import PasswordReset
@@ -35,6 +36,9 @@ from core_service.repositories.authentication.user_account_repository_protocols 
     AccountDisplayNameReader,
     ActiveUserAccountReader,
     EmployeeAccountReader,
+)
+from core_service.repositories.complaint_lifecycle.complaint_record_repository import (
+    SqlAlchemyComplaintRecordRepository,
 )
 from core_service.repositories.tenant_database_session import TenantDatabaseSession, get_domain_event_dispatcher
 from core_service.repositories.tenant_setup.department_repository import SqlAlchemyDepartmentRepository
@@ -71,6 +75,10 @@ def get_role_management(tenant_database_session: TenantDatabaseSession) -> RoleM
 
 def get_account_display_name_reader(tenant_database_session: TenantDatabaseSession) -> AccountDisplayNameReader:
     return SqlAlchemyUserAccountRepository(tenant_database_session)
+
+
+def get_complaint_visibility_check(tenant_database_session: TenantDatabaseSession) -> ComplaintVisibilityCheck:
+    return ComplaintVisibilityCheck(SqlAlchemyComplaintRecordRepository(tenant_database_session))
 
 
 def get_user_account_login(

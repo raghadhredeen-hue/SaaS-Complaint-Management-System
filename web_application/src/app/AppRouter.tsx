@@ -8,6 +8,9 @@ import { PasswordResetConfirmationPage } from "../authentication/pages/PasswordR
 import { PasswordResetRequestPage } from "../authentication/pages/PasswordResetRequestPage";
 import { TenantLoginPage } from "../authentication/pages/TenantLoginPage";
 import { TenantRegistrationPage } from "../authentication/pages/TenantRegistrationPage";
+import { ComplaintFormBuilderPage } from "../features/complaint-intake/pages/ComplaintFormBuilderPage";
+import { ComplaintSubmissionPage } from "../features/complaint-intake/pages/ComplaintSubmissionPage";
+import { CustomerComplaintsListPage } from "../features/complaint-search-and-reporting/pages/CustomerComplaintsListPage";
 import { PlatformDashboardPage } from "../features/platform-administration/pages/PlatformDashboardPage";
 import { PlatformLoginPage } from "../features/platform-administration/pages/PlatformLoginPage";
 import { PlatformSetupPage } from "../features/platform-administration/pages/PlatformSetupPage";
@@ -33,11 +36,10 @@ import {
 /**
  * Every route of the app (SOURCE_CODE_LAYOUT section 8).
  *
- * Sprint 2 (platform administration and tenant setup): the pages of Sprint 1 (login, registration, password
- * recovery, my profile, employees, roles, the platform's organizations) with the platform's dashboard and
- * subscription plans, and the organization's profile, look, departments and complaint types. The other pages return
- * with their sprints (3 to 6); the platform opens on its dashboard again, the workspace and the customer area still
- * on my profile.
+ * Sprint 3 (complaint submission): the pages of Sprints 1 and 2 (login, registration, password recovery, my profile,
+ * employees, roles, the platform's organizations, dashboard and plans, the organization's profile, look, departments
+ * and complaint types) with the customer's complaints, a new complaint and the complaint form. The other pages return
+ * with their sprints (4 to 6); the customer area opens on their complaints again, the workspace still on my profile.
  */
 export function AppRouter() {
   return (
@@ -67,8 +69,10 @@ export function AppRouter() {
           <Route path="subscription-plans" element={<SubscriptionPlansPage />} />
         </Route>
 
-        {/* No path of its own: the customer area holds the customer's profile. */}
+        {/* No path of its own: the customer area holds its complaints and its profile. */}
         <Route element={<RequireAuthenticatedAccount accountTypes={[AccountType.CUSTOMER]}><CustomerPortalLayout /></RequireAuthenticatedAccount>}>
+          <Route path="/my-complaints" element={<CustomerComplaintsListPage />} />
+          <Route path="/my-complaints/new" element={<ComplaintSubmissionPage />} />
           <Route path="/my-profile" element={<ProfilePage />} />
         </Route>
 
@@ -103,6 +107,10 @@ export function AppRouter() {
           <Route
             path="settings/roles"
             element={<RequirePermission permissionCode={PermissionCode.ROLES_MANAGE}><RolesAndPermissionsPage /></RequirePermission>}
+          />
+          <Route
+            path="settings/complaint-form"
+            element={<RequirePermission permissionCode={PermissionCode.COMPLAINT_FORM_MANAGE}><ComplaintFormBuilderPage /></RequirePermission>}
           />
         </Route>
 

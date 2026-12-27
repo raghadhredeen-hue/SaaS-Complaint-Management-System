@@ -1,8 +1,4 @@
-"""`ComplaintTypeSelection`: the types a customer may choose are the active types of active departments (D17).
-
-Sprint 2 (platform administration and tenant setup): the list only; checking the chosen type at submission, and
-its tests, return with Sprint 3.
-"""
+"""`ComplaintTypeSelection`: the types a customer may choose are the active types of active departments (D17)."""
 
 from uuid import uuid4
 
@@ -11,6 +7,7 @@ import pytest
 from core_service.tenant_setup.complaint_type import ComplaintType
 from core_service.tenant_setup.complaint_type_selection import ComplaintTypeSelection
 from core_service.tenant_setup.department import Department
+from core_service.tenant_setup.tenant_setup_domain_errors import ComplaintTypeNotSelectable
 from core_service.tests.in_memory_repositories.in_memory_complaint_type_repository import InMemoryComplaintTypeRepository
 from core_service.tests.in_memory_repositories.in_memory_department_repository import InMemoryDepartmentRepository
 
@@ -32,3 +29,14 @@ def selection() -> ComplaintTypeSelection:
 
 def test_only_active_types_of_active_departments_are_offered(selection) -> None:
     assert selection.list_selectable_complaint_types() == [DECLINED]
+
+
+def test_a_selectable_type_is_returned_with_its_level(selection) -> None:
+    assert selection.selectable_complaint_type(DECLINED.complaint_type_id).priority_level_id == LEVEL
+
+
+@pytest.mark.parametrize("complaint_type_id", [STOPPED.complaint_type_id, IN_CLOSED_DEPARTMENT.complaint_type_id, uuid4()])
+def test_a_stopped_type_a_type_of_a_stopped_department_or_an_unknown_one_is_refused(selection, complaint_type_id) -> None:
+    with pytest.raises(ComplaintTypeNotSelectable) as refused:
+        selection.selectable_complaint_type(complaint_type_id)
+    assert refused.value.details == {"complaint_type_id": str(complaint_type_id)}

@@ -1,2 +1,13 @@
-// مؤجل إلى Sprint 3 (تقديم الشكوى): نوع مولَّد من OpenAPI يخص نموذج الشكوى الديناميكي (FR-09). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { ComplaintFormFieldType } from './ComplaintFormFieldType';
+export type ComplaintFormFieldResponse = {
+    key: string;
+    field_type: ComplaintFormFieldType;
+    label_ar: string;
+    label_en: string;
+    is_required: boolean;
+};
+

@@ -1,8 +1,8 @@
-"""The Core Service for the live checks, on 127.0.0.1:8000.
+"""The Core Service for the live checks, on 127.0.0.1:8000, with the forms' MongoDB in memory (mongomock), so the
+checks never touch the real MongoDB.
 
-Sprint 2 (platform administration and tenant setup): the routes of Sprints 1 and 2, so the server needs neither
-RabbitMQ nor MongoDB. The in-process AI pipeline (mode "in-process"), the RabbitMQ mode ("broker") and the forms' MongoDB in memory
-(mongomock) return with their sprints (3 and 4).
+Sprint 3 (complaint submission): the routes of Sprints 1 to 3, so the server needs no RabbitMQ. The in-process AI
+pipeline (mode "in-process") and the RabbitMQ mode ("broker") return with the automatic analysis (Sprint 4).
 Usage: python launch_core_service.py
 """
 
@@ -18,7 +18,11 @@ import uvicorn  # noqa: E402
 
 from core_service.application_factory import create_app  # noqa: E402
 from core_service.application_settings import ApplicationSettings  # noqa: E402
+from core_service.tests.database_fixtures.document_database import in_memory_document_database  # noqa: E402
 
 settings = ApplicationSettings.from_environment()
 
-uvicorn.run(create_app(settings), host="127.0.0.1", port=CORE_PORT, log_level="warning")
+uvicorn.run(
+    create_app(settings, tenant_document_database=in_memory_document_database()),
+    host="127.0.0.1", port=CORE_PORT, log_level="warning",
+)

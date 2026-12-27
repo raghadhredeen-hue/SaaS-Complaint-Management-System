@@ -64,6 +64,22 @@ def platform_access_token() -> str:
     return body["access_token"]
 
 
+def submit_complaint_by_api(customer_token: str, title: str, description: str, tenant: str = "north-telecom") -> dict:
+    """A customer's complaint through the API, on the organization's published form (its required fields answered)."""
+    status, form = call("GET", "/api/v1/complaint-form", token=customer_token, tenant=tenant)
+    assert status == 200, (status, form)
+    answers = {}
+    for field in form["fields"]:
+        if field["is_required"]:
+            answers[field["key"]] = {"number": 1, "date": "2026-01-01"}.get(field["field_type"], "قيمة")
+    body = {"complaint_title": title, "complaint_description": description, "form_answers": answers}
+    if form["complaint_form_version_id"]:
+        body["form_version_id"] = form["complaint_form_version_id"]
+    status, submitted = call("POST", "/api/v1/complaints", body, token=customer_token, tenant=tenant)
+    assert status == 201, (status, submitted)
+    return submitted
+
+
 LOGIN_PAGE_SUFFIX = {"customers": "", "employees": "/employee", "tenant_admin": "/admin"}
 
 

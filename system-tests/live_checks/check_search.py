@@ -1,8 +1,8 @@
 """The search boxes (normalizeSearchText) on the employees, departments and organizations pages, and the English
 interface. Runs on the data check_rehearsal.py left. Usage: python check_search.py
 
-Sprint 2 (platform administration and tenant setup): the tenant admin lands on my profile until the complaints page
-returns (Sprint 5)."""
+Sprint 3 (complaint submission): the tenant admin lands on my profile until the staff's complaints page returns
+(Sprint 5)."""
 
 import os
 import sys

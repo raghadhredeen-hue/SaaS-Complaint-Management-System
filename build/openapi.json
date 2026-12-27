@@ -1279,6 +1279,522 @@
         }
       }
     },
+    "/api/v1/complaints": {
+      "post": {
+        "tags": [
+          "complaints"
+        ],
+        "summary": "Submit Complaint",
+        "operationId": "submit_complaint",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintSubmissionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmittedComplaintResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "complaints"
+        ],
+        "summary": "List Complaints",
+        "operationId": "list_complaints",
+        "parameters": [
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ComplaintListingOrder"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "newest_first when not given.",
+              "title": "Order"
+            },
+            "description": "newest_first when not given."
+          },
+          {
+            "name": "page_number",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintListingPageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaint-form": {
+      "get": {
+        "tags": [
+          "complaint-form"
+        ],
+        "summary": "Get Complaint Form",
+        "description": "The published form: the customer fills it, the staff and the tenant admin read it.",
+        "operationId": "get_complaint_form",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintFormResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "complaint-form"
+        ],
+        "summary": "Publish Complaint Form",
+        "operationId": "publish_complaint_form",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintFormPublicationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintFormResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/form-answers": {
+      "get": {
+        "tags": [
+          "complaint-form"
+        ],
+        "summary": "List Complaint Form Answers",
+        "operationId": "list_complaint_form_answers",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComplaintFormAnswerResponse"
+                  },
+                  "title": "Response List Complaint Form Answers"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaint-attachment-rules": {
+      "get": {
+        "tags": [
+          "complaint-attachments"
+        ],
+        "summary": "Get Complaint Attachment Rules",
+        "operationId": "get_complaint_attachment_rules",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintAttachmentRulesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/attachments": {
+      "post": {
+        "tags": [
+          "complaint-attachments"
+        ],
+        "summary": "Add Complaint Attachment",
+        "operationId": "add_complaint_attachment",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_complaint_attachment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintAttachmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "complaint-attachments"
+        ],
+        "summary": "List Complaint Attachments",
+        "operationId": "list_complaint_attachments",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComplaintAttachmentResponse"
+                  },
+                  "title": "Response List Complaint Attachments"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/attachments/{complaint_attachment_id}": {
+      "get": {
+        "tags": [
+          "complaint-attachments"
+        ],
+        "summary": "Download Complaint Attachment",
+        "operationId": "download_complaint_attachment",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          },
+          {
+            "name": "complaint_attachment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Attachment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "complaint-attachments"
+        ],
+        "summary": "Remove Complaint Attachment",
+        "operationId": "remove_complaint_attachment",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          },
+          {
+            "name": "complaint_attachment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Attachment Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}": {
+      "get": {
+        "tags": [
+          "complaints"
+        ],
+        "summary": "Get Complaint",
+        "operationId": "get_complaint",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintForCustomerResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/status-transitions": {
+      "get": {
+        "tags": [
+          "complaint-status-transitions"
+        ],
+        "summary": "List Complaint Status Transitions",
+        "operationId": "list_complaint_status_transitions",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComplaintStatusTransitionForCustomerResponse"
+                  },
+                  "title": "Response List Complaint Status Transitions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/platform/setup": {
       "get": {
         "tags": [
@@ -1853,6 +2369,20 @@
         "title": "AuthenticatedAccountResponse",
         "description": "The permission codes let the frontend show only what the account may use; the server still checks each call."
       },
+      "Body_add_complaint_attachment": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_add_complaint_attachment"
+      },
       "Body_replace_tenant_logo": {
         "properties": {
           "file": {
@@ -1866,6 +2396,508 @@
           "file"
         ],
         "title": "Body_replace_tenant_logo"
+      },
+      "ComplaintAttachmentFileType": {
+        "type": "string",
+        "enum": [
+          "jpeg",
+          "png",
+          "pdf",
+          "docx",
+          "xlsx"
+        ],
+        "title": "ComplaintAttachmentFileType"
+      },
+      "ComplaintAttachmentResponse": {
+        "properties": {
+          "complaint_attachment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Complaint Attachment Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "file_type": {
+            "$ref": "#/components/schemas/ComplaintAttachmentFileType"
+          },
+          "size_in_bytes": {
+            "type": "integer",
+            "title": "Size In Bytes"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Uploaded At"
+          },
+          "uploaded_by_customer": {
+            "type": "boolean",
+            "title": "Uploaded By Customer"
+          },
+          "uploaded_by_this_account": {
+            "type": "boolean",
+            "title": "Uploaded By This Account"
+          },
+          "uploaded_by_display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uploaded By Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_attachment_id",
+          "file_name",
+          "file_type",
+          "size_in_bytes",
+          "uploaded_at",
+          "uploaded_by_customer",
+          "uploaded_by_this_account",
+          "uploaded_by_display_name"
+        ],
+        "title": "ComplaintAttachmentResponse"
+      },
+      "ComplaintAttachmentRulesResponse": {
+        "properties": {
+          "maximum_attachments": {
+            "type": "integer",
+            "title": "Maximum Attachments"
+          },
+          "maximum_size_in_bytes": {
+            "type": "integer",
+            "title": "Maximum Size In Bytes"
+          },
+          "allowed_extensions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Extensions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "maximum_attachments",
+          "maximum_size_in_bytes",
+          "allowed_extensions"
+        ],
+        "title": "ComplaintAttachmentRulesResponse",
+        "description": "What the file picker accepts, from the same constants the server enforces (FR-30)."
+      },
+      "ComplaintForCustomerResponse": {
+        "properties": {
+          "complaint_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Complaint Id"
+          },
+          "reference_number": {
+            "type": "string",
+            "title": "Reference Number"
+          },
+          "complaint_title": {
+            "type": "string",
+            "title": "Complaint Title"
+          },
+          "complaint_description": {
+            "type": "string",
+            "title": "Complaint Description"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ComplaintStatus"
+          },
+          "resolution_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Summary"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_id",
+          "reference_number",
+          "complaint_title",
+          "complaint_description",
+          "status",
+          "resolution_summary",
+          "submitted_at"
+        ],
+        "title": "ComplaintForCustomerResponse"
+      },
+      "ComplaintFormAnswerResponse": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "field_type": {
+            "$ref": "#/components/schemas/ComplaintFormFieldType"
+          },
+          "label_ar": {
+            "type": "string",
+            "title": "Label Ar"
+          },
+          "label_en": {
+            "type": "string",
+            "title": "Label En"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "field_type",
+          "label_ar",
+          "label_en",
+          "answer"
+        ],
+        "title": "ComplaintFormAnswerResponse"
+      },
+      "ComplaintFormFieldInput": {
+        "properties": {
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "field_type": {
+            "$ref": "#/components/schemas/ComplaintFormFieldType"
+          },
+          "label_ar": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label Ar"
+          },
+          "label_en": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label En"
+          },
+          "is_required": {
+            "type": "boolean",
+            "title": "Is Required",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field_type",
+          "label_ar",
+          "label_en"
+        ],
+        "title": "ComplaintFormFieldInput"
+      },
+      "ComplaintFormFieldResponse": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "field_type": {
+            "$ref": "#/components/schemas/ComplaintFormFieldType"
+          },
+          "label_ar": {
+            "type": "string",
+            "title": "Label Ar"
+          },
+          "label_en": {
+            "type": "string",
+            "title": "Label En"
+          },
+          "is_required": {
+            "type": "boolean",
+            "title": "Is Required"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "field_type",
+          "label_ar",
+          "label_en",
+          "is_required"
+        ],
+        "title": "ComplaintFormFieldResponse"
+      },
+      "ComplaintFormFieldType": {
+        "type": "string",
+        "enum": [
+          "text",
+          "number",
+          "date"
+        ],
+        "title": "ComplaintFormFieldType"
+      },
+      "ComplaintFormPublicationRequest": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/ComplaintFormFieldInput"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fields"
+        ],
+        "title": "ComplaintFormPublicationRequest",
+        "description": "The whole form, in order: saving it publishes it as a new version."
+      },
+      "ComplaintFormResponse": {
+        "properties": {
+          "complaint_form_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complaint Form Version Id"
+          },
+          "version_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Number"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/ComplaintFormFieldResponse"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "maximum_fields": {
+            "type": "integer",
+            "title": "Maximum Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_form_version_id",
+          "version_number",
+          "published_at",
+          "fields",
+          "maximum_fields"
+        ],
+        "title": "ComplaintFormResponse",
+        "description": "The published form; without one, no version and no fields (a complaint is its title and description)."
+      },
+      "ComplaintListingOrder": {
+        "type": "string",
+        "enum": [
+          "newest_first",
+          "oldest_first"
+        ],
+        "title": "ComplaintListingOrder"
+      },
+      "ComplaintListingPageResponse": {
+        "properties": {
+          "complaints": {
+            "items": {
+              "$ref": "#/components/schemas/ComplaintForCustomerResponse"
+            },
+            "type": "array",
+            "title": "Complaints"
+          },
+          "total_count": {
+            "type": "integer",
+            "title": "Total Count"
+          },
+          "page_number": {
+            "type": "integer",
+            "title": "Page Number"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaints",
+          "total_count",
+          "page_number",
+          "page_size"
+        ],
+        "title": "ComplaintListingPageResponse"
+      },
+      "ComplaintStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "in_progress",
+          "resolved",
+          "closed"
+        ],
+        "title": "ComplaintStatus"
+      },
+      "ComplaintStatusTransitionForCustomerResponse": {
+        "properties": {
+          "complaint_status_transition_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Complaint Status Transition Id"
+          },
+          "previous_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComplaintStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "new_status": {
+            "$ref": "#/components/schemas/ComplaintStatus"
+          },
+          "changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Changed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_status_transition_id",
+          "previous_status",
+          "new_status",
+          "changed_at"
+        ],
+        "title": "ComplaintStatusTransitionForCustomerResponse"
+      },
+      "ComplaintSubmissionRequest": {
+        "properties": {
+          "complaint_title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Complaint Title"
+          },
+          "complaint_description": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Complaint Description"
+          },
+          "form_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form Version Id"
+          },
+          "complaint_type_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complaint Type Id"
+          },
+          "form_answers": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 20,
+            "title": "Form Answers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "complaint_title",
+          "complaint_description"
+        ],
+        "title": "ComplaintSubmissionRequest"
       },
       "ComplaintTypeDefinitionRequest": {
         "properties": {
@@ -2950,6 +3982,25 @@
         "type": "object",
         "title": "RoleRevisionRequest",
         "description": "Only the fields sent are changed; a field sent as null is ignored."
+      },
+      "SubmittedComplaintResponse": {
+        "properties": {
+          "complaint_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Complaint Id"
+          },
+          "reference_number": {
+            "type": "string",
+            "title": "Reference Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_id",
+          "reference_number"
+        ],
+        "title": "SubmittedComplaintResponse"
       },
       "SubscriptionPlanDefinitionRequest": {
         "properties": {
