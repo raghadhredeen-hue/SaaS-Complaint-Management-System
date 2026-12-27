@@ -1,0 +1,9 @@
+/*
+ * The interface font: IBM Plex Sans Arabic, for Arabic and English alike (one family, so both
+ * languages look the same). Formal and very readable on screens. Served with the app from
+ * the npm package (no external font service); each script's file loads only when the page uses it.
+ */
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";

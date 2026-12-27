@@ -1,0 +1,38 @@
+{
+  "tenant_slug": "north-telecom",
+  "model_version": "north-telecom-token-hashing-20261124T212446Z",
+  "encoder_name": "token-hashing",
+  "trained_on": "synthetic",
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "departments": [
+    {
+      "label": "billing",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 12
+    },
+    {
+      "label": "technical_support",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 12
+    }
+  ],
+  "confusion_matrix": [
+    [
+      12,
+      0
+    ],
+    [
+      0,
+      12
+    ]
+  ],
+  "department_labels": [
+    "billing",
+    "technical_support"
+  ]
+}

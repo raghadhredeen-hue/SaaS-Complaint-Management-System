@@ -1,0 +1,7 @@
+{% extends "base_email_layout.html" %}
+{# Variables: tenant_admin_display_name, organization_name, tenant_slug, login_url #}
+{% block email_body %}
+<p>Hello {{ tenant_admin_display_name }},</p>
+<p>The platform team approved the registration of {{ organization_name }}, and your organization is now active. You can log in with the organization's address, {{ tenant_slug }}, your email and the password you chose when registering.</p>
+<p><a href="{{ login_url }}">Go to the login page</a></p>
+{% endblock %}

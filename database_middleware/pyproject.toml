@@ -1,0 +1,25 @@
+[project]
+name = "database-middleware"
+version = "0.1.0"
+description = "Database Middleware (ADR-005): dynamic connection injection, one unit of work per request on the tenant's database."
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.110", "sqlalchemy>=2.0", "connection-pooler"]
+
+[tool.uv.sources]
+connection-pooler = { path = "../connection_pooler", editable = true }
+
+[project.optional-dependencies]
+test = ["pytest>=8", "httpx>=0.27"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+# This folder is the package itself (a box of the architecture diagram), not a src/ layout.
+[tool.setuptools]
+package-dir = { "database_middleware" = "." }
+packages = ["database_middleware"]
+
+[tool.pytest.ini_options]
+pythonpath = [".."]
+testpaths = ["tests"]

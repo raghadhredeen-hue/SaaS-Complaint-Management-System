@@ -1,0 +1,8 @@
+{% extends "base_email_layout.html" %}
+{# Variables: customer_display_name, customer_email, organization_name, customer_portal_url #}
+{% block email_body %}
+<p>مرحبًا {{ customer_display_name }}،</p>
+<p>أُنشئ حسابك في بوابة الشكاوى لدى {{ organization_name }} بهذا البريد: <span dir="ltr">{{ customer_email }}</span>. يمكنك الآن تقديم شكاواك ومتابعة حالتها، وسنراسلك عند كل تغيير.</p>
+<p><a href="{{ customer_portal_url }}">الذهاب إلى شكاواي</a></p>
+<p>إن لم تُنشئ هذا الحساب بنفسك فاستعمل «نسيت كلمة المرور؟» في صفحة تسجيل الدخول لتعيين كلمة مرور جديدة، أو تواصل مع {{ organization_name }}.</p>
+{% endblock %}

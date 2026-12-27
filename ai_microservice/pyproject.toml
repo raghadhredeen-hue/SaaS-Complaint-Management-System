@@ -1,0 +1,27 @@
+[project]
+name = "ai-microservice"
+version = "0.1.0"
+description = "AI Microservice (ADR-008): analyses complaint text; no database."
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.6", "numpy>=1.26", "pyyaml>=6", "message-broker"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+# The shared AraBERT encoder (ADR-006): only where a tenant layer trained on AraBERT is used.
+arabert = ["torch>=2.2", "transformers>=4.40"]
+
+[tool.uv.sources]
+message-broker = { path = "../message_broker", editable = true }
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+# This folder is the package itself (a box of the architecture diagram), not a src/ layout.
+[tool.setuptools]
+package-dir = { "ai_microservice" = "." }
+packages = ["ai_microservice"]
+
+[tool.pytest.ini_options]
+pythonpath = [".."]  # the repository root: ai_microservice, message_broker
+testpaths = ["tests"]

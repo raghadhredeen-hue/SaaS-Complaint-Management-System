@@ -1,0 +1,83 @@
+/* The one button style. Height follows --control-height; on touch screens every button is at least 48px. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font: inherit;
+  font-weight: var(--font-weight-label);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primary {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+
+.secondary {
+  background-color: var(--card);
+  border-color: var(--input);
+  color: var(--card-foreground);
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: var(--muted);
+}
+
+/* Transparent, takes the color of where it sits (the header, a table row). */
+.ghost {
+  background-color: transparent;
+  color: inherit;
+}
+
+.ghost:hover:not(:disabled) {
+  background-color: color-mix(in srgb, currentcolor 12%, transparent);
+}
+
+.destructive {
+  background-color: var(--destructive);
+  color: var(--destructive-foreground);
+}
+
+/* Like the other variants, the destructive button answers the pointer: a slightly deeper red. */
+.destructive:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--destructive) 85%, black);
+}
+
+.iconOnly {
+  width: var(--icon-button-size);
+  min-height: var(--icon-button-size);
+  height: var(--icon-button-size);
+  padding: 0;
+}
+
+@media (pointer: coarse) {
+  .button {
+    min-height: var(--touch-target-size);
+  }
+
+  .iconOnly {
+    width: var(--touch-target-size);
+    height: var(--touch-target-size);
+  }
+}
+
+/* A link styled as a button keeps the button colors, not the link color. */
+.link {
+  text-decoration: none;
+}

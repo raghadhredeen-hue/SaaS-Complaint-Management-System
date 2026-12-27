@@ -1,0 +1,241 @@
+/* The pages before login (log in, registration, password recovery, a new employee's first password): the platform
+   banner, the form, then language and theme. They fill the screen, with no margin around them:
+   - wide screens: two halves, the banner on one side and the form on the other;
+   - phones (600px wide or less): the screen itself, the banner on top, language and theme at the bottom,
+     spaced tighter so a short phone shows the whole form without scrolling. */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+}
+
+.card {
+  /* Larger, rounder controls than inside the workspace: this is the first thing users see. */
+  --control-height: 46px;
+  --radius-lg: var(--radius-xl);
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.platformBanner {
+  position: relative;
+  overflow: hidden;
+  grid-row: 1 / span 2;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding-block: var(--space-8) var(--space-6);
+  padding-inline: var(--space-6);
+  text-align: center;
+  background: var(--platform-banner);
+  color: var(--platform-banner-foreground);
+}
+
+.platformIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-inline: auto;
+  margin-block-end: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--platform-banner-muted-foreground) 35%, transparent);
+  border-radius: var(--radius-2xl);
+  background-color: color-mix(in srgb, var(--platform-banner-muted-foreground) 16%, transparent);
+}
+
+.platformIcon svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* The organization's own logo (FR-04), on white so any logo stays legible on the banner. */
+.organizationLogo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-inline: auto;
+  margin-block-end: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-2xl);
+  background-color: var(--platform-banner-foreground);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--platform-banner-muted-foreground) 18%, transparent);
+}
+
+.organizationLogo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.platformName {
+  position: relative;
+  margin: 0;
+  color: var(--app-name-foreground);
+  font-size: var(--font-size-platform-name);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.25;
+  letter-spacing: 0.3px;
+}
+
+.platformTagline {
+  position: relative;
+  margin-block: var(--space-1) 0;
+  color: var(--platform-banner-muted-foreground);
+  font-size: var(--font-size-label);
+}
+
+.organizationName {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-3) 0;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--platform-banner-muted-foreground) 35%, transparent);
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in srgb, var(--platform-banner-muted-foreground) 16%, transparent);
+  font-weight: 600;
+}
+
+.organizationName svg {
+  color: var(--platform-banner-muted-foreground);
+}
+
+.body {
+  display: grid;
+  align-self: center;
+  justify-self: center;
+  width: min(26rem, 100%);
+  gap: var(--space-4);
+  padding: var(--space-6);
+  padding-block-end: var(--space-5);
+}
+
+.title {
+  font-size: 1.3125rem;
+}
+
+.intro {
+  margin-block: var(--space-1) 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+}
+
+.submit {
+  margin-block-start: var(--space-1);
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-raised);
+}
+
+.preferences {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-6);
+  color: var(--muted-foreground);
+}
+
+.textLink {
+  color: var(--link);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+  text-decoration: none;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+}
+
+.backToLogin {
+  justify-self: center;
+}
+
+/* "No account? Create a customer account" under the login button, and the way back under the registration button. */
+.switchLine {
+  margin: 0;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+}
+
+/* After an organization registered itself: a check and what happens next (FR-01). */
+.received {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  text-align: center;
+}
+
+.received p {
+  margin: 0;
+}
+
+.receivedIcon {
+  width: 40px;
+  height: 40px;
+  color: var(--success-foreground);
+}
+
+.separator {
+  width: 1px;
+  height: 18px;
+  background-color: var(--border);
+}
+
+
+/* Phones: the screen itself, in one column. */
+@media (max-width: 600px) {
+  .card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .platformBanner {
+    padding-block: var(--space-5) var(--space-4);
+  }
+
+  .platformIcon {
+    width: 40px;
+    height: 40px;
+    margin-block-end: var(--space-2);
+  }
+
+  .platformIcon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .platformName {
+    font-size: 1.25rem;
+  }
+
+  .organizationName {
+    margin-block-start: var(--space-2);
+  }
+
+  .body {
+    flex: 1;
+    align-self: stretch;
+    align-content: start;
+    width: auto;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+
+  .preferences {
+    padding-block: var(--space-2);
+    border-block-start: 1px solid var(--border);
+  }
+}

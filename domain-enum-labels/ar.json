@@ -1,0 +1,31 @@
+{
+  "complaint_status": {
+    "new": "جديدة",
+    "in_progress": "قيد المعالجة",
+    "resolved": "محلولة",
+    "closed": "مغلقة"
+  },
+  "department_routing_state": {
+    "awaiting_analysis": "بانتظار التحليل",
+    "routed_by_ai": "وُجّهت آليًا",
+    "unclassified_needs_review": "غير مصنفة، تحتاج مراجعة",
+    "routed_manually": "وُجّهت يدويًا"
+  },
+  "priority_assignment_state": {
+    "awaiting_analysis": "بانتظار التحليل",
+    "assigned_by_ai": "حُددت آليًا",
+    "defaulted_needs_review": "المستوى الاحتياطي، تحتاج مراجعة",
+    "assigned_manually": "حُددت يدويًا"
+  },
+  "account_type": {
+    "tenant_admin": "مدير الجهة",
+    "tenant_employee": "موظف",
+    "customer": "زبون"
+  },
+  "extracted_detail_type": {
+    "date": "تاريخ",
+    "monetary_amount": "مبلغ",
+    "order_or_account_number": "رقم طلب أو حساب",
+    "product_or_service": "منتج أو خدمة"
+  }
+}

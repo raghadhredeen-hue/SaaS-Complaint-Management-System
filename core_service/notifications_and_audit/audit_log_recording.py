@@ -1,0 +1,83 @@
+"""`AuditLogRecorder`: writes one audit entry for each audited domain event (FR-23, ADR-007).
+
+It is subscribed **in the transaction** of the change, not after the commit:
+the entry lives in the same tenant database as the complaint, so the change and
+its entry are saved together or not at all. No outbox is needed here, because
+nothing leaves the database (the outbox is for the emails, see
+`notification_rules.py`). If the entry cannot be written, the change fails
+with it: no change without its record.
+
+The use cases never call it; they dispatch their events (SRP). A new audited
+action is one more method here and one more line in `subscribe_audit_log_recording`.
+The tenant admin's profile form (FR-08) and the employee accounts the tenant admin
+creates and edits (FR-06) are audited the same way, with no complaint.
+"""
+
+from collections.abc import Callable
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
+
+from core_service.authentication.authentication_domain_events import (
+    EmployeeAccountCreated,
+    EmployeeAccountDeactivated,
+    EmployeeAccountReactivated,
+    EmployeeAccountRevised,
+)
+from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventSubscriptions
+from core_service.notifications_and_audit.audit_log_entry import AuditLogAction, AuditLogEntry
+from core_service.repositories.notifications_and_audit.audit_log_repository_protocols import AuditLogEntryAppender
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _text_of(value: UUID | None) -> str | None:
+    return None if value is None else str(value)
+
+
+class AuditLogRecorder:
+    def __init__(
+        self, audit_log_entry_appender: AuditLogEntryAppender, current_time: Callable[[], datetime] = _utc_now
+    ) -> None:
+        self._appender = audit_log_entry_appender
+        self._current_time = current_time
+
+    def record_employee_account_creation(self, created: EmployeeAccountCreated) -> None:
+        """The details hold the new account's fields, never its "set your password" link."""
+        self._append(None, AuditLogAction.EMPLOYEE_ACCOUNT_CREATED, created.created_by_account_id, created.audited_values())
+
+    def record_employee_account_revision(self, revised: EmployeeAccountRevised) -> None:
+        """The details hold the employee and the new value of each changed field."""
+        self._append(None, AuditLogAction.EMPLOYEE_ACCOUNT_REVISED, revised.revised_by_account_id, revised.audited_values())
+
+    def record_employee_account_deactivation(self, deactivated: EmployeeAccountDeactivated) -> None:
+        """The details hold the employee and the codes of the delegations removed with it, if any."""
+        self._append(
+            None, AuditLogAction.EMPLOYEE_ACCOUNT_DEACTIVATED, deactivated.deactivated_by_account_id,
+            deactivated.audited_values(),
+        )
+
+    def record_employee_account_reactivation(self, reactivated: EmployeeAccountReactivated) -> None:
+        self._append(
+            None, AuditLogAction.EMPLOYEE_ACCOUNT_REACTIVATED, reactivated.reactivated_by_account_id,
+            reactivated.audited_values(),
+        )
+
+    def _append(
+        self,
+        complaint_id: UUID | None,
+        audit_log_action: AuditLogAction,
+        performed_by_account_id: UUID | None,
+        action_details: dict[str, str | None],
+    ) -> None:
+        self._appender.append_audit_log_entry(
+            AuditLogEntry(uuid4(), complaint_id, audit_log_action, performed_by_account_id, self._current_time(), action_details)
+        )
+
+
+def subscribe_audit_log_recording(subscriptions: DomainEventSubscriptions, recorder: AuditLogRecorder) -> None:
+    subscriptions.subscribe_in_transaction(EmployeeAccountCreated, recorder.record_employee_account_creation)
+    subscriptions.subscribe_in_transaction(EmployeeAccountRevised, recorder.record_employee_account_revision)
+    subscriptions.subscribe_in_transaction(EmployeeAccountDeactivated, recorder.record_employee_account_deactivation)
+    subscriptions.subscribe_in_transaction(EmployeeAccountReactivated, recorder.record_employee_account_reactivation)

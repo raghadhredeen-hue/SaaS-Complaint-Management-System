@@ -1,0 +1,76 @@
+/* The one page frame of the app: a header (title, intro, main action) above the content, and the form layout. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* wide tables scroll inside their card, not the page */
+  gap: var(--space-5);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.intro {
+  max-width: 52rem; /* a long intro wraps before it pushes the page's main action under the title */
+  text-wrap: pretty; /* no lone word on the last line */
+  margin-block: var(--space-1) 0;
+  color: var(--muted-foreground);
+}
+
+/* A raised surface: forms on a page, the login box. */
+.card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 40rem;
+}
+
+/* Two short fields side by side on wide screens (Arabic and English names); one column on phones. */
+.formRow {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .formRow {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Cancel and save share the width equally; the main action comes last. */
+.formActions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.formActions > * {
+  flex: 1;
+}
+
+/* A lone action (save, submit) keeps a button's width on wide screens instead of becoming a bar across the form. */
+@media (min-width: 640px) {
+  .formActions > :only-child {
+    flex: 0 1 auto;
+    min-width: 10rem;
+  }
+}
+
+.statusMessage {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background-color: var(--success-background);
+  color: var(--success-foreground);
+}

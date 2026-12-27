@@ -1,0 +1,110 @@
+/* The one table style of the app: settings lists and complaint lists, inside a rounded card. */
+.container {
+  position: relative; /* keeps visually hidden header text inside the scrolling card */
+  overflow-x: auto;
+  border: 1px solid var(--table-border);
+  border-radius: 14px;
+  background-color: var(--card);
+  color: var(--card-foreground);
+
+  /* Softer table-only badge tones; notices and buttons keep their existing colors. */
+  --info-foreground: var(--table-info-foreground);
+  --info-background: var(--table-info-background);
+  --success-foreground: var(--table-success-foreground);
+  --success-background: var(--table-success-background);
+  --warning-foreground: var(--table-warning-foreground);
+  --warning-background: var(--table-warning-background);
+  --danger-foreground: var(--table-danger-foreground);
+  --danger-background: var(--table-danger-background);
+  --neutral-foreground: var(--table-neutral-foreground);
+  --neutral-background: var(--table-neutral-background);
+  --priority-rank-1: var(--table-priority-rank-1);
+  --priority-rank-2: var(--table-priority-rank-2);
+  --priority-rank-3: var(--table-priority-rank-3);
+  --priority-rank-4: var(--table-priority-rank-4);
+  --priority-rank-5: var(--table-priority-rank-5);
+  --priority-rank-inactive: var(--table-priority-rank-inactive);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead {
+  background-color: var(--table-header);
+}
+
+.table th {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+  color: var(--muted-foreground);
+}
+
+.table th,
+.table td {
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+  text-align: start;
+  vertical-align: middle;
+  border-block-end: 1px solid var(--table-row-border);
+}
+
+.table tbody tr:nth-child(even) {
+  background-color: var(--table-row-even);
+}
+
+.table tbody tr:hover {
+  background-color: var(--table-row-hover);
+}
+
+.table tbody tr:last-child > td {
+  border-block-end: none;
+}
+
+.table tbody tr {
+  cursor: pointer;
+}
+
+/* A short code that must stay on one line (a reference number); the table scrolls instead. */
+.nowrapCell {
+  white-space: nowrap;
+}
+
+/* Several badges in one cell (a status and "overdue"): side by side, wrapping under each other when narrow. */
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.inactiveRow {
+  color: var(--muted-foreground);
+}
+
+/* The last cell of a row: icon-only actions at the end of the row. It stays a table cell so the row border is whole. */
+.rowActions {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.rowActions > * + * {
+  margin-inline-start: var(--space-1);
+}
+
+/* A header that changes the order of the list when pressed (the arrow shows the current order). */
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--heading-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  text-decoration: underline;
+}

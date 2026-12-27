@@ -1,0 +1,31 @@
+{
+  "complaint_status": {
+    "new": "New",
+    "in_progress": "In Progress",
+    "resolved": "Resolved",
+    "closed": "Closed"
+  },
+  "department_routing_state": {
+    "awaiting_analysis": "Awaiting analysis",
+    "routed_by_ai": "Routed by AI",
+    "unclassified_needs_review": "Unclassified, needs review",
+    "routed_manually": "Routed manually"
+  },
+  "priority_assignment_state": {
+    "awaiting_analysis": "Awaiting analysis",
+    "assigned_by_ai": "Assigned by AI",
+    "defaulted_needs_review": "Fallback level, needs review",
+    "assigned_manually": "Assigned manually"
+  },
+  "account_type": {
+    "tenant_admin": "Tenant admin",
+    "tenant_employee": "Employee",
+    "customer": "Customer"
+  },
+  "extracted_detail_type": {
+    "date": "Date",
+    "monetary_amount": "Amount",
+    "order_or_account_number": "Order or account number",
+    "product_or_service": "Product or service"
+  }
+}

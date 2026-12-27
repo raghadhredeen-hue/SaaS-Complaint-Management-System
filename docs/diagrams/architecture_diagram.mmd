@@ -1,0 +1,106 @@
+---
+title: System Architecture - SaaS Complaint Management System
+config:
+  layout: elk
+---
+flowchart TB
+    subgraph n_system["SaaS Complaint Management System"]
+        subgraph n_edge["Web Edge"]
+            n_nginx("Nginx<br/>(HTTPS reverse proxy, SPA hosting, /api proxy)")
+            n_web_app("Web Application<br/>(React + TypeScript + Vite)")
+        end
+        subgraph n_core["Core Service (FastAPI modular monolith, single HTTP entry point)"]
+            n_auth("Authentication<br/>(login, JWT, password reset)")
+            n_tenant_resolver("Tenant Resolver<br/>(JWT / Subdomain)")
+            n_complaint_api("Complaint API<br/>(REST + OpenAPI)")
+            n_form_engine("Dynamic Form Engine<br/>(versions: published / archived;<br/>field types: text, number, date)")
+            n_subscription_limits("Subscription Limits<br/>(plan quotas)")
+            n_lifecycle("Complaint Lifecycle<br/>(status, assignment, escalation)")
+            n_tenant_setup("Tenant Setup<br/>(departments, priority levels)")
+            n_events("Event Publisher / Consumer<br/>(after commit)")
+            n_notifications("Notifications &<br/>Audit modules")
+            n_repositories("Repositories<br/>(Repository Pattern)")
+        end
+        subgraph n_broker["Message Broker (RabbitMQ) - durable FIFO queues"]
+            n_q_created[("ComplaintCreated<br/>(FIFO queue)")]
+            n_q_completed[("AIAnalysisCompleted<br/>(FIFO queue)")]
+            n_q_embedding[("ComplaintTextEmbeddingComputed<br/>(FIFO queue)")]
+            n_q_dead[("Dead-letter queue (failed messages)")]
+        end
+        subgraph n_ai["AI Microservice (async, CPU/GPU-intensive, no database access)"]
+            n_preprocessing("Text Preprocessing<br/>(normalization, masking)")
+            n_classification("Classification<br/>(shared AraBERT + tenant head)")
+            n_extraction("Pattern Extraction<br/>(dates, amounts, IDs, products)")
+            n_sentiment("Sentiment Analysis<br/>(via external provider)")
+            n_priority("Priority Assessment<br/>(tenant-defined priority levels)")
+            n_embedding("Similarity Embedding<br/>(duplicate detection)")
+        end
+        subgraph n_background["Core Background Processes"]
+            n_ai_consumer("AI Analysis Result Consumer")
+            n_embedding_consumer("Complaint Text Embedding Consumer")
+            n_email_relay("Email Relay")
+            n_overdue("Overdue Analysis Recovery")
+            n_migrations("Database Setup and Migration Jobs")
+        end
+        subgraph n_data["Data Layer - Database per Tenant (PostgreSQL + pgvector) + shared Document Database (complaint forms)"]
+            n_directory_db[("Directory DB<br/>(Tenant ID -#gt; connection,<br/>plans, platform admins)")]
+            n_tenant_1[("Tenant_1_DB<br/>own schema & tables")]
+            n_tenant_2[("Tenant_2_DB<br/>own schema & tables")]
+            n_more_tenants(". . .")
+            n_tenant_n[("Tenant_N_DB<br/>own schema & tables")]
+            n_tenant_files[("Tenant File Volume<br/>(Docker volume: attachments and logos)")]
+            n_tenant_schema["Every tenant database has its own schema and tables (same migrations, no shared tables), e.g.:<br/>- user_accounts, roles, departments, priority_levels<br/>- complaints: complaint_title, complaint_description + fixed columns (status, department, priority)<br/>- complaint_status_transitions, complaint_internal_comments, audit_log_entries<br/>- complaint_text_embeddings (pgvector), email_notification_deliveries (outbox)<br/>Form versions and answers are not in the tenant database: they are in the Document Database.<br/>Design gap: a complaint (PostgreSQL) and its answers (Document Database) have no shared transaction."]
+            n_document_db[("Document Database (shared)<br/>one collection pair per tenant:<br/>complaint_form_versions_#lt;slug#gt;<br/>complaint_form_answers_#lt;slug#gt;")]
+        end
+        n_tenant_services[/"Tenant-Specific Services<br/>(future extension point,<br/>subscribes as needed)"/]
+        n_db_middleware("Database Middleware<br/>(dynamic connection injection)")
+        n_pooler("Connection Pooler<br/>(one pool per tenant DB)")
+    end
+    n_users(["Users<br/>(Super Admin, Tenant Admin,<br/>Tenant Employee, Customer)"])
+    n_ai_provider("AI Provider<br/>(sentiment API)")
+    n_email("Email Service<br/>(SMTP provider)")
+    n_users -->|"HTTPS"| n_nginx
+    n_nginx -->|"serve SPA"| n_web_app
+    n_nginx -->|"proxy /api with Host + JWT"| n_complaint_api
+    n_web_app -->|"REST API (HTTP + JWT)"| n_nginx
+    n_complaint_api -->|"resolve tenant"| n_tenant_resolver
+    n_complaint_api -->|"data access<br/>(incl. form versions & answers)"| n_repositories
+    n_complaint_api --> n_events
+    n_events -->|"publish ComplaintCreated<br/>(title + description only)"| n_q_created
+    n_q_completed -->|"consume AIAnalysisCompleted"| n_events
+    n_q_embedding -->|"consume ComplaintTextEmbeddingComputed"| n_embedding_consumer
+    n_q_completed -->|"consume"| n_ai_consumer
+    n_q_created -->|"consume"| n_ai
+    n_q_created -.->|"subscribe"| n_tenant_services
+    n_ai -->|"publish"| n_q_completed
+    n_ai -->|"publish embedding request/result"| n_q_embedding
+    n_sentiment -->|"masked text"| n_ai_provider
+    n_notifications -->|"send email"| n_email
+    n_email_relay -->|"SMTP relay"| n_email
+    n_repositories -->|"Tenant ID"| n_db_middleware
+    n_db_middleware -->|"lookup connection string (Tenant ID)"| n_directory_db
+    n_db_middleware -->|"inject connection"| n_pooler
+    n_pooler -->|"query"| n_tenant_1
+    n_pooler --> n_tenant_2
+    n_pooler --> n_tenant_n
+    n_pooler --> n_tenant_files
+    n_complaint_api -->|"validate<br/>answers"| n_form_engine
+    n_form_engine --> n_repositories
+    n_db_middleware -->|"tenant collections (#lt;slug#gt;)"| n_document_db
+    n_migrations -->|"migrate and seed"| n_directory_db
+    n_migrations -->|"migrate tenant schemas"| n_tenant_1
+    n_migrations -->|"migrate tenant schemas"| n_tenant_n
+    classDef c0 fill:#ECEFF1,stroke:#455A64
+    class n_ai_provider,n_email c0
+    classDef c1 fill:#E3F2FD,stroke:#1565C0
+    class n_nginx,n_web_app,n_db_middleware,n_pooler,n_auth,n_tenant_resolver,n_complaint_api,n_form_engine,n_subscription_limits,n_lifecycle,n_tenant_setup,n_events,n_notifications,n_repositories,n_preprocessing,n_classification,n_extraction,n_sentiment,n_priority,n_embedding c1
+    classDef c2 fill:#F5F5F5,stroke:#616161
+    class n_tenant_services c2
+    classDef c3 fill:#EDE7F6,stroke:#5E35B1
+    class n_q_created,n_q_completed,n_q_embedding,n_q_dead c3
+    classDef c4 fill:#FFE6CC,stroke:#D79B00
+    class n_directory_db,n_tenant_1,n_tenant_2,n_tenant_n,n_tenant_files c4
+    classDef c5 fill:#FFF9C4,stroke:#F9A825
+    class n_tenant_schema c5
+    classDef c6 fill:#E8F5E9,stroke:#2E7D32
+    class n_document_db c6

@@ -1,0 +1,2355 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Complaint Management System - Core Service",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Log In",
+        "operationId": "log_in",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/auth/login": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Log In Super Admin",
+        "description": "The super admin's login (FR-01): a platform token, accepted by the `/platform` routes only.",
+        "operationId": "log_in_super_admin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformLoginResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Respond With Authenticated Account",
+        "operationId": "get_authenticated_account",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticatedAccountResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Revise Own Profile",
+        "operationId": "revise_own_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnProfileRevisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticatedAccountResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/password": {
+      "put": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Change Own Password",
+        "description": "The other devices are logged out; this one keeps working with the returned token.",
+        "operationId": "change_own_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer-registrations": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Register Customer",
+        "description": "Creates a customer account and logs it in; a welcome email goes to the address (409 if it is taken).\n429 after 5 accepted registrations from one network address in an hour (`registration_limit.py`).",
+        "operationId": "register_customer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerRegistrationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password-reset-requests": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Request Password Reset",
+        "description": "202 with the next allowed time, or 429 when it is too soon; the same for any address, known or not.\nThe link is emailed only if the address belongs to an active account.",
+        "operationId": "request_password_reset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetLinkAllowanceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password-resets": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Reset Password",
+        "operationId": "reset_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/employees": {
+      "get": {
+        "tags": [
+          "employees"
+        ],
+        "summary": "List Employee Accounts",
+        "description": "The active employees (what the pickers list); with `include_inactive`, the deactivated ones too.",
+        "operationId": "list_employee_accounts",
+        "parameters": [
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Inactive"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmployeeAccountResponse"
+                  },
+                  "title": "Response List Employee Accounts"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "employees"
+        ],
+        "summary": "Create Employee Account",
+        "description": "Creates an active employee; a link to set their password is emailed to them (409 if the email is taken).",
+        "operationId": "create_employee_account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeAccountCreationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeAccountResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/employees/{employee_account_id}": {
+      "patch": {
+        "tags": [
+          "employees"
+        ],
+        "summary": "Revise Employee Account",
+        "description": "Changes the name, the department or the language. The email cannot be changed.",
+        "operationId": "revise_employee_account",
+        "parameters": [
+          {
+            "name": "employee_account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Employee Account Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeAccountRevisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeAccountResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/employees/{employee_account_id}/deactivation": {
+      "post": {
+        "tags": [
+          "employees"
+        ],
+        "summary": "Deactivate Employee Account",
+        "description": "They can no longer log in and their open sessions end; their delegations are removed.\n409 `employee_has_unclosed_assigned_complaints` while a complaint that is not closed is assigned to them.",
+        "operationId": "deactivate_employee_account",
+        "parameters": [
+          {
+            "name": "employee_account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Employee Account Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeAccountResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/employees/{employee_account_id}/reactivation": {
+      "post": {
+        "tags": [
+          "employees"
+        ],
+        "summary": "Reactivate Employee Account",
+        "description": "They log in again with their old password (409 `active_employee_account_limit_reached` when the plan is full).",
+        "operationId": "reactivate_employee_account",
+        "parameters": [
+          {
+            "name": "employee_account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Employee Account Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeAccountResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/roles": {
+      "get": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "List Roles",
+        "operationId": "list_roles",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RoleResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Roles"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "Define Role",
+        "operationId": "define_role",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleDefinitionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/permission-codes": {
+      "get": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "List Permission Codes",
+        "description": "The permissions a role may hold: the employee's own.",
+        "operationId": "list_permission_codes",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PermissionCode"
+                  },
+                  "type": "array",
+                  "title": "Response List Permission Codes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/roles/{role_id}": {
+      "patch": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "Revise Role",
+        "operationId": "revise_role",
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Role Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleRevisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "Delete Role",
+        "operationId": "delete_role",
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Role Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/departments": {
+      "get": {
+        "tags": [
+          "departments"
+        ],
+        "summary": "List Departments",
+        "operationId": "list_departments",
+        "parameters": [
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Inactive"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DepartmentResponse"
+                  },
+                  "title": "Response List Departments"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/tenant-branding": {
+      "get": {
+        "tags": [
+          "tenant-branding"
+        ],
+        "summary": "Get Public Tenant Branding",
+        "description": "No login: the login page of the tenant's address shows it. An unknown address answers 404 (`tenant_not_found`).",
+        "operationId": "get_public_tenant_branding",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTenantBrandingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/tenants/{tenant_slug}/logos/{logo_id}": {
+      "get": {
+        "tags": [
+          "tenant-branding"
+        ],
+        "summary": "Get Public Tenant Logo",
+        "description": "No login (the login page and the emails show it). Only the current logo; its address changes with each upload,\nso it may be cached for good.",
+        "operationId": "get_public_tenant_logo",
+        "parameters": [
+          {
+            "name": "logo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Logo Id"
+            }
+          },
+          {
+            "name": "tenant_slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The logo.",
+            "content": {
+              "image/png": {},
+              "image/jpeg": {},
+              "image/webp": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/setup": {
+      "get": {
+        "tags": [
+          "platform-setup"
+        ],
+        "summary": "Get Platform Setup Status",
+        "operationId": "get_platform_setup_status",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformSetupStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "platform-setup"
+        ],
+        "summary": "Set Up Platform",
+        "description": "Creates the first super admin and logs them in (409 once the platform has one).",
+        "operationId": "set_up_platform",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformSetupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformLoginResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/tenants": {
+      "get": {
+        "tags": [
+          "platform-tenants"
+        ],
+        "summary": "List Tenant Accounts",
+        "operationId": "list_tenant_accounts",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TenantAccountResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Tenant Accounts"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "platform-tenants"
+        ],
+        "summary": "Create Tenant Account",
+        "description": "Creates an active tenant with its database; its tenant admin is emailed a link to set their password.",
+        "operationId": "create_tenant_account",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantCreationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantAccountResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/tenants/{tenant_id}": {
+      "patch": {
+        "tags": [
+          "platform-tenants"
+        ],
+        "summary": "Revise Tenant Account",
+        "description": "The registered name, and the access status: approve, suspend or reactivate (409 for any other change).",
+        "operationId": "revise_tenant_account",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantAccountRevisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantAccountResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenant-registrations": {
+      "post": {
+        "tags": [
+          "tenant-registrations"
+        ],
+        "summary": "Register Tenant",
+        "description": "Registers an organization and its tenant admin; nobody can use it before the super admin approves it.\n429 after 2 accepted registrations from one network address in an hour (`registration_limit.py`).",
+        "operationId": "register_tenant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantRegistrationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantRegistrationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/subscription-plans": {
+      "get": {
+        "tags": [
+          "subscription-plans"
+        ],
+        "summary": "List Subscription Plans",
+        "operationId": "list_subscription_plans",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SubscriptionPlanResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Subscription Plans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/tenants/{tenant_id}/registration-rejection": {
+      "post": {
+        "tags": [
+          "platform-tenants"
+        ],
+        "summary": "Reject Tenant Registration",
+        "operationId": "reject_tenant_registration",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantRegistrationRejectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccessTokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token"
+        ],
+        "title": "AccessTokenResponse",
+        "description": "The new access token of this device after a password change: the tokens of other devices stop working."
+      },
+      "AccountType": {
+        "type": "string",
+        "enum": [
+          "tenant_admin",
+          "tenant_employee",
+          "customer"
+        ],
+        "title": "AccountType"
+      },
+      "AuthenticatedAccountResponse": {
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Account Id"
+          },
+          "account_type": {
+            "$ref": "#/components/schemas/AccountType"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/InterfaceLanguage"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "permission_codes": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionCode"
+            },
+            "type": "array",
+            "title": "Permission Codes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "account_id",
+          "account_type",
+          "display_name",
+          "email",
+          "phone_number",
+          "preferred_language",
+          "department_id",
+          "permission_codes"
+        ],
+        "title": "AuthenticatedAccountResponse",
+        "description": "The permission codes let the frontend show only what the account may use; the server still checks each call."
+      },
+      "CustomerRegistrationRequest": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "phone_number": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Phone Number",
+            "default": ""
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/InterfaceLanguage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "display_name",
+          "email",
+          "password",
+          "preferred_language"
+        ],
+        "title": "CustomerRegistrationRequest",
+        "description": "A customer creates their own account (FR-38). The language is the one the page is shown in."
+      },
+      "DepartmentResponse": {
+        "properties": {
+          "department_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Department Id"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "department_id",
+          "name_ar",
+          "name_en",
+          "description",
+          "is_active"
+        ],
+        "title": "DepartmentResponse"
+      },
+      "EmployeeAccountCreationRequest": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "department_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Department Id"
+          },
+          "role_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Role Id"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/InterfaceLanguage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "display_name",
+          "email",
+          "department_id",
+          "role_id",
+          "preferred_language"
+        ],
+        "title": "EmployeeAccountCreationRequest"
+      },
+      "EmployeeAccountResponse": {
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Account Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "role_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Id"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/InterfaceLanguage"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "account_id",
+          "display_name",
+          "email",
+          "department_id",
+          "role_id",
+          "preferred_language",
+          "is_active"
+        ],
+        "title": "EmployeeAccountResponse"
+      },
+      "EmployeeAccountRevisionRequest": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "role_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Id"
+          },
+          "preferred_language": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterfaceLanguage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EmployeeAccountRevisionRequest",
+        "description": "Only the fields sent are changed; a field sent as null is ignored. The email cannot be sent: it never changes."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InterfaceLanguage": {
+        "type": "string",
+        "enum": [
+          "ar",
+          "en"
+        ],
+        "title": "InterfaceLanguage"
+      },
+      "LoginPortal": {
+        "type": "string",
+        "enum": [
+          "customers",
+          "employees",
+          "tenant_admin"
+        ],
+        "title": "LoginPortal"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest"
+      },
+      "LoginResponse": {
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Account Id"
+          },
+          "account_type": {
+            "$ref": "#/components/schemas/AccountType"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/InterfaceLanguage"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "permission_codes": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionCode"
+            },
+            "type": "array",
+            "title": "Permission Codes"
+          },
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "account_id",
+          "account_type",
+          "display_name",
+          "email",
+          "phone_number",
+          "preferred_language",
+          "department_id",
+          "permission_codes",
+          "access_token"
+        ],
+        "title": "LoginResponse"
+      },
+      "NewPasswordRequest": {
+        "properties": {
+          "password_reset_token": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Password Reset Token"
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "New Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password_reset_token",
+          "new_password"
+        ],
+        "title": "NewPasswordRequest",
+        "description": "Sets a new password with the token of a password reset link (FR-27)."
+      },
+      "OwnProfileRevisionRequest": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          },
+          "preferred_language": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterfaceLanguage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "OwnProfileRevisionRequest",
+        "description": "Only the fields sent change (FR-26). An empty `phone_number` clears it."
+      },
+      "PasswordChangeRequest": {
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Current Password"
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "New Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "PasswordChangeRequest",
+        "description": "Changes a known password from the profile (FR-27)."
+      },
+      "PasswordResetLinkAllowanceResponse": {
+        "properties": {
+          "next_request_allowed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Next Request Allowed At"
+          },
+          "links_left": {
+            "type": "integer",
+            "title": "Links Left"
+          }
+        },
+        "type": "object",
+        "required": [
+          "next_request_allowed_at",
+          "links_left"
+        ],
+        "title": "PasswordResetLinkAllowanceResponse",
+        "description": "The same for any address: when the next link may be asked for, and how many are left before the 24-hour wait."
+      },
+      "PasswordResetLinkRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "PasswordResetLinkRequest",
+        "description": "Asks for a password reset link (FR-27). The answer never says whether the email exists."
+      },
+      "PermissionCode": {
+        "type": "string",
+        "enum": [
+          "tenant_profile.manage",
+          "priority_levels.manage",
+          "departments.manage",
+          "complaint_types.manage",
+          "ai_analysis_settings.manage",
+          "employee_accounts.manage",
+          "roles.manage",
+          "permission_delegations.manage",
+          "complaint_assignment.manage",
+          "complaint_department.route",
+          "complaint_priority_level.assign",
+          "complaint_status_transitions.record",
+          "complaint_resolution.document",
+          "complaint_internal_comments.write",
+          "complaint_due_date.set",
+          "complaint_escalations.raise",
+          "complaint_form.manage",
+          "performance_reports.view",
+          "complaint_exports.create",
+          "tenant_branding.manage",
+          "organization_audit_log.view"
+        ],
+        "title": "PermissionCode"
+      },
+      "PlatformLoginResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "display_name",
+          "email"
+        ],
+        "title": "PlatformLoginResponse"
+      },
+      "PlatformSetupRequest": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "display_name",
+          "email",
+          "password"
+        ],
+        "title": "PlatformSetupRequest"
+      },
+      "PlatformSetupStatusResponse": {
+        "properties": {
+          "is_open": {
+            "type": "boolean",
+            "title": "Is Open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_open"
+        ],
+        "title": "PlatformSetupStatusResponse"
+      },
+      "PublicTenantBrandingResponse": {
+        "properties": {
+          "organization_name_ar": {
+            "type": "string",
+            "title": "Organization Name Ar"
+          },
+          "organization_name_en": {
+            "type": "string",
+            "title": "Organization Name En"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone"
+          },
+          "brand_color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Color"
+          }
+        },
+        "type": "object",
+        "required": [
+          "organization_name_ar",
+          "organization_name_en",
+          "logo_url",
+          "time_zone",
+          "brand_color"
+        ],
+        "title": "PublicTenantBrandingResponse",
+        "description": "Read without a login, on the tenant's address (`public_tenant_branding.py`)."
+      },
+      "RoleDefinitionRequest": {
+        "properties": {
+          "name_ar": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name En"
+          },
+          "permission_codes": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionCode"
+            },
+            "type": "array",
+            "title": "Permission Codes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name_ar",
+          "name_en",
+          "permission_codes"
+        ],
+        "title": "RoleDefinitionRequest"
+      },
+      "RoleResponse": {
+        "properties": {
+          "role_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Role Id"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "permission_codes": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionCode"
+            },
+            "type": "array",
+            "title": "Permission Codes"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
+          },
+          "employee_count": {
+            "type": "integer",
+            "title": "Employee Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role_id",
+          "name_ar",
+          "name_en",
+          "permission_codes",
+          "is_default",
+          "employee_count"
+        ],
+        "title": "RoleResponse"
+      },
+      "RoleRevisionRequest": {
+        "properties": {
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "permission_codes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PermissionCode"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permission Codes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RoleRevisionRequest",
+        "description": "Only the fields sent are changed; a field sent as null is ignored."
+      },
+      "SubscriptionPlanResponse": {
+        "properties": {
+          "subscription_plan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Subscription Plan Id"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "max_active_employee_accounts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Active Employee Accounts"
+          },
+          "max_complaints_per_month": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Complaints Per Month"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
+          },
+          "tenant_count": {
+            "type": "integer",
+            "title": "Tenant Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subscription_plan_id",
+          "name_ar",
+          "name_en",
+          "max_active_employee_accounts",
+          "max_complaints_per_month",
+          "is_default",
+          "tenant_count"
+        ],
+        "title": "SubscriptionPlanResponse"
+      },
+      "TenantAccessStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "suspended",
+          "subscription_expired",
+          "pending_approval"
+        ],
+        "title": "TenantAccessStatus"
+      },
+      "TenantAccountResponse": {
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenant Id"
+          },
+          "tenant_slug": {
+            "type": "string",
+            "title": "Tenant Slug"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "access_status": {
+            "$ref": "#/components/schemas/TenantAccessStatus"
+          },
+          "registration_source": {
+            "$ref": "#/components/schemas/TenantRegistrationSource"
+          },
+          "registered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registered At"
+          },
+          "subscription_plan_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subscription Plan Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tenant_id",
+          "tenant_slug",
+          "display_name",
+          "access_status",
+          "registration_source",
+          "registered_at",
+          "subscription_plan_id"
+        ],
+        "title": "TenantAccountResponse"
+      },
+      "TenantAccountRevisionRequest": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "access_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TenantAccessStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subscription_plan_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subscription Plan Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TenantAccountRevisionRequest",
+        "description": "Only the fields sent are changed; a field sent as null is ignored. The address never changes."
+      },
+      "TenantCreationRequest": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name"
+          },
+          "tenant_slug": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Tenant Slug"
+          },
+          "tenant_admin_display_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Tenant Admin Display Name"
+          },
+          "tenant_admin_email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Tenant Admin Email"
+          },
+          "tenant_admin_preferred_language": {
+            "$ref": "#/components/schemas/InterfaceLanguage"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone",
+            "default": "Asia/Damascus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "display_name",
+          "tenant_slug",
+          "tenant_admin_display_name",
+          "tenant_admin_email",
+          "tenant_admin_preferred_language"
+        ],
+        "title": "TenantCreationRequest"
+      },
+      "TenantLoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password"
+          },
+          "login_portal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LoginPortal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "TenantLoginRequest",
+        "description": "The organization's login (`POST /auth/login`): the page may name itself (`login_portal.py`). The platform login does not."
+      },
+      "TenantRegistrationRejectionRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "TenantRegistrationRejectionRequest"
+      },
+      "TenantRegistrationRequest": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name"
+          },
+          "tenant_slug": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Tenant Slug"
+          },
+          "tenant_admin_display_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Tenant Admin Display Name"
+          },
+          "tenant_admin_email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Tenant Admin Email"
+          },
+          "tenant_admin_preferred_language": {
+            "$ref": "#/components/schemas/InterfaceLanguage"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone",
+            "default": "Asia/Damascus"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "display_name",
+          "tenant_slug",
+          "tenant_admin_display_name",
+          "tenant_admin_email",
+          "tenant_admin_preferred_language",
+          "password"
+        ],
+        "title": "TenantRegistrationRequest"
+      },
+      "TenantRegistrationResponse": {
+        "properties": {
+          "tenant_slug": {
+            "type": "string",
+            "title": "Tenant Slug"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "access_status": {
+            "$ref": "#/components/schemas/TenantAccessStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tenant_slug",
+          "display_name",
+          "access_status"
+        ],
+        "title": "TenantRegistrationResponse"
+      },
+      "TenantRegistrationSource": {
+        "type": "string",
+        "enum": [
+          "super_admin",
+          "self_registration"
+        ],
+        "title": "TenantRegistrationSource",
+        "description": "Who created the tenant (directory migration 0002)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

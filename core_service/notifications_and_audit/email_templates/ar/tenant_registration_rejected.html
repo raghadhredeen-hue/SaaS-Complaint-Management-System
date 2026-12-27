@@ -1,0 +1,8 @@
+{% extends "base_email_layout.html" %}
+{# Variables: tenant_admin_display_name, organization_name, tenant_slug, reason #}
+{% block email_body %}
+<p>مرحبًا {{ tenant_admin_display_name }}،</p>
+<p>لم يقبل فريق المنصة طلب تسجيل {{ organization_name }} بالعنوان <span dir="ltr">{{ tenant_slug }}</span>.</p>
+<p>السبب: {{ reason }}</p>
+<p>تستطيع تسجيل الجهة من جديد بالعنوان نفسه.</p>
+{% endblock %}

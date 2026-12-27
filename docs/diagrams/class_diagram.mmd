@@ -1,0 +1,311 @@
+---
+title: Class Diagram — Data Model (complaint forms in a shared Document Database)
+config:
+  layout: elk
+---
+classDiagram
+    direction TB
+    namespace TenantDatabase {
+        class RoleRow {
+            <<table roles>>
+            role_id : Uuid  PK
+            name_ar : String
+            name_en : String
+            is_default : Boolean
+        }
+        class RolePermissionRow {
+            <<table role_permissions>>
+            role_id : Uuid  PK FK
+            permission_code : String  PK
+        }
+        class UserAccountRow {
+            <<table user_accounts>>
+            user_account_id : Uuid  PK
+            email : String
+            display_name : String
+            account_type : AccountType
+            preferred_language : InterfaceLanguage
+            is_active : Boolean
+            department_id : Uuid [0..1]  FK
+            role_id : Uuid [0..1]  FK
+        }
+        class DepartmentRow {
+            <<table departments>>
+            department_id : Uuid  PK
+            name_ar : String
+            name_en : String
+            description : Text
+            is_active : Boolean
+        }
+        class PriorityLevelRow {
+            <<table priority_levels>>
+            priority_level_id : Uuid  PK
+            name_ar : String
+            name_en : String
+            minimum_urgency_score : Numeric
+            trigger_keywords : ARRAY
+            is_fallback_when_assessment_fails : Boolean
+            due_within_days : Integer [0..1]
+            is_active : Boolean
+        }
+        class AiAnalysisSettingsRow {
+            <<table ai_analysis_settings>>
+            ai_analysis_settings_id : SmallInteger  PK
+            classification_confidence_threshold : Numeric
+        }
+        class ComplaintRow {
+            <<table complaints>>
+            complaint_id : Uuid  PK
+            reference_number : String  UQ
+            customer_account_id : Uuid  FK
+            complaint_title : String
+            complaint_description : Text
+            status : Enum
+            department_routing_state : Enum
+            department_id : Uuid [0..1]  FK
+            priority_assignment_state : Enum
+            priority_level_id : Uuid [0..1]  FK
+            assigned_employee_account_id : Uuid [0..1]  FK
+            submitted_at : DateTime
+            due_date : Date [0..1]
+            resolution_summary : Text [0..1]
+            extracted_complaint_details : JSONB [0..1]
+            possible_duplicate_of_complaint_id : Uuid [0..1]  FK
+        }
+        class ComplaintStatusTransitionRow {
+            <<table complaint_status_transitions>>
+            complaint_status_transition_id : Uuid  PK
+            complaint_id : Uuid  FK
+            previous_status : ComplaintStatus [0..1]
+            new_status : ComplaintStatus
+            transition_reason : Text [0..1]
+            changed_at : DateTime
+        }
+        class ComplaintResolutionRatingRow {
+            <<table complaint_resolution_ratings>>
+            resolution_rating_id : Uuid  PK
+            complaint_id : Uuid  FK
+            resolved_transition_id : Uuid  UQ FK
+            resolution_rating : SmallInteger
+            rating_comment : String [0..1]
+            rated_at : DateTime
+        }
+        class ComplaintEscalationRow {
+            <<table complaint_escalations>>
+            complaint_escalation_id : Uuid  PK
+            complaint_id : Uuid  FK
+            escalation_reason : String
+            escalated_at : DateTime
+        }
+        class ComplaintInternalCommentRow {
+            <<table complaint_internal_comments>>
+            internal_comment_id : Uuid  PK
+            complaint_id : Uuid  FK
+            comment_text : String
+            written_at : DateTime
+            edited_at : DateTime [0..1]
+        }
+        class ComplaintAttachmentRow {
+            <<table complaint_attachments>>
+            complaint_attachment_id : Uuid  PK
+            complaint_id : Uuid  FK
+            file_name : String
+            file_type : ComplaintAttachmentFileType
+            size_in_bytes : Integer
+            uploaded_by_customer : Boolean
+        }
+        class ComplaintTextEmbeddingRow {
+            <<table complaint_text_embeddings>>
+            complaint_id : Uuid  PK FK
+            embedding_encoder_name : String
+            complaint_text_embedding : TextEmbeddingVector
+        }
+        class AuditLogEntryRow {
+            <<table audit_log_entries>>
+            audit_log_entry_id : Uuid  PK
+            complaint_id : Uuid [0..1]  FK
+            audit_log_action : AuditLogAction
+            performed_at : DateTime
+            action_details : JSONB
+        }
+        class EmailNotificationDeliveryRow {
+            <<table email_notification_deliveries>>
+            email_notification_delivery_id : Uuid  PK
+            complaint_id : Uuid [0..1]  FK
+            email_notification_kind : String
+            recipient_address : String
+            delivery_status : EmailNotificationDeliveryStatus
+            attempt_count : Integer
+            sent_at : DateTime [0..1]
+        }
+    }
+    namespace DocumentDatabase {
+        class ComplaintFormField {
+            <<embedded document>>
+            key : str
+            field_type : ComplaintFormFieldType
+            label_ar : str
+            label_en : str
+            is_required : bool
+        }
+        class complaint_form_versions["complaint_form_versions_#lt;slug#gt;"] {
+            <<collection, one per tenant>>
+            complaint_form_version_id : UUID
+            version_number : int  UQ, > 0
+            status : ComplaintFormVersionStatus  (one published)
+            fields : ComplaintFormField [0..20]
+            published_at : DateTime
+            published_by_account_id : UUID  (reference)
+        }
+        class complaint_form_answers["complaint_form_answers_#lt;slug#gt;"] {
+            <<collection, one per tenant>>
+            complaint_id : UUID  UQ  (reference)
+            form_version_id : UUID  (reference)
+            answers : map of field key to FormAnswer
+        }
+        class FormAnswer {
+            <<value, by field_type>>
+            str : text, at most 500 characters
+            int | float : number
+            str "YYYY-MM-DD" : date
+        }
+    }
+    namespace DirectoryDatabase {
+        class TenantRow {
+            <<table tenants>>
+            tenant_id : Uuid  PK
+            tenant_slug : String  UQ
+            display_name : String
+            database_name : String  UQ
+            access_status : TenantAccessStatus
+            registration_source : TenantRegistrationSource
+            subscription_plan_id : Uuid  FK
+        }
+        class SubscriptionPlanRow {
+            <<table subscription_plans>>
+            subscription_plan_id : Uuid  PK
+            name_ar : String
+            name_en : String
+            max_active_employee_accounts : Integer [0..1]
+            max_complaints_per_month : Integer [0..1]
+            is_default : Boolean
+        }
+        class SuperAdminAccountRow {
+            <<table super_admin_accounts>>
+            super_admin_account_id : Uuid  PK
+            email : String
+            display_name : String
+        }
+        class PlatformAuditLogEntryRow {
+            <<table platform_audit_log_entries>>
+            platform_audit_log_entry_id : Uuid  PK
+            platform_action : PlatformAction
+            performed_by_super_admin_account_id : Uuid  FK
+            performed_at : DateTime
+            tenant_id : Uuid [0..1]
+        }
+    }
+    namespace Enumerations {
+        class ComplaintStatus {
+            <<enumeration>>
+            NEW
+            IN_PROGRESS
+            RESOLVED
+            CLOSED
+        }
+        class DepartmentRoutingState {
+            <<enumeration>>
+            AWAITING_ANALYSIS
+            ROUTED_BY_AI
+            UNCLASSIFIED_NEEDS_REVIEW
+            ROUTED_MANUALLY
+        }
+        class PriorityAssignmentState {
+            <<enumeration>>
+            AWAITING_ANALYSIS
+            ASSIGNED_BY_AI
+            DEFAULTED_NEEDS_REVIEW
+            ASSIGNED_MANUALLY
+        }
+        class ComplaintFormVersionStatus {
+            <<enumeration>>
+            PUBLISHED
+            ARCHIVED
+        }
+        class AccountType {
+            <<enumeration>>
+            TENANT_ADMIN
+            TENANT_EMPLOYEE
+            CUSTOMER
+        }
+        class InterfaceLanguage {
+            <<enumeration>>
+            ARABIC
+            ENGLISH
+        }
+        class ComplaintFormFieldType {
+            <<enumeration>>
+            TEXT
+            NUMBER
+            DATE
+        }
+        class ComplaintAttachmentFileType {
+            <<enumeration>>
+            JPEG
+            PNG
+            PDF
+            DOCX
+            XLSX
+        }
+        class TenantAccessStatus {
+            <<enumeration>>
+            ACTIVE
+            SUSPENDED
+            SUBSCRIPTION_EXPIRED
+            PENDING_APPROVAL
+        }
+        class TenantRegistrationSource {
+            <<enumeration>>
+            SUPER_ADMIN
+            SELF_REGISTRATION
+        }
+        class EmailNotificationDeliveryStatus {
+            <<enumeration>>
+            PENDING
+            SENT
+            FAILED
+        }
+    }
+    ComplaintRow "*" --> "1" UserAccountRow : customer_account_id
+    ComplaintRow "*" --> "0..1" UserAccountRow : assigned_employee_account_id
+    ComplaintRow "*" --> "0..1" DepartmentRow : department_id
+    ComplaintRow "*" --> "0..1" PriorityLevelRow : priority_level_id
+    UserAccountRow "*" --> "0..1" DepartmentRow : department_id
+    UserAccountRow "*" --> "0..1" RoleRow : role_id
+    RoleRow "1" *-- "*" RolePermissionRow : role_id
+    complaint_form_versions "1" *-- "0..20" ComplaintFormField : fields
+    complaint_form_answers "*" --> "1" complaint_form_versions : form_version_id
+    complaint_form_answers ..> FormAnswer : answers
+    ComplaintStatusTransitionRow "*" --> "1" ComplaintRow : complaint_id
+    ComplaintResolutionRatingRow "*" --> "1" ComplaintRow : complaint_id
+    ComplaintResolutionRatingRow "0..1" --> "1" ComplaintStatusTransitionRow : resolved_transition_id
+    ComplaintEscalationRow "*" --> "1" ComplaintRow
+    ComplaintInternalCommentRow "*" --> "1" ComplaintRow
+    ComplaintAttachmentRow "*" --> "1" ComplaintRow
+    ComplaintRow "1" *-- "0..1" ComplaintTextEmbeddingRow
+    AuditLogEntryRow "*" --> "0..1" ComplaintRow
+    EmailNotificationDeliveryRow "*" --> "0..1" ComplaintRow
+    TenantRow "*" --> "1" SubscriptionPlanRow : subscription_plan_id
+    PlatformAuditLogEntryRow "*" --> "1" SuperAdminAccountRow : performed_by_super_admin_account_id
+    note for TenantRow "database_name: one PostgreSQL tenant database per tenant. tenant_slug: names the tenant collections in the Document Database"
+    note for complaint_form_answers "complaint_id references ComplaintRow in the tenant database: no FK, other store"
+    %% How to read: [0..1] = the column accepts NULL · PK / UQ / FK come from the tables · filled diamond = cascade delete (ondelete=CASCADE) or an embedded document
+    %% The six arrows from below into ComplaintRow are all on the complaint_id column
+    %% ComplaintRow (migration 0025): extracted_complaint_details = the dates, amounts and numbers found (FR-40); possible_duplicate_of_complaint_id = FK to another ComplaintRow of the same customer, similarity ≥ 0.90 (ON DELETE SET NULL; its arrow is not drawn)
+    %% The actor columns point to UserAccountRow; their arrows are not drawn, for clarity: performed_by_account_id, written_by_account_id, uploaded_by_account_id, changed_by_account_id, escalated_by_account_id, rated_by_account_id
+    %% Document Database: one shared database with a collection pair per tenant (<slug> = tenants.tenant_slug); a collection fixes no document shape, so each tenant's fields live in its own form versions
+    %% No foreign keys across the two stores: complaint_id, form_version_id and published_by_account_id are references the application checks; answers follow FIELD_TYPE_RULES, at most 20 fields
+    %% Design gap: a complaint (PostgreSQL) and its answers (Document Database) are written without one shared transaction
+    %% Tables not shown: tenant_profile, tenant_branding, permission_delegations, password_reset_requests, failed_logins, monthly_complaint_limit_notices; in the directory: platform_email_notification_deliveries, failed_super_admin_logins, registrations
+    %% Enumerations not shown because they are long: AuditLogAction (15), PermissionCode (20), EmailNotificationKind (12), PlatformAction (12), TenantLogoFileType, RegistrationKind
+    %% This page shows the data model only: the ai_microservice classes, the integration events and the training tool are not shown here

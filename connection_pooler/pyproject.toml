@@ -1,0 +1,22 @@
+[project]
+name = "connection-pooler"
+version = "0.1.0"
+description = "Connection Pooler (ADR-005): one SQLAlchemy engine, with a small pool, per active tenant database."
+requires-python = ">=3.12"
+dependencies = ["sqlalchemy>=2.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+# This folder is the package itself (a box of the architecture diagram), not a src/ layout.
+[tool.setuptools]
+package-dir = { "connection_pooler" = "." }
+packages = ["connection_pooler"]
+
+[tool.pytest.ini_options]
+pythonpath = [".."]
+testpaths = ["tests"]

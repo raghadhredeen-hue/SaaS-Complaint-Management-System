@@ -1,0 +1,201 @@
+# Staging (S4-01): every part of the system on one server, behind nginx with HTTPS.
+#
+# Run from this folder, after copying environment.example.env to .env and filling it in:
+#   docker compose up -d --build
+# Local development (HTTP on port 8080, Mailpit instead of a real SMTP server):
+#   docker compose -f docker-compose.yml -f docker-compose.development.yml up --build
+#
+# The images are built from the repository root (see each Dockerfile).
+name: complaint-management-system
+
+x-core-service-image: &core-service-image
+  image: saas-complaint-management-system/core-service
+  build:
+    context: ..
+    dockerfile: core_service/Dockerfile
+
+x-core-service-environment: &core-service-environment
+  DIRECTORY_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-complaints}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deployment/.env}@postgres:5432/complaint_directory
+  TENANT_DATABASE_URL_TEMPLATE: postgresql+psycopg://${POSTGRES_USER:-complaints}:${POSTGRES_PASSWORD}@postgres:5432/{database_name}
+  # Creates each new organization's database (FR-01): the PostgreSQL superuser of this deployment.
+  POSTGRESQL_ADMIN_URL: postgresql+psycopg://${POSTGRES_USER:-complaints}:${POSTGRES_PASSWORD}@postgres:5432/postgres
+  ACCESS_TOKEN_SIGNING_KEY: ${ACCESS_TOKEN_SIGNING_KEY:?set ACCESS_TOKEN_SIGNING_KEY (32+ characters) in deployment/.env}
+  ACCESS_TOKEN_LIFETIME_MINUTES: ${ACCESS_TOKEN_LIFETIME_MINUTES:-480}
+  MAX_OPEN_TENANT_ENGINES: ${MAX_OPEN_TENANT_ENGINES:-50}
+  PLATFORM_DOMAIN: ${PLATFORM_DOMAIN:?set PLATFORM_DOMAIN in deployment/.env}
+  MESSAGE_BROKER_URL: amqp://${RABBITMQ_USER:-complaints}:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in deployment/.env}@rabbitmq:5672/
+  # The complaint form (FR-09): MongoDB, one collection pair per tenant in one shared database.
+  DOCUMENT_DATABASE_URL: mongodb://document-db:27017/?replicaSet=rs0
+  DOCUMENT_DATABASE_NAME: complaint_forms
+  SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in deployment/.env}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USERNAME: ${SMTP_USERNAME:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  EMAIL_SENDER_ADDRESS: ${EMAIL_SENDER_ADDRESS:?set EMAIL_SENDER_ADDRESS in deployment/.env}
+  # Links in emails open the organization's own address.
+  CUSTOMER_PORTAL_URL_TEMPLATE: https://{tenant_slug}.${PLATFORM_DOMAIN}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-complaints}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: complaint_directory
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d complaint_directory"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # The Document Database of the complaint form (FR-09). A single-node replica set, because publishing
+  # a form version (archive the previous one, add the new one) is a MongoDB transaction. Reached only by
+  # the other containers of this file: it has no port on the server.
+  document-db:
+    image: mongo:7
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - document-db-data:/data/db
+    healthcheck:
+      # The first check starts the replica set; healthy once this node is the writable primary.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status() } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'document-db:27017'}]}); quit(1) } if (!db.hello().isWritablePrimary) quit(1)"
+      interval: 10s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-alpine
+    # RabbitMQ keeps its data under the node's name, so the name must not change between runs.
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-complaints}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+
+  # Runs once at every start: the directory database and every tenant database up to the latest
+  # migration (copying each tenant's complaint form to the Document Database first), then the demo
+  # organizations of demo_tenants.yaml that do not exist yet.
+  database-setup:
+    <<: *core-service-image
+    environment: *core-service-environment
+    command:
+      - sh
+      - -c
+      - python -m core_service.tenant_database_migration_entrypoint && python -m core_service.demo_tenants_seeding_entrypoint
+    depends_on:
+      postgres:
+        condition: service_healthy
+      document-db:
+        condition: service_healthy
+    restart: "no"
+
+  core-service:
+    <<: *core-service-image
+    environment: *core-service-environment
+    volumes:
+      - tenant-files:/var/lib/complaints/tenant-files
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+    depends_on:
+      database-setup:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      document-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ai-result-consumer:
+    <<: *core-service-image
+    environment: *core-service-environment
+    command: ["python", "-m", "core_service.ai_analysis_result_consumer_entrypoint"]
+    depends_on:
+      database-setup:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  email-relay:
+    <<: *core-service-image
+    environment: *core-service-environment
+    command: ["python", "-m", "core_service.email_notification_delivery_entrypoint", "--repeat-every-seconds", "15"]
+    depends_on:
+      database-setup:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # FR-13: complaints whose analysis has not come back in 10 minutes get the fallback priority
+  # and manual review. The job runs every 5 minutes.
+  overdue-analysis-recovery:
+    <<: *core-service-image
+    environment: *core-service-environment
+    command:
+      - sh
+      - -c
+      - while true; do python -m core_service.overdue_analysis_recovery_entrypoint; sleep 300; done
+    depends_on:
+      database-setup:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  ai-microservice:
+    image: saas-complaint-management-system/ai-microservice
+    build:
+      context: ..
+      dockerfile: ai_microservice/Dockerfile
+    environment:
+      MESSAGE_BROKER_URL: amqp://${RABBITMQ_USER:-complaints}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      # Sentiment analysis (D7): off while empty. See environment.example.env.
+      SENTIMENT_PROVIDER_API_KEY: ${SENTIMENT_PROVIDER_API_KEY:-}
+    volumes:
+      # tenant_classifier_model_registry.yaml and the tenants' layers (ADR-006), kept between runs.
+      - classifier-models:/var/lib/complaints/classifier-models
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web-application:
+    image: saas-complaint-management-system/web-application
+    build:
+      context: ..
+      dockerfile: web_application/Dockerfile
+      args:
+        NGINX_SITE_CONFIG: nginx_site_and_api_proxy_https.conf
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # The wildcard certificate placed on the server: fullchain.pem and privkey.pem.
+      - ${TLS_CERTIFICATE_DIRECTORY:-./certificates}:/etc/nginx/certificates:ro
+    depends_on:
+      core-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  document-db-data:
+  rabbitmq-data:
+  tenant-files:
+  classifier-models:

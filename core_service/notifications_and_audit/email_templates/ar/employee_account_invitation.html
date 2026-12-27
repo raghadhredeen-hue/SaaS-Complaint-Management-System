@@ -1,0 +1,9 @@
+{% extends "base_email_layout.html" %}
+{# Variables: employee_display_name, employee_email, organization_name, set_password_url, link_lifetime_hours #}
+{% block email_body %}
+<p>مرحبًا {{ employee_display_name }}،</p>
+<p>أنشأت {{ organization_name }} حسابًا لك في نظام الشكاوى بهذا البريد: <span dir="ltr">{{ employee_email }}</span>. لتبدأ، عيّن كلمة مرورك من الرابط التالي:</p>
+<p><a href="{{ set_password_url }}">عيّن كلمة مرورك</a></p>
+<p>الرابط صالح لمدة {{ link_lifetime_hours }} ساعة، ويُستعمل مرة واحدة فقط. إن انتهت صلاحيته فاستعمل «نسيت كلمة المرور؟» في صفحة تسجيل الدخول.</p>
+<p>إن لم تكن تتوقع هذه الرسالة فتجاهلها.</p>
+{% endblock %}
