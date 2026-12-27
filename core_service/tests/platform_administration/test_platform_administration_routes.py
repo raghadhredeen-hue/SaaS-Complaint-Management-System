@@ -210,7 +210,79 @@ def plan_client(super_admin):
     return client, plans
 
 
+def test_the_super_admin_defines_lists_and_revises_plans(plan_client) -> None:
+    client, _plans = plan_client
+    created = client.post("/api/v1/platform/subscription-plans", json={
+        "name_ar": "المؤسسات", "name_en": "Enterprise", "max_active_employee_accounts": None, "max_complaints_per_month": None})
+    assert created.status_code == 201, created.text
+    plan_id = created.json()["subscription_plan_id"]
+    revised = client.patch(f"/api/v1/platform/subscription-plans/{plan_id}", json={"max_complaints_per_month": 900})
+    made_default = client.patch(f"/api/v1/platform/subscription-plans/{plan_id}", json={"is_default": True})
+    listed = client.get("/api/v1/platform/subscription-plans").json()
+    assert revised.json()["max_complaints_per_month"] == 900 and revised.json()["max_active_employee_accounts"] is None
+    assert made_default.json()["is_default"] is True
+    assert [(plan["name_en"], plan["is_default"], plan["tenant_count"]) for plan in listed] == [
+        ("Enterprise", True, 0), ("Basic", False, 0)]
+
+
+def test_deleting_a_plan_with_tenants_is_409_with_their_count(plan_client) -> None:
+    client, plans = plan_client
+    created = client.post("/api/v1/platform/subscription-plans", json={
+        "name_ar": "المتقدمة", "name_en": "Advanced", "max_active_employee_accounts": 50, "max_complaints_per_month": 3000})
+    plan_id = created.json()["subscription_plan_id"]
+    from uuid import UUID as _UUID
+    plans.tenant_counts[_UUID(plan_id)] = 1
+    refused = client.delete(f"/api/v1/platform/subscription-plans/{plan_id}")
+    assert refused.status_code == 409
+    assert refused.json()["error_code"] == "subscription_plan_in_use" and refused.json()["details"] == {"tenant_count": 1}
+    plans.tenant_counts.clear()
+    assert client.delete(f"/api/v1/platform/subscription-plans/{plan_id}").status_code == 204
+
+
+def test_is_default_false_and_out_of_range_limits_are_refused(plan_client) -> None:
+    client, plans = plan_client
+    basic_id = str(plans.default_plan().subscription_plan_id)
+    assert client.patch(f"/api/v1/platform/subscription-plans/{basic_id}", json={"is_default": False}).status_code == 422
+    assert client.patch(f"/api/v1/platform/subscription-plans/{basic_id}",
+                        json={"max_active_employee_accounts": 0}).status_code == 422
+
+
 def test_only_a_super_admin_reaches_the_plans(plan_client, super_admin) -> None:
     client, _plans = plan_client
     super_admin.account = None
     assert client.get("/api/v1/platform/subscription-plans").status_code == 401
+
+
+@pytest.fixture
+def dashboard_client(super_admin):
+    from core_service.platform_administration.platform_administration_dependencies import get_platform_dashboard_query
+    from core_service.repositories.platform_administration.platform_dashboard_query import PlatformDashboardQuery
+    from core_service.tests.in_memory_repositories.in_memory_platform_repositories import InMemoryTenantDirectory
+
+    tenants = [entry("north-telecom", TenantAccessStatus.ACTIVE, "North Telecom"),
+               entry("south-bank", TenantAccessStatus.ACTIVE, "South Bank"),
+               entry("new-clinic", TenantAccessStatus.PENDING_APPROVAL, "عيادة جديدة")]
+    counts = {"north-telecom": 9, "south-bank": 0, "new-clinic": 4}
+    query = PlatformDashboardQuery(InMemoryTenantDirectory(tenants), lambda tenant: counts[tenant.tenant_slug])
+    return TestClient(http_test_application(AuthenticatedAccountHolder(), {
+        get_platform_dashboard_query: lambda: query, get_authenticated_super_admin: super_admin,
+    }))
+
+
+def test_the_dashboard_counts_the_active_tenants_and_their_complaints(dashboard_client) -> None:
+    response = dashboard_client.get("/api/v1/platform/dashboard")
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert (body["registered_tenant_count"], body["active_tenant_count"], body["complaint_count"]) == (3, 2, 9)
+    assert [(row["tenant_slug"], row["display_name"], row["complaint_count"]) for row in body["active_tenants"]] == [
+        ("north-telecom", "North Telecom", 9), ("south-bank", "South Bank", 0)]
+    assert set(body["active_tenants"][0]) == {"tenant_id", "tenant_slug", "display_name", "subscription_plan_id", "complaint_count"}
+
+
+def test_only_a_super_admin_reaches_the_dashboard(dashboard_client, super_admin) -> None:
+    super_admin.account = None
+
+    response = dashboard_client.get("/api/v1/platform/dashboard")
+
+    assert (response.status_code, response.json()["error_code"]) == (401, "authentication_required")

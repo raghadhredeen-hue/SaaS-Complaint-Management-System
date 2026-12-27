@@ -1,1 +1,117 @@
-/* مؤجل إلى Sprint 2 (إدارة المنصة وإعداد الجهة): لوحة المنصة (FR-03). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+/* The two figures side by side, one under the other on phones. */
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.figure {
+  display: grid;
+  flex: 1 1 200px;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.figureLabel,
+.figureNote {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.figureValue {
+  color: var(--heading-foreground);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.activeTenantsFigure {
+  border-color: color-mix(in srgb, var(--table-info-foreground) 22%, var(--table-border));
+  background-color: var(--table-info-background);
+}
+
+.activeTenantsFigure .figureValue,
+.activeTenantsFigure .figureLabel {
+  color: var(--table-info-foreground);
+}
+
+.complaintsFigure {
+  border-color: color-mix(in srgb, var(--table-success-foreground) 22%, var(--table-border));
+  background-color: var(--table-success-background);
+}
+
+.complaintsFigure .figureValue,
+.complaintsFigure .figureLabel {
+  color: var(--table-success-foreground);
+}
+
+.sectionTitle {
+  margin: var(--space-2) 0 0;
+}
+
+/* A left-to-right address, quieter than the name. */
+.slug {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+/* The active organizations on phones: name, address and plan, with the complaints at the other end. */
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.cardText {
+  display: grid;
+  min-width: 0;
+}
+
+.cardText .slug {
+  text-align: start;
+}
+
+.cardName {
+  color: var(--heading-foreground);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cardPlan {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.cardCount {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: center;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.cardCount strong {
+  color: var(--heading-foreground);
+  font-size: 20px;
+  font-weight: 600;
+}

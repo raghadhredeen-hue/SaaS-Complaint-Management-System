@@ -28,7 +28,7 @@ export function PlatformSetupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  if (session) return <Navigate to="/platform/tenants" replace />; // Sprint 1: the dashboard returns with Sprint 2
+  if (session) return <Navigate to="/platform/dashboard" replace />;
   const isClosed = status.data?.is_open === false;
 
   function submit(event: FormEvent) {

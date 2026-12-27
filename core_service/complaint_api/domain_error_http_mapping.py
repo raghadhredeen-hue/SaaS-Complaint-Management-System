@@ -4,6 +4,9 @@ Use cases raise `DomainRuleViolation` subclasses; routes never catch them. The
 handler looks up the most specific class in `DOMAIN_ERROR_HTTP_RESPONSES` and
 answers `{"error_code": ..., "details": {...}}`. Invalid bodies get the same
 shape with `request_invalid`, so the frontend reads one format.
+
+Sprint 2 (platform administration and tenant setup): the errors of the account, platform and tenant setup routes,
+the complaint types' included. The errors of the complaint routes return with their sprints (3 to 6).
 """
 
 from http import HTTPStatus
@@ -67,6 +70,10 @@ from core_service.tenant_setup.tenant_setup_domain_errors import (
     TenantLogoTooLarge,
     TenantLogoTypeNotAllowed,
     TenantTimeZoneUnknown,
+    ComplaintTypeDepartmentNotAssignable,
+    ComplaintTypeNameTaken,
+    ComplaintTypeNotFound,
+    ComplaintTypePriorityLevelNotAssignable,
     DepartmentNameTaken,
     DepartmentNotFound,
 )
@@ -109,6 +116,16 @@ DOMAIN_ERROR_HTTP_RESPONSES: dict[type[DomainRuleViolation], tuple[HTTPStatus, A
     RejectionReasonInvalid: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.REJECTION_REASON_INVALID),
     DepartmentNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.DEPARTMENT_NOT_FOUND),
     DepartmentNameTaken: (HTTPStatus.CONFLICT, ApiErrorCode.DEPARTMENT_NAME_TAKEN),
+    ComplaintTypeNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.COMPLAINT_TYPE_NOT_FOUND),
+    ComplaintTypeNameTaken: (HTTPStatus.CONFLICT, ApiErrorCode.COMPLAINT_TYPE_NAME_TAKEN),
+    ComplaintTypeDepartmentNotAssignable: (
+        HTTPStatus.UNPROCESSABLE_ENTITY,
+        ApiErrorCode.COMPLAINT_TYPE_DEPARTMENT_NOT_ASSIGNABLE,
+    ),
+    ComplaintTypePriorityLevelNotAssignable: (
+        HTTPStatus.UNPROCESSABLE_ENTITY,
+        ApiErrorCode.COMPLAINT_TYPE_PRIORITY_LEVEL_NOT_ASSIGNABLE,
+    ),
     AccountIsNotAnActiveTenantEmployee: (
         HTTPStatus.UNPROCESSABLE_ENTITY,
         ApiErrorCode.ACCOUNT_IS_NOT_AN_ACTIVE_TENANT_EMPLOYEE,

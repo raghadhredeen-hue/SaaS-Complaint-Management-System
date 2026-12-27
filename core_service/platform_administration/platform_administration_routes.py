@@ -10,30 +10,35 @@
   the super admin's approval.
 - `/platform/subscription-plans` (FR-02): the plans with how many tenants each has, defining, revising
   (`is_default: true` makes a plan the default) and deleting one.
-- `GET /platform/audit-log`: the platform log, newest first, by pages, optionally one action only (step 7b).
 - `GET /platform/dashboard` (FR-03): how many tenants are registered and active, and the active ones' complaints.
 The super admin logs in with `POST /platform/auth/login` (`authentication_routes.py`).
+
+Sprint 2 (platform administration and tenant setup): reading the platform log (`GET /platform/audit-log`) returns
+with the logs (Sprint 6); its entries are still written.
 """
 
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, status
 
-
 from core_service.authentication.authentication_dependencies import get_registration_limit
 from core_service.authentication.registration_limit import RegistrationKind, RegistrationLimit, client_address_of
 from core_service.authentication.super_admin_account import SuperAdminAccount
 from core_service.platform_administration.platform_administration_dependencies import (
     get_authenticated_super_admin,
+    get_platform_dashboard_query,
     get_platform_setup,
     get_subscription_plan_management,
     get_tenant_account_management,
 )
 from core_service.platform_administration.platform_administration_schemas import (
+    PlatformDashboardResponse,
     PlatformLoginResponse,
     PlatformSetupRequest,
     PlatformSetupStatusResponse,
+    SubscriptionPlanDefinitionRequest,
     SubscriptionPlanResponse,
+    SubscriptionPlanRevisionRequest,
     TenantAccountResponse,
     TenantAccountRevisionRequest,
     TenantCreationRequest,
@@ -44,13 +49,14 @@ from core_service.platform_administration.platform_administration_schemas import
 from core_service.platform_administration.platform_setup import PlatformSetup
 from core_service.platform_administration.subscription_plan_management import SubscriptionPlanManagement
 from core_service.platform_administration.tenant_account_management import TenantAccountManagement
+from core_service.repositories.platform_administration.platform_dashboard_query import PlatformDashboardQuery
 
 platform_administration_router = APIRouter()
 _SETUP_TAG = "platform-setup"
 _TENANTS_TAG = "platform-tenants"
 _REGISTRATION_TAG = "tenant-registrations"
 _PLANS_TAG = "subscription-plans"
-MAXIMUM_AUDIT_LOG_PAGE_SIZE = 100
+_DASHBOARD_TAG = "platform-dashboard"
 
 
 @platform_administration_router.get(
@@ -141,6 +147,23 @@ def register_tenant(
 
 
 @platform_administration_router.get(
+    "/platform/dashboard", tags=[_DASHBOARD_TAG], operation_id="get_platform_dashboard", response_model=PlatformDashboardResponse
+)
+def get_platform_dashboard(
+    _super_admin: SuperAdminAccount = Depends(get_authenticated_super_admin),
+    platform_dashboard_query: PlatformDashboardQuery = Depends(get_platform_dashboard_query),
+) -> PlatformDashboardResponse:
+    return PlatformDashboardResponse.from_dashboard(platform_dashboard_query.dashboard())
+
+
+def _with_tenant_count(management: SubscriptionPlanManagement, subscription_plan_id: UUID) -> SubscriptionPlanResponse:
+    return next(
+        SubscriptionPlanResponse.from_plan(entry) for entry in management.list_plans()
+        if entry.plan.subscription_plan_id == subscription_plan_id
+    )
+
+
+@platform_administration_router.get(
     "/platform/subscription-plans", tags=[_PLANS_TAG], operation_id="list_subscription_plans",
     response_model=list[SubscriptionPlanResponse],
 )
@@ -149,6 +172,49 @@ def list_subscription_plans(
     management: SubscriptionPlanManagement = Depends(get_subscription_plan_management),
 ) -> list[SubscriptionPlanResponse]:
     return [SubscriptionPlanResponse.from_plan(entry) for entry in management.list_plans()]
+
+
+@platform_administration_router.post(
+    "/platform/subscription-plans", tags=[_PLANS_TAG], operation_id="define_subscription_plan",
+    response_model=SubscriptionPlanResponse, status_code=status.HTTP_201_CREATED,
+)
+def define_subscription_plan(
+    body: SubscriptionPlanDefinitionRequest,
+    super_admin: SuperAdminAccount = Depends(get_authenticated_super_admin),
+    management: SubscriptionPlanManagement = Depends(get_subscription_plan_management),
+) -> SubscriptionPlanResponse:
+    plan = management.define_plan(body.name_ar, body.name_en, body.limit(), super_admin.super_admin_account_id)
+    return _with_tenant_count(management, plan.subscription_plan_id)
+
+
+@platform_administration_router.patch(
+    "/platform/subscription-plans/{subscription_plan_id}", tags=[_PLANS_TAG], operation_id="revise_subscription_plan",
+    response_model=SubscriptionPlanResponse,
+)
+def revise_subscription_plan(
+    subscription_plan_id: UUID,
+    body: SubscriptionPlanRevisionRequest,
+    super_admin: SuperAdminAccount = Depends(get_authenticated_super_admin),
+    management: SubscriptionPlanManagement = Depends(get_subscription_plan_management),
+) -> SubscriptionPlanResponse:
+    changes = body.sent_changes()
+    if changes or body.is_default is None:
+        management.revise_plan(subscription_plan_id, changes, super_admin.super_admin_account_id)
+    if body.is_default:
+        management.make_default(subscription_plan_id, super_admin.super_admin_account_id)
+    return _with_tenant_count(management, subscription_plan_id)
+
+
+@platform_administration_router.delete(
+    "/platform/subscription-plans/{subscription_plan_id}", tags=[_PLANS_TAG], operation_id="delete_subscription_plan",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_subscription_plan(
+    subscription_plan_id: UUID,
+    super_admin: SuperAdminAccount = Depends(get_authenticated_super_admin),
+    management: SubscriptionPlanManagement = Depends(get_subscription_plan_management),
+) -> None:
+    management.delete_plan(subscription_plan_id, super_admin.super_admin_account_id)
 
 
 @platform_administration_router.post(

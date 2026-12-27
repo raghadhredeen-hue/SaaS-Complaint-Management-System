@@ -1,2 +1,18 @@
-// مؤجل إلى Sprint 2 (إدارة المنصة وإعداد الجهة): نوع مولَّد من OpenAPI يخص الهوية البصرية (FR-04). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export const $TenantBrandColorRequest = {
+    properties: {
+        brand_color: {
+            type: 'any-of',
+            contains: [{
+                type: 'string',
+                pattern: '^#[0-9A-Fa-f]{6}$',
+            }, {
+                type: 'null',
+            }],
+            isRequired: true,
+        },
+    },
+} as const;

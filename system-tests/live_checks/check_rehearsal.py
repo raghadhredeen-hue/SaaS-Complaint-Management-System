@@ -1,9 +1,9 @@
-"""The Sprint 1 demo video on the running system, in Arabic, with Playwright, plus the field validation and the
-initial logo.
+"""The Sprint 1 demo video (scenes 0-16) on the running system, in Arabic, with Playwright, plus the field validation
+and the initial logo, and the Sprint 2 pages that open from it.
 
-Sprint 1 (account management): the scenes of the Sprint 1 pages. The platform log (S7), the platform dashboard (S16),
-the subscription plans page and the other tenant-admin pages (departments, types, levels, reports, complaints) return
-with their sprints (2 to 6); each area now opens on its Sprint 1 page (the organizations, my profile). Saves screenshots in work/screenshots/rehearsal. Starts from fresh demo data
+Sprint 2 (platform administration and tenant setup): the platform log (S7) returns with Sprint 6, and the tenant-admin
+pages of later sprints (levels, reports, complaints) with theirs; the workspace and the customer area open on my
+profile until the complaints pages return (Sprints 3 and 5). Saves screenshots in work/screenshots/rehearsal. Starts from fresh demo data
 (reset_demo_data.py): scene 0 sets up the platform administrator.
 
 Needs: web on http://localhost:5173 (proxying /api to the server), smtp_sink.py writing N.eml files.
@@ -172,9 +172,9 @@ with sync_playwright() as playwright:
         field(platform, "البريد الإلكتروني").fill("platform.admin@complaints.test")
         field(platform, "كلمة المرور").fill("Platform-Demo-2026")
         platform.get_by_role("button", name="إنشاء حساب مدير المنصة").click()
-        expect(platform.get_by_role("heading", name="الجهات")).to_be_visible(timeout=15000)
-        expect(platform.get_by_role("row").filter(has_text="North Telecom")).to_be_visible()
-        shot(platform, "04-platform-tenants")
+        expect(platform.get_by_role("heading", name="لوحة المنصة")).to_be_visible(timeout=15000)
+        expect(platform.get_by_text("من جهتين مسجّلتين")).to_be_visible()
+        shot(platform, "04-platform-dashboard")
     check("S1 platform setup", platform, scene1)
 
     def scene2():
@@ -321,18 +321,26 @@ with sync_playwright() as playwright:
     check("S10 employee sets her password, sees only her pages", users, scene10)
 
     def scene11():
-        try:
-            tenant_login(users, "north-telecom", "admin@north-telecom.test", "demo-password-1", "tenant_admin")
-            users.get_by_role("link", name="الموظفون").first.click()
-            users.get_by_role("row").filter(has_text="ليلى حسن").get_by_role("button", name="تعديل الموظف").click()
-            expect(users.get_by_text("البريد اسم الدخول، فلا يتغيّر بعد الإنشاء.")).to_be_visible()
-            field(users, "القسم").select_option(label="الدعم الفني")
-            users.get_by_role("button", name="حفظ", exact=True).click()
-            expect(users.get_by_text("حُفظ الموظف.").first).to_be_visible(timeout=10000)
-            expect(users.get_by_role("row").filter(has_text="ليلى حسن").get_by_text("الدعم الفني")).to_be_visible()
-        finally:
-            log_out(users)  # Sprint 1: the tenant-admin pages check that logged her out returns with Sprints 2 to 6
+        tenant_login(users, "north-telecom", "admin@north-telecom.test", "demo-password-1", "tenant_admin")
+        users.get_by_role("link", name="الموظفون").first.click()
+        users.get_by_role("row").filter(has_text="ليلى حسن").get_by_role("button", name="تعديل الموظف").click()
+        expect(users.get_by_text("البريد اسم الدخول، فلا يتغيّر بعد الإنشاء.")).to_be_visible()
+        field(users, "القسم").select_option(label="الدعم الفني")
+        users.get_by_role("button", name="حفظ", exact=True).click()
+        expect(users.get_by_text("حُفظ الموظف.").first).to_be_visible(timeout=10000)
+        expect(users.get_by_role("row").filter(has_text="ليلى حسن").get_by_text("الدعم الفني")).to_be_visible()
     check("S11 edit the employee, email fixed", users, scene11)
+
+    def admin_pages():
+        try:
+            for link, heading, name in (("الأقسام", "الأقسام", "16-departments"), ("أنواع الشكاوى", "أنواع الشكاوى", "17-complaint-types")):
+                users.get_by_role("link", name=link, exact=True).first.click()
+                users.wait_for_load_state("networkidle")
+                expect(users.get_by_role("heading", name=heading).first).to_be_visible(timeout=10000)
+                shot(users, name)
+        finally:
+            log_out(users)
+    check("Changed tenant-admin pages open (departments, types)", users, admin_pages)
 
     # ---- Part 3 ----
     def scene12():
@@ -398,6 +406,20 @@ with sync_playwright() as playwright:
         expect(users.get_by_text("أحمد خليل الحسن").first).to_be_visible(timeout=15000)
         log_out(users)
     check("S15 forgotten password by email", users, scene15)
+
+    def scene16():
+        platform.get_by_role("link", name="لوحة المنصة").first.click()
+        expect(platform.get_by_text("من 4 جهات مسجّلة")).to_be_visible(timeout=10000)
+        expect(platform.get_by_text("مصرف الأمل").first).to_be_visible()
+        expect(platform.get_by_text("شركة النور للاتصالات").first).to_be_visible()
+        shot(platform, "24-platform-dashboard-4")
+    check("S16 platform dashboard shows 4 organizations", platform, scene16)
+
+    def plans_page():
+        platform.get_by_role("link", name="خطط الاشتراك").first.click()
+        expect(platform.get_by_role("heading", name="خطط الاشتراك").first).to_be_visible(timeout=10000)
+        shot(platform, "25-subscription-plans")
+    check("Changed platform page opens (subscription plans)", platform, plans_page)
 
     browser.close()
     print("responses with status >= 400:", len(failed_responses))

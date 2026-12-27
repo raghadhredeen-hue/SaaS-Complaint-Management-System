@@ -1,4 +1,4 @@
-import { ShieldCheck, UserRound, Users } from "lucide-react";
+import { Building2, Landmark, Palette, ShieldCheck, Tags, UserRound, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { PermissionCode } from "../../api-client/generated";
@@ -11,14 +11,19 @@ import { NavigationLink } from "./NavigationLink";
 /**
  * Tenant admin and employee area. Settings links appear only for the permissions the account holds.
  *
- * Sprint 1 (account management): my profile, then the employees and the roles. The complaints, reports, audit log and
- * the other settings links return with their pages (Sprints 2 to 6).
+ * Sprint 2 (platform administration and tenant setup): my profile, then the organization's profile, look,
+ * departments and complaint types, the employees and the roles. The complaints, reports, audit log and the other
+ * settings links return with their pages (Sprints 3 to 6).
  */
 export function TenantWorkspaceLayout() {
   const { t } = useTranslation();
   const identity = useTenantAreaIdentity();
   const permissions = useAccountPermissions();
   const settingsLinks = [
+    { to: "settings/profile", icon: Landmark, label: t("layout.tenantProfile"), permission: PermissionCode.TENANT_PROFILE_MANAGE },
+    { to: "settings/branding", icon: Palette, label: t("layout.tenantBranding"), permission: PermissionCode.TENANT_BRANDING_MANAGE },
+    { to: "settings/departments", icon: Building2, label: t("layout.departments"), permission: PermissionCode.DEPARTMENTS_MANAGE },
+    { to: "settings/complaint-types", icon: Tags, label: t("layout.complaintTypes"), permission: PermissionCode.COMPLAINT_TYPES_MANAGE },
     { to: "settings/employees", icon: Users, label: t("layout.employees"), permission: PermissionCode.EMPLOYEE_ACCOUNTS_MANAGE },
     { to: "settings/roles", icon: ShieldCheck, label: t("layout.roles"), permission: PermissionCode.ROLES_MANAGE },
   ] as const;

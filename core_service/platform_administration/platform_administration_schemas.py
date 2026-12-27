@@ -7,12 +7,14 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from core_service.subscription_limits.subscription_plan import (
     MAXIMUM_PLAN_LIMIT_VALUE,
     MAXIMUM_SUBSCRIPTION_PLAN_NAME_LENGTH,
+    SubscriptionPlanLimit,
     SubscriptionPlanWithTenantCount,
 )
 
@@ -30,6 +32,7 @@ from core_service.repositories.directory_db.directory_database_tables import (
     MAXIMUM_TENANT_DISPLAY_NAME_LENGTH,
     MAXIMUM_TENANT_SLUG_LENGTH,
 )
+from core_service.repositories.platform_administration.platform_dashboard_query import PlatformDashboard
 from core_service.tenant_resolver.tenant_directory_entry import (
     TenantAccessStatus,
     TenantDirectoryEntry,
@@ -186,4 +189,73 @@ class SubscriptionPlanResponse(BaseModel):
             max_active_employee_accounts=plan.limit.max_active_employee_accounts,
             max_complaints_per_month=plan.limit.max_complaints_per_month,
             is_default=plan.is_default, tenant_count=entry.tenant_count,
+        )
+
+
+class SubscriptionPlanDefinitionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name_ar: SubscriptionPlanName
+    name_en: SubscriptionPlanName
+    max_active_employee_accounts: PlanLimitValue
+    max_complaints_per_month: PlanLimitValue
+
+    def limit(self) -> SubscriptionPlanLimit:
+        return SubscriptionPlanLimit(self.max_active_employee_accounts, self.max_complaints_per_month)
+
+
+class SubscriptionPlanRevisionRequest(BaseModel):
+    """Only the fields sent are changed. A limit sent as null becomes "no limit"; `is_default` accepts true only."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name_ar: SubscriptionPlanName | None = None
+    name_en: SubscriptionPlanName | None = None
+    max_active_employee_accounts: PlanLimitValue = None
+    max_complaints_per_month: PlanLimitValue = None
+    is_default: Literal[True] | None = None
+
+    def sent_changes(self):
+        from core_service.platform_administration.subscription_plan_management import SubscriptionPlanChanges
+
+        sent = self.model_dump(exclude_unset=True)
+        sent.pop("is_default", None)
+        for name_field in ("name_ar", "name_en"):
+            if sent.get(name_field) is None:
+                sent.pop(name_field, None)
+        return SubscriptionPlanChanges(**sent)
+
+
+class ActiveTenantComplaintCountResponse(BaseModel):
+    tenant_id: UUID
+    tenant_slug: str
+    display_name: str
+    subscription_plan_id: UUID | None
+    complaint_count: int
+
+
+class PlatformDashboardResponse(BaseModel):
+    """FR-03. `complaint_count` is the active tenants' complaints since they began: the sum of `active_tenants`."""
+
+    registered_tenant_count: int
+    active_tenant_count: int
+    complaint_count: int
+    active_tenants: list[ActiveTenantComplaintCountResponse]
+
+    @classmethod
+    def from_dashboard(cls, dashboard: PlatformDashboard) -> "PlatformDashboardResponse":
+        return cls(
+            registered_tenant_count=dashboard.registered_tenant_count,
+            active_tenant_count=dashboard.active_tenant_count,
+            complaint_count=dashboard.complaint_count,
+            active_tenants=[
+                ActiveTenantComplaintCountResponse(
+                    tenant_id=row.tenant_id,
+                    tenant_slug=row.tenant_slug,
+                    display_name=row.display_name,
+                    subscription_plan_id=row.subscription_plan_id,
+                    complaint_count=row.complaint_count,
+                )
+                for row in dashboard.active_tenants
+            ],
         )

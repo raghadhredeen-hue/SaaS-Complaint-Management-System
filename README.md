@@ -1,15 +1,24 @@
-# Complaint System — Sprint 1: إدارة الحسابات
+# Complaint System — Sprint 2: إدارة المنصة وإعداد الجهة
 
-هذا الفرع (`feature/sprint-1-account-management`) يحمل كود Sprint 1 وحده من المشروع الكامل. المعمارية كما هي: كل
-مجلد وكل ملف باقٍ في مكانه، وما يخص الـ Sprints التالية بقي ملفًا يحمل سطرًا واحدًا يذكر الـ Sprint الذي يعود فيه، بلا
-منطق. مخطط قاعدة البيانات كامل (كل الـ migrations وكل ملفات `*_tables.py`).
+هذا الفرع (`sprint-2-platform-and-tenant-setup`) مبني فوق فرع Sprint 1 (`account-management`)، ويحمل كود
+Sprint 1 وSprint 2 من المشروع الكامل. المعمارية كما هي: كل مجلد وكل ملف باقٍ في مكانه، وما يخص الـ Sprints التالية بقي
+ملفًا يحمل سطرًا واحدًا يذكر الـ Sprint الذي يعود فيه، بلا منطق. مخطط قاعدة البيانات كامل (كل الـ migrations وكل ملفات
+`*_tables.py`).
 
 التخطيط يتبع `docs/architecture/SOURCE_CODE_LAYOUT.md`، والأسماء تتبع `docs/architecture/CODE_ORGANIZATION_AND_NAMING.md`.
 
-## ما يشمله Sprint 1
+## ما يشمله الفرع
 
 | المتطلب | ما يعمل |
 |---|---|
+| **Sprint 2** | |
+| FR-03 | لوحة المنصة: عدد الجهات المسجلة والنشطة، وشكاوى كل جهة نشطة |
+| FR-02 | خطط الاشتراك: التعريف والتعديل والحذف والخطة الافتراضية، وحدّا الموظفين النشطين والشكاوى الشهرية (حد الشكاوى يُطبَّق من Sprint 3) |
+| FR-08 | ملف الجهة: الاسمان وبيانات التواصل والعنوان وساعات العمل والمنطقة الزمنية |
+| FR-04 | الهوية البصرية: اللون الرئيسي والشعار، وظهورهما في صفحات الدخول والبريد |
+| FR-05 | الأقسام: الإضافة والتعديل والإيقاف والبحث |
+| FR-31 | تصنيفات الشكاوى: الإضافة والتعديل والإيقاف، لكل تصنيف قسمه ومستوى أولويته |
+| **Sprint 1** | |
 | FR-25 | الدخول: صفحات دخول كل جهة برابطها (`/login/<slug>` للعملاء والموظفين، `/login/<slug>/admin` لمدير الجهة)، ودخول مدير المنصة (`/platform/login`) |
 | FR-38 | تسجيل العميل لنفسه |
 | FR-26 | ملفي: الاسم ورقم الهاتف ولغة الواجهة |
@@ -19,27 +28,27 @@
 | FR-07 | الأدوار والصلاحيات |
 | FR-01 | حسابات الجهات لدى مدير المنصة: التهيئة الأولى، والإنشاء، والموافقة على طلبات التسجيل ورفضها، والتعليق وإعادة التفعيل |
 
-ما يحتاجه Sprint 1 من غيره بقي بالقدر الذي يستعمله فقط: قراءة الأقسام (FR-05، من بيانات العرض)، وقراءة خطط الاشتراك
-وحد الموظفين في الخطة (FR-02)، وصندوق البريد الصادر ومُرحِّله، وتسجيل أحداث حسابات الموظفين في سجل التدقيق (FR-23)،
-وقراءة الهوية البصرية العامة وشعار الجهة عند إنشائها (FR-04).
+ما يحتاجه الفرع من الـ Sprints التالية بقي بالقدر الذي يستعمله فقط: مستويات الأولوية الافتراضية (عالية، متوسطة، منخفضة)
+تُزرع عند إنشاء الجهة وتُقرأ في نموذج التصنيف، لأن كل تصنيف يحمل مستوى أولوية (صفحة إدارة المستويات في Sprint 4)؛
+وصندوق البريد الصادر ومُرحِّله؛ وتسجيل أحداث حسابات الموظفين وملف الجهة وهويتها في سجل التدقيق وسجل المنصة (صفحتا
+السجلين في Sprint 6).
 
 ## ما أُجّل
 
 | Sprint | المحور |
 |---|---|
-| 2 | إدارة المنصة وإعداد الجهة: لوحة المنصة، خطط الاشتراك، ملف الجهة، الهوية البصرية، الأقسام، تصنيفات الشكاوى |
 | 3 | تقديم الشكوى: النموذج الديناميكي (MongoDB)، المرفقات، متابعة الزبون لشكاواه، حد الشكاوى الشهري |
-| 4 | التحليل الآلي: `ai_microservice` و`message_broker` (RabbitMQ) و`department-classifier-training`، الأولوية والتوجيه الآلي، تفويض الأولوية، الشكاوى المتشابهة |
+| 4 | التحليل الآلي: `ai_microservice` و`message_broker` (RabbitMQ) و`department-classifier-training`، صفحة مستويات الأولوية وإعدادات التحليل، الأولوية والتوجيه الآليان، تفويض الأولوية، الشكاوى المتشابهة |
 | 5 | معالجة الشكوى: الإسناد وتغيير الحالة والحل، التعليقات الداخلية، المواعيد النهائية، التصعيد |
 | 6 | الإشعارات والتقييم والتقارير: بريد الشكاوى، تقييم الحل، البحث والتصفية، التقارير، التصدير، صفحتا سجل التدقيق وسجل المنصة |
 
-في Sprint 1 لا توجد شكاوى، فتعطيل الموظف يعدّ صفرًا من الشكاوى المسندة إليه غير المغلقة
+لا توجد شكاوى قبل Sprint 3: لوحة المنصة تعرض صفرًا من الشكاوى، وتعطيل الموظف يعدّ صفرًا من الشكاوى المسندة إليه غير المغلقة
 (`NoUnclosedAssignedComplaintsUntilSprint5` في `core_service/authentication/authentication_dependencies.py`). القاعدة
 نفسها ورفضها باقيان ومختبَران. `tenant_specific_services` نقطة توسعة مستقبلية.
 
 ## التشغيل محليًا
 
-يحتاج Python 3.12 أو أحدث، وNode 20 أو أحدث، وPostgreSQL. لا يحتاج Sprint 1 إلى RabbitMQ ولا إلى MongoDB.
+يحتاج Python 3.12 أو أحدث، وNode 20 أو أحدث، وPostgreSQL. لا يحتاج الفرع إلى RabbitMQ ولا إلى MongoDB.
 
 ```bash
 pip install -e message_broker -e connection_pooler -e database_middleware -e "core_service[test]"
@@ -89,14 +98,23 @@ SMTP_HOST=localhost SMTP_PORT=1025 python -m core_service.email_notification_del
 | `GET` `POST` | `/roles` | roles |
 | `PATCH` `DELETE` | `/roles/{role_id}` | roles |
 | `GET` | `/permission-codes` | roles |
-| `GET` | `/departments` | departments |
+| `GET` | `/priority-levels` | priority-levels |
+| `GET` `POST` | `/departments` | departments |
+| `PATCH` | `/departments/{department_id}` | departments |
+| `GET` `POST` | `/complaint-types` | complaint-types |
+| `PATCH` | `/complaint-types/{complaint_type_id}` | complaint-types |
+| `GET` `PUT` | `/tenant/profile` | tenant-profile |
+| `PUT` | `/tenant/branding` | tenant-branding |
+| `POST` `DELETE` | `/tenant/branding/logo` | tenant-branding |
 | `GET` | `/public/tenant-branding` | tenant-branding |
 | `GET` | `/public/tenants/{tenant_slug}/logos/{logo_id}` | tenant-branding |
 | `GET` `POST` | `/platform/setup` | platform-setup |
 | `GET` `POST` | `/platform/tenants` | platform-tenants |
 | `PATCH` | `/platform/tenants/{tenant_id}` | platform-tenants |
 | `POST` | `/platform/tenants/{tenant_id}/registration-rejection` | platform-tenants |
-| `GET` | `/platform/subscription-plans` | subscription-plans |
+| `GET` | `/platform/dashboard` | platform-dashboard |
+| `GET` `POST` | `/platform/subscription-plans` | subscription-plans |
+| `PATCH` `DELETE` | `/platform/subscription-plans/{subscription_plan_id}` | subscription-plans |
 | `POST` | `/tenant-registrations` | tenant-registrations |
 
 ## الاختبارات

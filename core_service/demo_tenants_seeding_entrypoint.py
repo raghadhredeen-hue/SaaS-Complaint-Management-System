@@ -1,10 +1,12 @@
 """CLI: provisions every tenant listed in `deployment/demo_tenants.yaml` that does not exist yet (needs POSTGRESQL_ADMIN_URL).
 
 For each new tenant: its database (migrated and seeded with the defaults), its
-demo departments, then its demo accounts (an employee is placed in the department named by `department`, with the
-default role «موظف» / "Employee"). Tenants that already exist are left untouched, so the command can be run again safely.
+demo departments, its demo complaint types (D17: each in the department named by `department`, at the
+default priority level named by `priority_level`, both by English name), then its demo accounts (an employee
+is placed in the department named by `department`, with the default role «موظف» / "Employee"). Tenants that already exist are left
+untouched, so the command can be run again safely.
 
-Sprint 1: the demo complaint types of the file (D17) are seeded again with the complaint types (FR-31, Sprint 2).
+Sprint 2 (platform administration and tenant setup): the demo complaint types are seeded again (FR-31).
 """
 
 import argparse
@@ -21,8 +23,11 @@ from core_service.background_process_runtime import BackgroundProcessRuntime
 from core_service.repositories.authentication.role_repository import SqlAlchemyRoleRepository
 from core_service.repositories.authentication.user_account_repository import SqlAlchemyUserAccountRepository
 from core_service.repositories.directory_db.tenant_directory_repository import SqlAlchemyTenantDirectoryRepository
+from core_service.repositories.tenant_setup.complaint_type_repository import SqlAlchemyComplaintTypeRepository
 from core_service.repositories.tenant_setup.department_repository import SqlAlchemyDepartmentRepository
+from core_service.repositories.tenant_setup.priority_level_repository import SqlAlchemyPriorityLevelRepository
 from core_service.tenant_resolver.resolved_tenant import ResolvedTenant
+from core_service.tenant_setup.complaint_type_editing import ComplaintTypeEditor
 from core_service.tenant_setup.department_editing import DepartmentEditor
 from core_service.tenant_setup.tenant_database_provisioning import TenantDatabaseProvisioning
 from core_service.tenant_setup.tenant_schema_migration_runner import upgrade_directory_database
@@ -48,6 +53,7 @@ def seed_demo_tenants(runtime: BackgroundProcessRuntime, demo_tenants: list[dict
                 department["name_en"]: department_editor.define_department(**department).department_id
                 for department in demo_tenant.get("departments", [])
             }
+            define_demo_complaint_types(unit.session, demo_tenant.get("complaint_types", []), department_id_by_name_en)
             accounts = SqlAlchemyUserAccountRepository(unit.session)
             default_role_id = SqlAlchemyRoleRepository(unit.session).find_default_role().role_id
             for account in demo_tenant.get("accounts", []):
@@ -63,6 +69,22 @@ def seed_demo_tenants(runtime: BackgroundProcessRuntime, demo_tenants: list[dict
                 )
         created.append(entry.tenant_slug)
     return created
+
+
+def define_demo_complaint_types(session, complaint_types: list[dict], department_id_by_name_en: dict) -> None:
+    """D17: each type in its department, at the active priority level with that English name."""
+    priority_levels = SqlAlchemyPriorityLevelRepository(session)
+    level_id_by_name_en = {level.name_en: level.priority_level_id for level in priority_levels.list_active_priority_levels()}
+    editor = ComplaintTypeEditor(
+        SqlAlchemyComplaintTypeRepository(session), SqlAlchemyDepartmentRepository(session), priority_levels
+    )
+    for complaint_type in complaint_types:
+        editor.define_complaint_type(
+            department_id=department_id_by_name_en[complaint_type["department"]],
+            name_ar=complaint_type["name_ar"],
+            name_en=complaint_type["name_en"],
+            priority_level_id=level_id_by_name_en[complaint_type["priority_level"]],
+        )
 
 
 def main() -> None:

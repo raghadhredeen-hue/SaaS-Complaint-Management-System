@@ -1,2 +1,11 @@
-// مؤجل إلى Sprint 2 (إدارة المنصة وإعداد الجهة): نوع مولَّد من OpenAPI يخص خطط الاشتراك (FR-02). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export type SubscriptionPlanDefinitionRequest = {
+    name_ar: string;
+    name_en: string;
+    max_active_employee_accounts: (number | null);
+    max_complaints_per_month: (number | null);
+};
+

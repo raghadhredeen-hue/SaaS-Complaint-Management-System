@@ -7,9 +7,10 @@ It is the only place that:
 The HTTP application never sends an email: it queues them in the outbox, and
 `email_notification_delivery_entrypoint.py` sends them.
 
-Sprint 1 (account management): the routers of login, registration, profile, password, employees, roles and
-the platform's organizations, and the three reads they need from tenant setup. The message broker (Sprint 4),
-the Document Database of the complaint form (Sprint 3) and the complaint routers return with their sprints.
+Sprint 2 (platform administration and tenant setup): the routers of Sprint 1 (login, registration, profile,
+password, employees, roles, the platform's organizations) with the platform's dashboard and plans, and the
+organization's profile, look, departments and complaint types. The message broker (Sprint 4), the Document
+Database of the complaint form (Sprint 3) and the complaint routers return with their sprints.
 """
 
 import logging
@@ -55,6 +56,7 @@ from core_service.repositories.tenant_database_session import DomainEventSubscri
 from core_service.repositories.tenant_setup.tenant_branding_repository import SqlAlchemyTenantBrandingRepository
 from core_service.repositories.tenant_setup.tenant_profile_repository import SqlAlchemyTenantProfileRepository
 from core_service.tenant_resolver.resolved_tenant import ResolvedTenant
+from core_service.tenant_file_storage.tenant_file_storage_dependencies import tenant_file_storage_for
 from core_service.tenant_setup.public_tenant_branding import public_tenant_branding_of
 from core_service.tenant_setup.tenant_branding import TENANT_LOGO_ROUTE
 from core_service.tenant_setup.tenant_setup_routes import tenant_setup_router
@@ -113,6 +115,7 @@ def domain_event_subscriptions_factory(settings: ApplicationSettings) -> DomainE
                 settings.tenant_login_url(tenant.tenant_slug),
             ),
             audit_log_recorder=AuditLogRecorder(SqlAlchemyAuditLogRepository(session)),
+            tenant_file_storage=tenant_file_storage_for(settings, tenant),
         )
 
     return build_domain_event_subscriptions

@@ -1,8 +1,8 @@
-"""The search boxes (normalizeSearchText) on the employees and organizations pages, and the English interface. Runs on
-the data check_rehearsal.py left. Usage: python check_search.py
+"""The search boxes (normalizeSearchText) on the employees, departments and organizations pages, and the English
+interface. Runs on the data check_rehearsal.py left. Usage: python check_search.py
 
-Sprint 1 (account management): the departments page and its search return with Sprint 2; the English interface is
-checked on the employees page."""
+Sprint 2 (platform administration and tenant setup): the tenant admin lands on my profile until the complaints page
+returns (Sprint 5)."""
 
 import os
 import sys
@@ -55,14 +55,22 @@ with sync_playwright() as playwright:
         page.screenshot(path=os.path.join(SHOT_DIR, "26-employees-search-empty.png"), full_page=True)
     check("Employees search ignores ى/ي and case; empty result message", page, employees)
 
+    def departments():
+        page.get_by_role("link", name="الأقسام", exact=True).first.click()
+        search(page, "ابحث في اسم القسم أو وصفه", "الفوتره")  # ه instead of ة
+        expect(page.get_by_role("row").filter(has_text="الفوترة")).to_be_visible()
+        assert page.get_by_role("row").filter(has_text="الدعم الفني").count() == 0, "a non-matching row stayed"
+        page.screenshot(path=os.path.join(SHOT_DIR, "27-departments-search.png"), full_page=True)
+    check("Departments search ignores ة/ه", page, departments)
+
     def english():
         page.locator("button[aria-label^='قائمة الحساب']").first.click()
         page.get_by_role("menuitem", name="English").or_(page.get_by_text("English", exact=True)).first.click()
-        expect(page.get_by_role("heading", name="Employees").first).to_be_visible(timeout=10000)
-        page.screenshot(path=os.path.join(SHOT_DIR, "28-employees-english.png"), full_page=True)
+        expect(page.get_by_role("heading", name="Departments").first).to_be_visible(timeout=10000)
+        page.screenshot(path=os.path.join(SHOT_DIR, "28-departments-english.png"), full_page=True)
         page.locator("button[aria-label^='Account menu']").first.click()
         page.get_by_role("menuitem", name="العربية").or_(page.get_by_text("العربية", exact=True)).first.click()
-        expect(page.get_by_role("heading", name="الموظفون").first).to_be_visible(timeout=10000)
+        expect(page.get_by_role("heading", name="الأقسام").first).to_be_visible(timeout=10000)
     check("English interface, then back to Arabic", page, english)
 
     platform = browser.new_context(viewport={"width": 1440, "height": 900}, locale="ar").new_page()
@@ -70,7 +78,7 @@ with sync_playwright() as playwright:
     platform.get_by_label("البريد الإلكتروني", exact=True).fill("platform.admin@complaints.test")
     platform.get_by_label("كلمة المرور", exact=True).fill("Platform-Demo-2026")
     platform.get_by_role("button", name="دخول", exact=True).click()
-    expect(platform.get_by_role("heading", name="الجهات")).to_be_visible(timeout=15000)
+    expect(platform.get_by_role("heading", name="لوحة المنصة")).to_be_visible(timeout=15000)
 
     def tenants():
         platform.get_by_role("link", name="الجهات").first.click()
