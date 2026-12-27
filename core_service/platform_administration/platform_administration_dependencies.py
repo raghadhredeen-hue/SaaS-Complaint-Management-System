@@ -40,7 +40,13 @@ from core_service.repositories.directory_db.tenant_directory_repository import S
 from core_service.repositories.notifications_and_audit.email_notification_delivery_repository import (
     SqlAlchemyEmailNotificationDeliveryRepository,
 )
+from core_service.repositories.platform_administration.platform_dashboard_query import (
+    PlatformDashboardQuery,
+    count_tenant_complaints,
+)
 from core_service.repositories.tenant_database_session import tenant_unit_of_work
+from core_service.tenant_resolver.resolved_tenant import ResolvedTenant
+from core_service.tenant_resolver.tenant_directory_entry import TenantDirectoryEntry
 from core_service.tenant_setup.tenant_database_provisioning import TenantDatabaseProvisioning
 
 
@@ -78,6 +84,21 @@ def get_subscription_plan_management(directory_database_session: DirectoryDataba
         SqlAlchemySubscriptionPlanRepository(directory_database_session),
         SqlAlchemyPlatformAuditLogRepository(directory_database_session),
     )
+
+
+def get_platform_dashboard_query(request: Request, directory_database_session: DirectoryDatabaseSession) -> PlatformDashboardQuery:
+    connection_pooler = request.app.state.connection_pooler
+
+    def count_complaints_of(entry: TenantDirectoryEntry) -> int:
+        session = connection_pooler.session_for_tenant(
+            ResolvedTenant(entry.tenant_id, entry.tenant_slug, entry.database_name, entry.display_name)
+        )
+        try:
+            return count_tenant_complaints(session)
+        finally:
+            session.close()
+
+    return PlatformDashboardQuery(SqlAlchemyTenantDirectoryRepository(directory_database_session), count_complaints_of)
 
 
 def get_super_admin_login(request: Request, directory_database_session: DirectoryDatabaseSession) -> SuperAdminLogin:

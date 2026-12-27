@@ -5,8 +5,8 @@ navigation offers. A page fails when the browser reports an error, a request get
 a text key shows instead of its text, the page is wider than a 375px phone, or (dark) a large surface stays white.
 Runs on the data the other checks leave (run_live_checks.py runs it after them).
 
-Sprint 1 (account management): the Sprint 1 pages; the complaint panel (and the complaint given to the billing
-employee so his panel opens) returns with complaint processing (Sprint 5).
+Sprint 2 (platform administration and tenant setup): the pages of Sprints 1 and 2; the complaint panel (and the
+complaint given to the billing employee so his panel opens) returns with complaint processing (Sprint 5).
 """
 
 import json
@@ -196,7 +196,7 @@ def main() -> None:
                 page = context.new_page()
                 watcher = PageWatcher(page)
                 try:
-                    log_in(page, *PLATFORM_ACCOUNT, "/platform/login", "/platform/tenants")
+                    log_in(page, *PLATFORM_ACCOUNT, "/platform/login", "/platform/dashboard")
                     watcher.take()
                     if "platform admin" not in addresses_of:
                         addresses_of["platform admin"] = navigation_addresses(page, "/platform")

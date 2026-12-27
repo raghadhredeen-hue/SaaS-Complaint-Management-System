@@ -4,13 +4,13 @@
 2. Resets the demo data after you type RESET (reset_demo_data.py).
 3. Starts the mail sink, the Core Service, the email delivery and the web server.
 4. Runs the checks in order: rehearsal, search, initial logo, employee activation, the organization's login pages,
-   all pages.
+   all pages, workspace flows (the settings and the plans).
 5. Stops everything it started and prints a summary. Logs and screenshots stay in work/.
 
 Usage: python run_live_checks.py        (from run_live_checks.bat, which loads local_env.bat first)
 
-Sprint 1 (account management): the checks of the Sprint 1 pages. The workspace flows (settings, a complaint from
-submission to closing) and the RabbitMQ check return with their sprints (2 to 6, and 4); the Core Service needs
+Sprint 2 (platform administration and tenant setup): the checks of the Sprint 1 and Sprint 2 pages. The complaint
+part of the workspace flows and the RabbitMQ check return with their sprints (3 to 6, and 4); the Core Service needs
 neither RabbitMQ nor MongoDB.
 """
 
@@ -38,12 +38,13 @@ from live_check_common import (
 from reset_demo_data import reset_demo_data
 
 CHECKS = (
-    ("rehearsal (Sprint 1 scenes)", "check_rehearsal.py"),
+    ("rehearsal (scenes 0-16)", "check_rehearsal.py"),
     ("search", "check_search.py"),
     ("initial logo", "check_initial_logo.py"),
     ("employee activation (FR-06)", "check_employee_activation.py"),
     ("organization login pages", "check_tenant_login_pages.py"),
     ("all pages (Arabic, dark, English, phone)", "check_all_pages.py"),
+    ("workspace flows (the settings and the plans)", "check_workspace_flows.py"),
 )
 REQUIRED_ENVIRONMENT = ("DIRECTORY_DATABASE_URL", "TENANT_DATABASE_URL_TEMPLATE", "POSTGRESQL_ADMIN_URL",
                         "ACCESS_TOKEN_SIGNING_KEY")

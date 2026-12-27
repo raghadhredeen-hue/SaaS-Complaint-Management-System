@@ -1,1 +1,144 @@
-/* مؤجل إلى Sprint 2 (إدارة المنصة وإعداد الجهة): تعديل الهوية البصرية (FR-04). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+.sectionTitle {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* The logo as the login page shows it: on a light chip, whatever the theme. */
+.logoRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.logoPreview {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--logo-surface);
+}
+
+.logoPreview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.noLogo {
+  color: var(--logo-surface-foreground);
+  font-size: var(--font-size-small);
+  text-align: center;
+}
+
+.fileInput {
+  display: none;
+}
+
+/* The colour: the browser's picker beside its code, which can also be typed. */
+.colorRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.colorRow > :last-child {
+  flex: 1;
+  max-width: 16rem;
+}
+
+.colorSwatch {
+  display: grid;
+  flex-shrink: 0;
+  width: var(--control-height);
+  height: var(--control-height);
+  overflow: hidden;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.colorSwatch:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.colorSwatch input {
+  width: 150%;
+  height: 150%;
+  margin: -25%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The two themes side by side, with the shades each will use. */
+.previews {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .previews {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.previewLight,
+.previewDark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+}
+
+.previewLight {
+  border: 1px solid var(--preview-light-border);
+  background-color: var(--preview-light-surface);
+  color: var(--preview-light-foreground);
+}
+
+.previewDark {
+  border: 1px solid var(--preview-dark-border);
+  background-color: var(--preview-dark-surface);
+  color: var(--preview-dark-foreground);
+}
+
+.previewLabel {
+  flex-basis: 100%;
+  font-size: var(--font-size-small);
+  opacity: 0.8;
+}
+
+.previewButton {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+}

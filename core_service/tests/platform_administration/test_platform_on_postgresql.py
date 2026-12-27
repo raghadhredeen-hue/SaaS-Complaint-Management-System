@@ -9,8 +9,10 @@
    sets their password.
 5. A provisioning that fails while adding the first accounts drops the new database again.
 
-Sprint 1 (account management): moving a tenant to a newly defined plan and the dashboard return with the plans
-and the dashboard (Sprint 2), and reading the platform log with the logs (Sprint 6).
+Sprint 2 (platform administration and tenant setup): reading the platform log, which these tests also checked,
+returns with the logs (Sprint 6); its entries are still written. The dashboard's count of submitted complaints on
+real databases returns with complaint submission (Sprint 3); the dashboard is tested in memory
+(`test_platform_dashboard_query.py`).
 """
 
 from uuid import uuid4
@@ -186,6 +188,33 @@ def test_a_failed_provisioning_drops_the_new_database_and_registers_nothing(plat
         engine.dispose()
     assert exists == 0
     assert all(entry.tenant_slug != slug for entry in _directory_entries(platform))
+
+
+def test_a_tenant_moved_to_another_plan_gets_its_limits_from_the_next_request(platform) -> None:
+    client, slug = platform["client"], f"plans-{platform['suffix']}"
+    headers = _super_admin_headers(platform)
+    created = client.post("/api/v1/platform/tenants", headers=headers, json={
+        "display_name": "خطط", "tenant_slug": slug, "tenant_admin_display_name": "منى",
+        "tenant_admin_email": "mona@plans.test", "tenant_admin_preferred_language": "ar"})
+    _forget_database_at_the_end(platform, slug)
+    tenant_id = created.json()["tenant_id"]
+    default_plan = next(plan for plan in client.get("/api/v1/platform/subscription-plans", headers=headers).json()
+                        if plan["is_default"])
+    assert created.json()["subscription_plan_id"] == default_plan["subscription_plan_id"]
+
+    small = client.post("/api/v1/platform/subscription-plans", headers=headers, json={
+        "name_ar": f"صغيرة {platform['suffix']}", "name_en": f"Small {platform['suffix']}",
+        "max_active_employee_accounts": 3, "max_complaints_per_month": 2}).json()
+    moved = client.patch(f"/api/v1/platform/tenants/{tenant_id}", headers=headers,
+                         json={"subscription_plan_id": small["subscription_plan_id"]})
+    assert moved.status_code == 200 and moved.json()["subscription_plan_id"] == small["subscription_plan_id"]
+    from uuid import UUID
+    from core_service.subscription_limits.subscription_plan import SubscriptionPlanLimit
+    assert platform["runtime"].resolve_tenant(UUID(tenant_id)).subscription_plan_limit == SubscriptionPlanLimit(3, 2)
+
+    client.patch(f"/api/v1/platform/subscription-plans/{small['subscription_plan_id']}", headers=headers,
+                 json={"max_complaints_per_month": None})
+    assert platform["runtime"].resolve_tenant(UUID(tenant_id)).subscription_plan_limit == SubscriptionPlanLimit(3, None)
 
 
 def test_a_new_tenant_keeps_the_chosen_time_zone_without_a_revision_and_shows_it_publicly(platform) -> None:

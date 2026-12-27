@@ -1,1 +1,71 @@
-/* مؤجل إلى Sprint 2 (إدارة المنصة وإعداد الجهة): خطط الاشتراك (FR-02). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+/* "No limit" reads quieter than a number: there is nothing to watch. */
+.unlimited {
+  color: var(--muted-foreground);
+}
+
+/* The default plan's mark next to its name. */
+.defaultBadge {
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  padding-block: 2px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--info-background);
+  color: var(--info-foreground);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-label);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* The plans on phones: one card each (name and mark, the two limits and the organizations, then the actions). */
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cardTop .defaultBadge {
+  margin-inline-start: 0;
+}
+
+.cardName {
+  color: var(--heading-foreground);
+  font-weight: 600;
+}
+
+.cardDetails {
+  display: grid;
+  gap: 2px;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.cardActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* The question before deleting a plan. */
+.confirmText {
+  margin: 0;
+}

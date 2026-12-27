@@ -1,2 +1,11 @@
-// مؤجل إلى Sprint 2 (إدارة المنصة وإعداد الجهة): نوع مولَّد من OpenAPI يخص إدارة الأقسام (FR-05). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export type DepartmentRevisionRequest = {
+    name_ar?: (string | null);
+    name_en?: (string | null);
+    description?: (string | null);
+    is_active?: (boolean | null);
+};
+

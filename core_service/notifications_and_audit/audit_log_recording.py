@@ -11,6 +11,9 @@ The use cases never call it; they dispatch their events (SRP). A new audited
 action is one more method here and one more line in `subscribe_audit_log_recording`.
 The tenant admin's profile form (FR-08) and the employee accounts the tenant admin
 creates and edits (FR-06) are audited the same way, with no complaint.
+
+Sprint 2 (platform administration and tenant setup): the employee accounts, the organization's profile and its
+look. The complaints' entries return with their sprints (3 to 6).
 """
 
 from collections.abc import Callable
@@ -26,6 +29,7 @@ from core_service.authentication.authentication_domain_events import (
 from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventSubscriptions
 from core_service.notifications_and_audit.audit_log_entry import AuditLogAction, AuditLogEntry
 from core_service.repositories.notifications_and_audit.audit_log_repository_protocols import AuditLogEntryAppender
+from core_service.tenant_setup.tenant_setup_domain_events import TenantBrandingRevised, TenantProfileRevised
 
 
 def _utc_now() -> datetime:
@@ -42,6 +46,14 @@ class AuditLogRecorder:
     ) -> None:
         self._appender = audit_log_entry_appender
         self._current_time = current_time
+
+    def record_tenant_profile_revision(self, revised: TenantProfileRevised) -> None:
+        """The details hold the new value of each changed field."""
+        self._append(None, AuditLogAction.TENANT_PROFILE_REVISED, revised.revised_by_account_id, revised.changed_values())
+
+    def record_tenant_branding_revision(self, revised: TenantBrandingRevised) -> None:
+        """The details hold the new main colour and/or the new logo's id (None: back to the platform's)."""
+        self._append(None, AuditLogAction.TENANT_BRANDING_REVISED, revised.revised_by_account_id, revised.changed_values)
 
     def record_employee_account_creation(self, created: EmployeeAccountCreated) -> None:
         """The details hold the new account's fields, never its "set your password" link."""
@@ -77,6 +89,8 @@ class AuditLogRecorder:
 
 
 def subscribe_audit_log_recording(subscriptions: DomainEventSubscriptions, recorder: AuditLogRecorder) -> None:
+    subscriptions.subscribe_in_transaction(TenantProfileRevised, recorder.record_tenant_profile_revision)
+    subscriptions.subscribe_in_transaction(TenantBrandingRevised, recorder.record_tenant_branding_revision)
     subscriptions.subscribe_in_transaction(EmployeeAccountCreated, recorder.record_employee_account_creation)
     subscriptions.subscribe_in_transaction(EmployeeAccountRevised, recorder.record_employee_account_revision)
     subscriptions.subscribe_in_transaction(EmployeeAccountDeactivated, recorder.record_employee_account_deactivation)

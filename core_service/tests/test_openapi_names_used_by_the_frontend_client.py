@@ -2,8 +2,8 @@
 
 Renaming one breaks the frontend, so this test fails first.
 
-Sprint 1 (account management): the routes of account management only. The other routes, and the two shapes of a
-status transition, return with their sprints (2 to 6).
+Sprint 2 (platform administration and tenant setup): the routes of Sprints 1 and 2 only. The other routes, and the
+two shapes of a status transition, return with their sprints (3 to 6).
 """
 
 from core_service.tests.http_test_application import AuthenticatedAccountHolder, http_test_application
@@ -32,11 +32,26 @@ EXPECTED_OPERATIONS = {
     ("get", "/api/v1/platform/tenants"): ("platform-tenants", "list_tenant_accounts"),
     ("post", "/api/v1/platform/tenants"): ("platform-tenants", "create_tenant_account"),
     ("patch", "/api/v1/platform/tenants/{tenant_id}"): ("platform-tenants", "revise_tenant_account"),
+    ("get", "/api/v1/platform/dashboard"): ("platform-dashboard", "get_platform_dashboard"),
     ("post", "/api/v1/platform/tenants/{tenant_id}/registration-rejection"): ("platform-tenants", "reject_tenant_registration"),
     ("get", "/api/v1/platform/subscription-plans"): ("subscription-plans", "list_subscription_plans"),
+    ("post", "/api/v1/platform/subscription-plans"): ("subscription-plans", "define_subscription_plan"),
+    ("patch", "/api/v1/platform/subscription-plans/{subscription_plan_id}"): ("subscription-plans", "revise_subscription_plan"),
+    ("delete", "/api/v1/platform/subscription-plans/{subscription_plan_id}"): ("subscription-plans", "delete_subscription_plan"),
     ("post", "/api/v1/tenant-registrations"): ("tenant-registrations", "register_tenant"),
+    ("get", "/api/v1/priority-levels"): ("priority-levels", "list_priority_levels"),
     ("get", "/api/v1/departments"): ("departments", "list_departments"),
+    ("post", "/api/v1/departments"): ("departments", "define_department"),
+    ("patch", "/api/v1/departments/{department_id}"): ("departments", "revise_department"),
+    ("get", "/api/v1/complaint-types"): ("complaint-types", "list_complaint_types"),
+    ("post", "/api/v1/complaint-types"): ("complaint-types", "define_complaint_type"),
+    ("patch", "/api/v1/complaint-types/{complaint_type_id}"): ("complaint-types", "revise_complaint_type"),
+    ("put", "/api/v1/tenant/branding"): ("tenant-branding", "set_tenant_brand_color"),
+    ("post", "/api/v1/tenant/branding/logo"): ("tenant-branding", "replace_tenant_logo"),
+    ("delete", "/api/v1/tenant/branding/logo"): ("tenant-branding", "remove_tenant_logo"),
     ("get", "/api/v1/public/tenants/{tenant_slug}/logos/{logo_id}"): ("tenant-branding", "get_public_tenant_logo"),
+    ("get", "/api/v1/tenant/profile"): ("tenant-profile", "get_tenant_profile"),
+    ("put", "/api/v1/tenant/profile"): ("tenant-profile", "revise_tenant_profile"),
     ("get", "/api/v1/public/tenant-branding"): ("tenant-branding", "get_public_tenant_branding"),
 }
 

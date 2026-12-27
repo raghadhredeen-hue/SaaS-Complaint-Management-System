@@ -715,6 +715,53 @@
         }
       }
     },
+    "/api/v1/priority-levels": {
+      "get": {
+        "tags": [
+          "priority-levels"
+        ],
+        "summary": "List Priority Levels",
+        "operationId": "list_priority_levels",
+        "parameters": [
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Inactive"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PriorityLevelResponse"
+                  },
+                  "title": "Response List Priority Levels"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/departments": {
       "get": {
         "tags": [
@@ -745,6 +792,299 @@
                     "$ref": "#/components/schemas/DepartmentResponse"
                   },
                   "title": "Response List Departments"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "departments"
+        ],
+        "summary": "Define Department",
+        "operationId": "define_department",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentDefinitionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/departments/{department_id}": {
+      "patch": {
+        "tags": [
+          "departments"
+        ],
+        "summary": "Revise Department",
+        "operationId": "revise_department",
+        "parameters": [
+          {
+            "name": "department_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Department Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentRevisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaint-types": {
+      "get": {
+        "tags": [
+          "complaint-types"
+        ],
+        "summary": "List Complaint Types",
+        "description": "Without `include_inactive`: the types a customer may choose (active, in an active department).",
+        "operationId": "list_complaint_types",
+        "parameters": [
+          {
+            "name": "include_inactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Inactive"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComplaintTypeResponse"
+                  },
+                  "title": "Response List Complaint Types"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "complaint-types"
+        ],
+        "summary": "Define Complaint Type",
+        "operationId": "define_complaint_type",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintTypeDefinitionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintTypeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaint-types/{complaint_type_id}": {
+      "patch": {
+        "tags": [
+          "complaint-types"
+        ],
+        "summary": "Revise Complaint Type",
+        "operationId": "revise_complaint_type",
+        "parameters": [
+          {
+            "name": "complaint_type_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Type Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintTypeRevisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintTypeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenant/profile": {
+      "get": {
+        "tags": [
+          "tenant-profile"
+        ],
+        "summary": "Get Tenant Profile",
+        "description": "Every account of the tenant reads it: the interface shows the organization's name.",
+        "operationId": "get_tenant_profile",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "tenant-profile"
+        ],
+        "summary": "Revise Tenant Profile",
+        "operationId": "revise_tenant_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantProfileRevisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfileResponse"
                 }
               }
             }
@@ -828,6 +1168,110 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenant/branding": {
+      "put": {
+        "tags": [
+          "tenant-branding"
+        ],
+        "summary": "Set Tenant Brand Color",
+        "description": "`brand_color` None goes back to the platform's colour.",
+        "operationId": "set_tenant_brand_color",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantBrandColorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantBrandingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenant/branding/logo": {
+      "post": {
+        "tags": [
+          "tenant-branding"
+        ],
+        "summary": "Replace Tenant Logo",
+        "description": "A PNG, JPEG or WebP image of at most 1 MB; it replaces the current logo.",
+        "operationId": "replace_tenant_logo",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_replace_tenant_logo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantBrandingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "tenant-branding"
+        ],
+        "summary": "Remove Tenant Logo",
+        "description": "Back to the platform's icon.",
+        "operationId": "remove_tenant_logo",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantBrandingResponse"
                 }
               }
             }
@@ -1057,6 +1501,27 @@
         }
       }
     },
+    "/api/v1/platform/dashboard": {
+      "get": {
+        "tags": [
+          "platform-dashboard"
+        ],
+        "summary": "Get Platform Dashboard",
+        "operationId": "get_platform_dashboard",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformDashboardResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/platform/subscription-plans": {
       "get": {
         "tags": [
@@ -1075,6 +1540,132 @@
                   },
                   "type": "array",
                   "title": "Response List Subscription Plans"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "subscription-plans"
+        ],
+        "summary": "Define Subscription Plan",
+        "operationId": "define_subscription_plan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionPlanDefinitionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionPlanResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/subscription-plans/{subscription_plan_id}": {
+      "patch": {
+        "tags": [
+          "subscription-plans"
+        ],
+        "summary": "Revise Subscription Plan",
+        "operationId": "revise_subscription_plan",
+        "parameters": [
+          {
+            "name": "subscription_plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Subscription Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionPlanRevisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionPlanResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "subscription-plans"
+        ],
+        "summary": "Delete Subscription Plan",
+        "operationId": "delete_subscription_plan",
+        "parameters": [
+          {
+            "name": "subscription_plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Subscription Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1154,6 +1745,48 @@
         ],
         "title": "AccountType"
       },
+      "ActiveTenantComplaintCountResponse": {
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenant Id"
+          },
+          "tenant_slug": {
+            "type": "string",
+            "title": "Tenant Slug"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "subscription_plan_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subscription Plan Id"
+          },
+          "complaint_count": {
+            "type": "integer",
+            "title": "Complaint Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tenant_id",
+          "tenant_slug",
+          "display_name",
+          "subscription_plan_id",
+          "complaint_count"
+        ],
+        "title": "ActiveTenantComplaintCountResponse"
+      },
       "AuthenticatedAccountResponse": {
         "properties": {
           "account_id": {
@@ -1220,6 +1853,174 @@
         "title": "AuthenticatedAccountResponse",
         "description": "The permission codes let the frontend show only what the account may use; the server still checks each call."
       },
+      "Body_replace_tenant_logo": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_replace_tenant_logo"
+      },
+      "ComplaintTypeDefinitionRequest": {
+        "properties": {
+          "department_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Department Id"
+          },
+          "name_ar": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name En"
+          },
+          "priority_level_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Priority Level Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "department_id",
+          "name_ar",
+          "name_en",
+          "priority_level_id"
+        ],
+        "title": "ComplaintTypeDefinitionRequest"
+      },
+      "ComplaintTypeResponse": {
+        "properties": {
+          "complaint_type_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Complaint Type Id"
+          },
+          "department_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Department Id"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "priority_level_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Priority Level Id"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "department_name_ar": {
+            "type": "string",
+            "title": "Department Name Ar"
+          },
+          "department_name_en": {
+            "type": "string",
+            "title": "Department Name En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_type_id",
+          "department_id",
+          "name_ar",
+          "name_en",
+          "priority_level_id",
+          "is_active",
+          "department_name_ar",
+          "department_name_en"
+        ],
+        "title": "ComplaintTypeResponse"
+      },
+      "ComplaintTypeRevisionRequest": {
+        "properties": {
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "priority_level_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority Level Id"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ComplaintTypeRevisionRequest"
+      },
       "CustomerRegistrationRequest": {
         "properties": {
           "display_name": {
@@ -1261,6 +2062,35 @@
         "title": "CustomerRegistrationRequest",
         "description": "A customer creates their own account (FR-38). The language is the one the page is shown in."
       },
+      "DepartmentDefinitionRequest": {
+        "properties": {
+          "name_ar": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name En"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name_ar",
+          "name_en"
+        ],
+        "title": "DepartmentDefinitionRequest"
+      },
       "DepartmentResponse": {
         "properties": {
           "department_id": {
@@ -1294,6 +2124,62 @@
           "is_active"
         ],
         "title": "DepartmentResponse"
+      },
+      "DepartmentRevisionRequest": {
+        "properties": {
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DepartmentRevisionRequest"
       },
       "EmployeeAccountCreationRequest": {
         "properties": {
@@ -1726,6 +2612,38 @@
         ],
         "title": "PermissionCode"
       },
+      "PlatformDashboardResponse": {
+        "properties": {
+          "registered_tenant_count": {
+            "type": "integer",
+            "title": "Registered Tenant Count"
+          },
+          "active_tenant_count": {
+            "type": "integer",
+            "title": "Active Tenant Count"
+          },
+          "complaint_count": {
+            "type": "integer",
+            "title": "Complaint Count"
+          },
+          "active_tenants": {
+            "items": {
+              "$ref": "#/components/schemas/ActiveTenantComplaintCountResponse"
+            },
+            "type": "array",
+            "title": "Active Tenants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "registered_tenant_count",
+          "active_tenant_count",
+          "complaint_count",
+          "active_tenants"
+        ],
+        "title": "PlatformDashboardResponse",
+        "description": "FR-03. `complaint_count` is the active tenants' complaints since they began: the sum of `active_tenants`."
+      },
       "PlatformLoginResponse": {
         "properties": {
           "access_token": {
@@ -1791,6 +2709,78 @@
           "is_open"
         ],
         "title": "PlatformSetupStatusResponse"
+      },
+      "PriorityLevelResponse": {
+        "properties": {
+          "priority_level_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Priority Level Id"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "urgency_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Urgency Rank",
+            "description": "1 is the most urgent active level; null when inactive."
+          },
+          "minimum_urgency_score": {
+            "type": "number",
+            "title": "Minimum Urgency Score"
+          },
+          "trigger_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Trigger Keywords"
+          },
+          "is_fallback_when_assessment_fails": {
+            "type": "boolean",
+            "title": "Is Fallback When Assessment Fails"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "due_within_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Within Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "priority_level_id",
+          "name_ar",
+          "name_en",
+          "urgency_rank",
+          "minimum_urgency_score",
+          "trigger_keywords",
+          "is_fallback_when_assessment_fails",
+          "is_active",
+          "due_within_days"
+        ],
+        "title": "PriorityLevelResponse"
       },
       "PublicTenantBrandingResponse": {
         "properties": {
@@ -1961,6 +2951,57 @@
         "title": "RoleRevisionRequest",
         "description": "Only the fields sent are changed; a field sent as null is ignored."
       },
+      "SubscriptionPlanDefinitionRequest": {
+        "properties": {
+          "name_ar": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name En"
+          },
+          "max_active_employee_accounts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Active Employee Accounts"
+          },
+          "max_complaints_per_month": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Complaints Per Month"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name_ar",
+          "name_en",
+          "max_active_employee_accounts",
+          "max_complaints_per_month"
+        ],
+        "title": "SubscriptionPlanDefinitionRequest"
+      },
       "SubscriptionPlanResponse": {
         "properties": {
           "subscription_plan_id": {
@@ -2018,6 +3059,78 @@
           "tenant_count"
         ],
         "title": "SubscriptionPlanResponse"
+      },
+      "SubscriptionPlanRevisionRequest": {
+        "properties": {
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "max_active_employee_accounts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Active Employee Accounts"
+          },
+          "max_complaints_per_month": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Complaints Per Month"
+          },
+          "is_default": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "const": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Default"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SubscriptionPlanRevisionRequest",
+        "description": "Only the fields sent are changed. A limit sent as null becomes \"no limit\"; `is_default` accepts true only."
       },
       "TenantAccessStatus": {
         "type": "string",
@@ -2130,6 +3243,60 @@
         "title": "TenantAccountRevisionRequest",
         "description": "Only the fields sent are changed; a field sent as null is ignored. The address never changes."
       },
+      "TenantBrandColorRequest": {
+        "properties": {
+          "brand_color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Color"
+          }
+        },
+        "type": "object",
+        "required": [
+          "brand_color"
+        ],
+        "title": "TenantBrandColorRequest"
+      },
+      "TenantBrandingResponse": {
+        "properties": {
+          "brand_color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Color"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "brand_color",
+          "logo_url"
+        ],
+        "title": "TenantBrandingResponse",
+        "description": "The organization's look after a change (FR-04); the same values as in `PublicTenantBrandingResponse`."
+      },
       "TenantCreationRequest": {
         "properties": {
           "display_name": {
@@ -2209,6 +3376,193 @@
         ],
         "title": "TenantLoginRequest",
         "description": "The organization's login (`POST /auth/login`): the page may name itself (`login_portal.py`). The platform login does not."
+      },
+      "TenantProfileResponse": {
+        "properties": {
+          "organization_name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Name Ar"
+          },
+          "organization_name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Name En"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "contact_phone_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone Number"
+          },
+          "postal_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Address"
+          },
+          "working_hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Working Hours"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone"
+          },
+          "revised_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revised At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "organization_name_ar",
+          "organization_name_en",
+          "contact_email",
+          "contact_phone_number",
+          "postal_address",
+          "working_hours",
+          "time_zone",
+          "revised_at"
+        ],
+        "title": "TenantProfileResponse"
+      },
+      "TenantProfileRevisionRequest": {
+        "properties": {
+          "organization_name_ar": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Organization Name Ar"
+          },
+          "organization_name_en": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Organization Name En"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 320,
+                "minLength": 1,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "contact_phone_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30,
+                "minLength": 1,
+                "pattern": "^\\+?[0-9][0-9 ()\\-]{3,29}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone Number"
+          },
+          "postal_address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Address"
+          },
+          "working_hours": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Working Hours"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Zone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organization_name_ar",
+          "organization_name_en"
+        ],
+        "title": "TenantProfileRevisionRequest",
+        "description": "The whole form: the tenant admin sends every field, and an empty optional field clears it."
       },
       "TenantRegistrationRejectionRequest": {
         "properties": {

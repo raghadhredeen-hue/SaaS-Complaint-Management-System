@@ -1,1 +1,11 @@
-/* مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): مستويات الأولوية (FR-13). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+.badge {
+  display: inline-block;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  /* Soft, like the status badges: the rank's color as text on a light tint of itself (--priority-tint-share). */
+  background-color: color-mix(in srgb, var(--priority-badge-color) var(--priority-tint-share), var(--card));
+  color: var(--priority-badge-color);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
