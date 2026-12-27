@@ -1,0 +1,9 @@
+{% extends "base_email_layout.html" %}
+{# Variables: tenant_admin_display_name, tenant_admin_email, organization_name, tenant_slug, set_password_url, link_lifetime_hours #}
+{% block email_body %}
+<p>مرحبًا {{ tenant_admin_display_name }}،</p>
+<p>أُنشئت جهتك {{ organization_name }} في نظام الشكاوى، وأنت مديرها بهذا البريد: <span dir="ltr">{{ tenant_admin_email }}</span>. عنوان الجهة: <span dir="ltr">{{ tenant_slug }}</span>. لتبدأ، عيّن كلمة مرورك من الرابط التالي:</p>
+<p><a href="{{ set_password_url }}">عيّن كلمة مرورك</a></p>
+<p>الرابط صالح لمدة {{ link_lifetime_hours }} ساعة، ويُستعمل مرة واحدة فقط. إن انتهت صلاحيته فاستعمل «نسيت كلمة المرور؟» في صفحة تسجيل الدخول.</p>
+<p>إن لم تكن تتوقع هذه الرسالة فتجاهلها.</p>
+{% endblock %}

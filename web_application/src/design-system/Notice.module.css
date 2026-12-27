@@ -1,0 +1,52 @@
+/* Empty state, error and information notices: the messages that replace or precede content (loading: LoadingSkeleton). */
+.empty {
+  padding-block: var(--space-12);
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.empty p {
+  margin: 0;
+}
+
+.emptyIcon {
+  display: block;
+  margin-inline: auto;
+  margin-block-end: var(--space-2);
+  opacity: 0.3;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  border-inline-start: 4px solid var(--danger-foreground);
+  background-color: var(--danger-background);
+  color: var(--danger-foreground);
+}
+
+.info {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background-color: var(--info-background);
+  color: var(--info-foreground);
+  font-size: var(--font-size-label);
+}
+
+.info svg {
+  flex-shrink: 0;
+  margin-block-start: 2px;
+}
+
+/* The error text is body size: the icon sits on its first line. */
+.error svg {
+  flex-shrink: 0;
+  margin-block-start: 0.3em;
+}

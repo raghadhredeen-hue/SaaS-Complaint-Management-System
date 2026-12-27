@@ -1,0 +1,73 @@
+/* At the bottom, at the end side of the screen (left in Arabic, right in English); full width on phones. */
+.region {
+  position: fixed;
+  inset-inline-end: var(--space-6);
+  bottom: var(--space-6);
+  z-index: 60;
+  display: grid;
+  gap: var(--space-2);
+  width: min(26rem, calc(100vw - 2 * var(--space-4)));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4) var(--space-2);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--success-foreground);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-floating);
+  pointer-events: auto;
+  animation: toast-in 180ms ease-out;
+}
+
+.icon {
+  color: var(--success-foreground);
+}
+
+.message {
+  flex: 1;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.close:hover {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .region {
+    inset-inline: var(--space-4);
+    bottom: var(--space-4);
+    width: auto;
+  }
+}

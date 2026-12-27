@@ -1,0 +1,66 @@
+/* The employees on phones: one card each (name and email, then department and language). */
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cardName {
+  color: var(--heading-foreground);
+  font-weight: 600;
+}
+
+/* An email reads left to right, also on an Arabic page; it stays at the start of its cell or card. */
+.email {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.cardDetails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.cardDetails > * + *::before {
+  content: "·";
+  margin-inline-end: var(--space-2);
+}
+
+/* A deactivated employee reads muted, as in the table (`inactiveRow`). */
+.inactiveCard,
+.inactiveCard .cardName {
+  color: var(--muted-foreground);
+}
+
+.cardActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+.confirmText {
+  margin: 0;
+}

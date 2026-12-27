@@ -1,0 +1,13 @@
+.held,
+.notHeld {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.held {
+  color: var(--success-foreground);
+}
+
+.notHeld {
+  color: var(--muted-foreground);
+}

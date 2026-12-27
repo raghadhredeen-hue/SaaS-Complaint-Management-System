@@ -1,0 +1,93 @@
+/* Wide screens: the account button on the header and the menu under it, at the end side of the screen. */
+.accountMenu {
+  position: relative;
+}
+
+.accountButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  max-width: 16rem;
+  padding-inline: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--header-foreground) 22%, transparent);
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--header-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+.accountButton:hover,
+.accountButton[aria-expanded="true"] {
+  background-color: color-mix(in srgb, var(--header-foreground) 12%, transparent);
+}
+
+.accountName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + var(--space-2));
+  z-index: 30;
+  display: grid;
+  width: 16rem;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-floating);
+}
+
+.identity {
+  display: grid;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  margin-block-end: var(--space-1);
+  border-block-end: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.identity small {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  background-color: var(--muted);
+}
+
+.logOut {
+  margin-block-start: var(--space-1);
+  border-block-start: 1px solid var(--border);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  color: var(--destructive);
+}
+
+@media (pointer: coarse) {
+  .accountButton,
+  .item {
+    min-height: var(--touch-target-size);
+  }
+}

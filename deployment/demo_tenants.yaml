@@ -1,0 +1,73 @@
+# Demo tenants for local runs and the live demo. Any number of tenants; one entry each.
+# `make seed-demo-tenants` provisions the missing ones. Passwords are for local demos only.
+# An employee's `department` is the English name of one of the tenant's departments (FR-06).
+tenants:
+  - tenant_slug: north-telecom
+    display_name: North Telecom
+    accounts:
+      - {email: admin@north-telecom.test, display_name: Tenant Admin, account_type: tenant_admin, preferred_language: ar, password: demo-password-1}
+      - {email: billing.employee@north-telecom.test, display_name: Billing Employee, account_type: tenant_employee, department: Billing, preferred_language: ar, password: demo-password-1}
+      - {email: support.employee@north-telecom.test, display_name: Support Employee, account_type: tenant_employee, department: Technical support, preferred_language: ar, password: demo-password-1}
+      - {email: customer@north-telecom.test, display_name: Demo Customer, account_type: customer, preferred_language: ar, password: demo-password-1}
+    departments:
+      - {name_ar: الفوترة, name_en: Billing, description: "فاتورة مبلغ دفع رسوم خصم اشتراك billing invoice payment charge"}
+      - {name_ar: الدعم الفني, name_en: Technical support, description: "انترنت شبكة انقطاع بطء جهاز راوتر internet network outage router"}
+  - tenant_slug: south-bank
+    display_name: South Bank
+    accounts:
+      - {email: admin@south-bank.test, display_name: Tenant Admin, account_type: tenant_admin, preferred_language: en, password: demo-password-2}
+      - {email: customer@south-bank.test, display_name: Demo Customer, account_type: customer, preferred_language: en, password: demo-password-2}
+    departments:
+      - {name_ar: البطاقات, name_en: Cards, description: "بطاقة صراف سحب card atm withdrawal"}
+      - {name_ar: الحسابات, name_en: Accounts, description: "حساب رصيد كشف إيداع راتب تجميد account balance statement deposit salary"}
+      - {name_ar: القروض, name_en: Loans, description: "قرض قسط تمويل فائدة سداد loan installment financing interest repayment"}
+      - {name_ar: التحويلات, name_en: Transfers, description: "تحويل حوالة مستفيد سعر صرف transfer remittance beneficiary exchange rate"}
+      - {name_ar: الخدمات الإلكترونية, name_en: Digital banking, description: "تطبيق دخول رمز تحقق إشعارات موقع app login verification code notifications online"}
+    # D17: the complaint types of `department-classifier-training/datasets/south-bank.csv`, each at the level
+    # most of its rows carry (a tie goes to the higher level). The rows are synthetic.
+    complaint_types:
+      - {name_ar: رفض البطاقة عند الدفع, name_en: Card declined at payment, department: Cards, priority_level: Medium}
+      - {name_ar: عملية لم تكتمل, name_en: Incomplete transaction, department: Cards, priority_level: High}
+      - {name_ar: عملية غير معروفة, name_en: Unrecognized transaction, department: Cards, priority_level: High}
+      - {name_ar: احتجاز البطاقة في الصراف, name_en: Card retained by the ATM, department: Cards, priority_level: Medium}
+      - {name_ar: تأخر إصدار البطاقة, name_en: Card issuance delay, department: Cards, priority_level: Medium}
+      - {name_ar: رسوم غير مبررة, name_en: Unjustified fees, department: Cards, priority_level: Medium}
+      - {name_ar: مشكلة في حد البطاقة, name_en: Card limit issue, department: Cards, priority_level: Medium}
+      - {name_ar: مشكلة الرقم السري, name_en: PIN issue, department: Cards, priority_level: Medium}
+      - {name_ar: تأخر استرداد المبلغ, name_en: Refund delay, department: Cards, priority_level: Medium}
+      - {name_ar: تجميد الحساب, name_en: Account frozen, department: Accounts, priority_level: High}
+      - {name_ar: قيد خاطئ في الحساب, name_en: Incorrect account entry, department: Accounts, priority_level: High}
+      - {name_ar: فتح الحساب, name_en: Account opening, department: Accounts, priority_level: Medium}
+      - {name_ar: إغلاق الحساب, name_en: Account closure, department: Accounts, priority_level: Medium}
+      - {name_ar: كشف الحساب, name_en: Account statement, department: Accounts, priority_level: Medium}
+      - {name_ar: تأخر إيداع الراتب, name_en: Salary deposit delay, department: Accounts, priority_level: High}
+      - {name_ar: تحديث البيانات, name_en: Updating personal details, department: Accounts, priority_level: Medium}
+      - {name_ar: إيداع نقدي لم يقيد, name_en: Cash deposit not credited, department: Accounts, priority_level: High}
+      - {name_ar: رسوم الحساب, name_en: Account fees, department: Accounts, priority_level: Medium}
+      - {name_ar: تأخر الموافقة على القرض, name_en: Loan approval delay, department: Loans, priority_level: Medium}
+      - {name_ar: رفض طلب القرض, name_en: Loan application rejected, department: Loans, priority_level: Medium}
+      - {name_ar: خطأ في القسط, name_en: Installment error, department: Loans, priority_level: Medium}
+      - {name_ar: احتساب الفائدة, name_en: Interest calculation, department: Loans, priority_level: Medium}
+      - {name_ar: السداد المبكر, name_en: Early repayment, department: Loans, priority_level: Medium}
+      - {name_ar: جدولة القرض, name_en: Loan rescheduling, department: Loans, priority_level: Medium}
+      - {name_ar: تأخر براءة الذمة, name_en: Clearance certificate delay, department: Loans, priority_level: Medium}
+      - {name_ar: غرامات التأخير, name_en: Late payment penalties, department: Loans, priority_level: Medium}
+      - {name_ar: اختلاف الشروط عن الاتفاق, name_en: Terms differ from the agreement, department: Loans, priority_level: Medium}
+      - {name_ar: تأخير, name_en: Transfer delay, department: Transfers, priority_level: Medium}
+      - {name_ar: تحويل مرتجع, name_en: Returned transfer, department: Transfers, priority_level: Medium}
+      - {name_ar: رسوم التحويل, name_en: Transfer fees, department: Transfers, priority_level: Medium}
+      - {name_ar: سعر الصرف, name_en: Exchange rate, department: Transfers, priority_level: Medium}
+      - {name_ar: خطأ في بيانات المستفيد, name_en: Beneficiary details error, department: Transfers, priority_level: High}
+      - {name_ar: حد التحويل, name_en: Transfer limit, department: Transfers, priority_level: Medium}
+      - {name_ar: تحويل مكرر, name_en: Duplicate transfer, department: Transfers, priority_level: Medium}
+      - {name_ar: تعليق التحويل للتدقيق, name_en: Transfer held for review, department: Transfers, priority_level: Medium}
+      - {name_ar: تعذر إلغاء التحويل, name_en: Unable to cancel the transfer, department: Transfers, priority_level: High}
+      - {name_ar: تعذر تسجيل الدخول, name_en: Unable to log in, department: Digital banking, priority_level: Medium}
+      - {name_ar: عدم وصول رمز التحقق, name_en: Verification code not received, department: Digital banking, priority_level: Medium}
+      - {name_ar: توقف التطبيق, name_en: App stops working, department: Digital banking, priority_level: Medium}
+      - {name_ar: بطء الأداء, name_en: Slow performance, department: Digital banking, priority_level: Low}
+      - {name_ar: دفع الفواتير, name_en: Bill payment, department: Digital banking, priority_level: Medium}
+      - {name_ar: نشاط مشبوه, name_en: Suspicious activity, department: Digital banking, priority_level: High}
+      - {name_ar: تفعيل الخدمة الإلكترونية, name_en: Online service activation, department: Digital banking, priority_level: Medium}
+      - {name_ar: الإشعارات, name_en: Notifications, department: Digital banking, priority_level: Medium}
+      - {name_ar: صعوبة الاستخدام, name_en: Hard to use, department: Digital banking, priority_level: Low}

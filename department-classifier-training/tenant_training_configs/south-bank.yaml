@@ -1,0 +1,16 @@
+# South Bank (demo tenant), step 16. The dataset's `source` column says which texts are real and
+# which are synthetic (all 500 are synthetic for now); its `complaint_type` and `priority` columns
+# are not read by this training.
+tenant_slug: south-bank
+text_encoder: arabert:aubmindlab/bert-base-arabertv02
+dataset: ../datasets/south-bank.csv
+# PLACEHOLDER ids: the five departments are not in the demo data yet. They are enough to train and
+# measure (the reports do not use them), not to register: before `--register-in`, replace them
+# with the ids of South Bank's departments (Settings → Departments, or GET /api/v1/departments).
+departments:
+  cards: 00000000-0000-4000-8000-000000000001            # البطاقات / Cards
+  accounts: 00000000-0000-4000-8000-000000000002         # الحسابات / Accounts
+  loans: 00000000-0000-4000-8000-000000000003            # القروض / Loans
+  transfers: 00000000-0000-4000-8000-000000000004        # التحويلات / Transfers
+  digital_banking: 00000000-0000-4000-8000-000000000005  # الخدمات الإلكترونية / Digital banking
+test_share: 0.25

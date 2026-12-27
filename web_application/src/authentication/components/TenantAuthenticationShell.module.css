@@ -1,0 +1,246 @@
+/* The organization's pages before login: top bar, a card in the middle, "Complaint System" under it. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--background);
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+  padding-inline: var(--space-12);
+}
+
+.organization {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* The organization's logo, or the first letter of its name when it has none. */
+.logo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 64px;
+  height: 44px;
+  padding: var(--space-1);
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.platformLogo {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.platformLogo svg {
+  width: 24px;
+  height: 24px;
+}
+
+.organizationName {
+  margin: 0;
+  overflow: hidden;
+  color: var(--heading-foreground);
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.preferences {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.languageButton,
+.themeButton {
+  min-height: 44px;
+}
+
+.themeButton {
+  min-width: 44px;
+}
+
+.main {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-5);
+  padding-block: calc(var(--space-8) + var(--space-2)) var(--space-6);
+  padding-inline: var(--space-4);
+}
+
+.card {
+  width: min(30rem, 100%);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-raised);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-8) calc(var(--space-8) + var(--space-1));
+  padding-inline: calc(var(--space-8) + var(--space-1));
+}
+
+.title {
+  font-size: 1.625rem;
+}
+
+.intro {
+  margin-block: var(--space-1) 0;
+  color: var(--muted-foreground);
+  line-height: 1.7;
+}
+
+.platformLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.platformLine svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The customers / employees tabs (links: each has its own address). */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block-end: 1px solid var(--border);
+}
+
+.tab {
+  padding-block: var(--space-4) calc(var(--space-4) - 3px);
+  border-block-end: 3px solid transparent;
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tab:hover {
+  color: var(--foreground);
+}
+
+.tab[aria-current="page"] {
+  border-block-end-color: var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.submit {
+  min-height: 50px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.textLink {
+  color: var(--link);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+}
+
+.switchLine {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+}
+
+.switchLine .textLink {
+  font-weight: 700;
+}
+
+/* The way out of a refusal, inside the error notice (the account's own login page). */
+.noticeLink {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.backToLogin {
+  justify-self: center;
+}
+
+/* After an organization's customer asked for a link, or registered: a check and what happens next. */
+.received {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  text-align: center;
+}
+
+.received p {
+  margin: 0;
+}
+
+.receivedIcon {
+  width: 40px;
+  height: 40px;
+  color: var(--success-foreground);
+}
+
+@media (max-width: 600px) {
+  .topBar {
+    padding: var(--space-4);
+  }
+
+  .logo {
+    width: 44px;
+    height: 40px;
+    font-size: 1.125rem;
+  }
+
+  .organizationName {
+    font-size: 1.0625rem;
+  }
+
+  .main {
+    padding-block: var(--space-4) var(--space-5);
+    padding-inline: var(--space-3);
+  }
+
+  .body {
+    padding-block: var(--space-6) calc(var(--space-6) + var(--space-1));
+    padding-inline: var(--space-5);
+  }
+
+  .title {
+    font-size: 1.375rem;
+  }
+}

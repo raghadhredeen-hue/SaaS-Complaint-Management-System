@@ -1,0 +1,19 @@
+{
+  "description": "One list of (written, normalized) pairs for the two copies of the Arabic normalization rule: normalize_arabic_text in ai_microservice (Python) and the normalize_arabic_text function in every tenant database (SQL, used by complaint search). Both test suites read this file, so the two copies cannot drift apart silently. Add a pair here when either copy changes.",
+  "cases": [
+    ["إصابةٌ", "اصابه"],
+    ["أُلغيَت الفاتورة!!", "الغيت الفاتوره"],
+    ["رقم الطلب ٤٥٦٧", "رقم الطلب 4567"],
+    ["رقم ۱۲۳ فارسي", "رقم 123 فارسي"],
+    ["مستشفـــى", "مستشفي"],
+    ["سيئ جداااا", "سيئ جدا"],
+    ["Internet  OUTAGE", "internet outage"],
+    ["آخر ٱلإنترنت", "اخر الانترنت"],
+    ["الإنترنت مقطوع منذ يومين.", "الانترنت مقطوع منذ يومين"],
+    ["  مسافات   كثيرة\tو\nأسطر  ", "مسافات كثيره و اسطر"],
+    ["snake_case-and/slashes", "snake case and slashes"],
+    ["فاتورة 3000 ريال", "فاتوره 30 ريال"],
+    ["!!!", ""],
+    ["", ""]
+  ]
+}

@@ -1,0 +1,8 @@
+{% extends "base_email_layout.html" %}
+{# Variables: tenant_admin_display_name, organization_name, tenant_slug, reason #}
+{% block email_body %}
+<p>Hello {{ tenant_admin_display_name }},</p>
+<p>The platform team did not accept the registration of {{ organization_name }} with the address {{ tenant_slug }}.</p>
+<p>Reason: {{ reason }}</p>
+<p>You can register the organization again with the same address.</p>
+{% endblock %}

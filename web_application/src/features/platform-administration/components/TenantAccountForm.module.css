@@ -1,0 +1,15 @@
+/* The new organization's first administrator, grouped under one title. */
+.tenantAdmin {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.legend {
+  padding-inline: var(--space-1);
+  font-weight: 600;
+}

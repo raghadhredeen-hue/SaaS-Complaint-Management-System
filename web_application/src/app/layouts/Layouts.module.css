@@ -1,0 +1,285 @@
+/* The frame of both areas: the white header on top, the side navigation, the content on the light grey page.
+   Header and navigation are white surfaces on the page, each edged by one hairline (--border).
+   Wide screens: the navigation sits beside the content and can fold to its icons.
+   Phones (768px and less, NARROW_SCREEN_QUERY): the navigation opens as a drawer from the header. */
+.frame {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--header-height);
+  padding-inline: var(--space-4);
+  border-block-end: 1px solid var(--border);
+  background-color: var(--header);
+  color: var(--header-foreground);
+}
+
+.appName {
+  white-space: nowrap;
+  color: var(--app-name-foreground);
+}
+
+.brandMark {
+  color: var(--app-name-foreground);
+}
+
+.tenant {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--header-muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.tenantName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The organization's logo (FR-04) on a white chip, so a dark logo still shows on the header and drawer of the dark theme. */
+.tenantLogo {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  border-radius: var(--radius-lg);
+  background-color: var(--logo-surface);
+  object-fit: contain;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: var(--navigation-width) minmax(0, 1fr);
+}
+
+.body[data-navigation-collapsed="true"] {
+  grid-template-columns: var(--navigation-collapsed-width) minmax(0, 1fr);
+}
+
+.navigation {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 10; /* above the page, so the tooltips of the folded navigation are not hidden by it */
+  align-self: start;
+  height: calc(100vh - var(--header-height));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-3);
+  border-inline-end: 1px solid var(--border);
+  background-color: var(--sidebar);
+  color: var(--sidebar-foreground);
+}
+
+.navigationLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--sidebar-foreground);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.navigationLink:hover {
+  background-color: var(--sidebar-hover);
+}
+
+.navigationLink[aria-current="page"] {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: var(--font-weight-label);
+}
+
+.navigationGroup {
+  margin-block-start: var(--space-4);
+  padding-inline: var(--space-3);
+  color: var(--sidebar-muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+/* The fold button: at the bottom of the navigation, quieter than the links. */
+.navigationFooter {
+  display: grid;
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid color-mix(in srgb, var(--sidebar-foreground) 14%, transparent);
+}
+
+.collapseButton {
+  color: var(--sidebar-muted-foreground);
+  font-size: var(--font-size-label);
+}
+
+/* Folded: icons only. The name stays for screen readers and shows as a tooltip on hover and keyboard focus. */
+.navigation[data-collapsed="true"] {
+  padding-inline: var(--space-2);
+}
+
+.navigation[data-collapsed="true"] .navigationLink {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.navigation[data-collapsed="true"] .navigationLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.navigation[data-collapsed="true"] .navigationGroup {
+  height: 1px;
+  margin: var(--space-3) var(--space-2);
+  padding: 0;
+  overflow: hidden;
+  color: transparent;
+  background-color: color-mix(in srgb, var(--sidebar-foreground) 18%, transparent);
+}
+
+.navigation[data-collapsed="true"] .navigationLink:hover::after,
+.navigation[data-collapsed="true"] .navigationLink:focus-visible::after {
+  content: attr(data-label);
+  position: absolute;
+  inset-inline-start: calc(100% + var(--space-2));
+  top: 50%;
+  z-index: 30;
+  transform: translateY(-50%);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--header);
+  color: var(--header-foreground);
+  font-size: var(--font-size-small);
+  font-weight: normal;
+  box-shadow: var(--shadow-raised);
+  pointer-events: none;
+}
+
+.content {
+  min-width: 0;
+  padding: var(--space-6);
+}
+
+/* The drawer (phones): over the page, from the start side (right in Arabic, left in English). */
+.drawerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background-color: var(--overlay);
+}
+
+.drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: var(--drawer-width);
+  padding: var(--space-3);
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--border);
+  background-color: var(--sidebar);
+  color: var(--sidebar-foreground);
+  box-shadow: var(--shadow-floating);
+  animation: drawer-from-left 200ms ease-out;
+}
+
+.drawer:dir(rtl) {
+  animation-name: drawer-from-right;
+}
+
+.drawerTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block-end: var(--space-3);
+  margin-block-end: var(--space-2);
+  border-block-end: 1px solid color-mix(in srgb, var(--sidebar-foreground) 14%, transparent);
+}
+
+.drawerTitle {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.drawerTitle small {
+  color: var(--sidebar-muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+/* The account actions at the bottom of the drawer: theme, language, log-out. */
+.drawerFooter {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid color-mix(in srgb, var(--sidebar-foreground) 14%, transparent);
+}
+
+@keyframes drawer-from-left {
+  from { transform: translateX(-100%); }
+}
+
+@keyframes drawer-from-right {
+  from { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    gap: var(--space-2);
+    padding-inline: var(--space-2) var(--space-3);
+  }
+
+  .tenant {
+    display: none;
+  }
+
+  .body,
+  .body[data-navigation-collapsed="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content {
+    padding: var(--space-4);
+  }
+}
+
+@media (pointer: coarse) {
+  .navigationLink {
+    min-height: var(--touch-target-size);
+  }
+}

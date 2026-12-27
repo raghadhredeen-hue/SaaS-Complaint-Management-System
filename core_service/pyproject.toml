@@ -1,0 +1,46 @@
+[project]
+name = "core-service"
+version = "0.1.0"
+description = "Core Service: the only HTTP API and all business logic (ADR-003)."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.1",
+    "pydantic>=2.6",
+    "jinja2>=3.1",
+    "pyjwt>=2.8",
+    "pyyaml>=6",
+    "python-multipart>=0.0.9",  # FastAPI reads uploaded files with it (FR-30 attachments)
+    "tzdata",  # zoneinfo on Windows has no time zone database without it (step 7b)
+    "uvicorn>=0.29",
+    "pymongo>=4.6",  # the complaint form (FR-09) is kept in MongoDB, one collection pair per tenant
+    "message-broker",
+    "connection-pooler",
+    "database-middleware",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "httpx>=0.27", "mongomock>=4.1"]  # mongomock: MongoDB in memory for the tests
+
+[tool.uv.sources]
+message-broker = { path = "../message_broker", editable = true }
+connection-pooler = { path = "../connection_pooler", editable = true }
+database-middleware = { path = "../database_middleware", editable = true }
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+# This folder is the package itself (a box of the architecture diagram), not a src/ layout.
+[tool.setuptools]
+package-dir = { "core_service" = "." }
+packages = ["core_service"]
+
+[tool.pytest.ini_options]
+pythonpath = [".."]  # the repository root: core_service, message_broker, connection_pooler, database_middleware
+testpaths = ["tests"]
+markers = [
+    "requires_tenant_database: needs PostgreSQL (TEST_POSTGRESQL_ADMIN_URL); the tests create and drop their databases",
+]

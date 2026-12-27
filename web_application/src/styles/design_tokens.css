@@ -1,0 +1,225 @@
+/*
+ * The only place for colors, sizes, radius and font sizes (CSS variables).
+ * Components use the semantic names below and never hold a color value, so the
+ * dark theme ([data-theme="dark"] on <html>, see src/theme/) changes every screen at once.
+ * Light is the default theme. FR-04 (tenant branding): the organization's main colour replaces --primary, --link and
+ * --ring through the --brand-* variables, set on <html> by applyTenantBrandingToCssVariables.ts.
+ */
+
+/* Light theme (default): soft white and blue-grey surfaces, near-black text,
+   one blue-grey accent for what can be clicked (buttons, links, focus, the current page), and quiet
+   status colors as text on a soft tint. Depth comes from 1px hairline borders, shadows stay faint
+   (alpha under 0.08). Contrast checked against WCAG AA: text 4.5:1 or more, control borders and
+   focus ring 3:1 or more. */
+:root {
+  color-scheme: light;
+
+  --background: #F3F6F8;            /* the page: soft blue-grey */
+  --foreground: #1F2328;            /* body text: near-black (15.8:1 on white) */
+  --heading-foreground: #101418;
+  --card: #FFFFFF;                  /* surfaces: tables, forms, dialogs, navigation, header */
+  --card-foreground: #1F2328;
+  --muted: #EEF3F6;                 /* quiet surfaces: table header, reason boxes */
+  --muted-foreground: #59636E;      /* secondary text (5.5:1 or more on every surface) */
+  --border: #DEE5EA;                /* hairlines: card edges, table rows, the header and navigation edges */
+  --input: #848D97;                 /* form control borders (3.2:1 or more) */
+  /* the one accent: main buttons, links, focus, or the organization's colour (FR-04, applyTenantBrandingToCssVariables.ts) */
+  --primary: var(--brand-primary, #315A78);
+  --primary-hover: var(--brand-primary-hover, #254A65);
+  --primary-foreground: var(--brand-primary-foreground, #FFFFFF);
+  --accent: #EAF2F7;                /* a soft tint of the accent: the current page in the navigation */
+  --accent-foreground: #315A78;
+  --link: var(--brand-primary, #315A78);
+  --ring: var(--brand-primary, #315A78);
+  --destructive: #C8322B;
+  --destructive-foreground: #FFFFFF;
+  --sidebar: #F8FAFB;
+  --sidebar-foreground: #344054;
+  --sidebar-muted-foreground: #667085;
+  --sidebar-hover: #EEF3F6;
+  --header: #FFFFFF;
+  --header-foreground: #101418;
+  --header-muted-foreground: #59636E;
+  --app-name-foreground: #315A78;
+  --platform-banner: #F8FAFB;       /* the platform name beside the login box: soft blue-grey */
+  --platform-banner-foreground: #101418;
+  --platform-banner-muted-foreground: #59636E;
+  --overlay: rgb(16 24 40 / 40%);
+  --shadow-raised: 0 1px 3px rgb(16 24 40 / 6%);
+  --shadow-floating: 0 8px 24px rgb(16 24 40 / 7%); /* a box alone on the page, menus, toasts */
+  --scrollbar-thumb: #D0D5DD;
+  --scrollbar-thumb-hover: #98A2B3;
+
+  /* Table surfaces and table-local badge tones. */
+  --table-border: #DFE5EA;
+  --table-row-border: #EDF1F4;
+  --table-header: #EEF3F6;
+  --table-row-even: #FBFCFD;
+  --table-row-hover: #F2F7FA;
+  --table-info-foreground: #315A78;
+  --table-info-background: #EAF2F7;
+  --table-success-foreground: #3F6F5A;
+  --table-success-background: #EDF6F1;
+  --table-warning-foreground: #866A32;
+  --table-warning-background: #F8F3E6;
+  --table-danger-foreground: #A15858;
+  --table-danger-background: #FAECEC;
+  --table-neutral-foreground: #52636F;
+  --table-neutral-background: #EEF3F6;
+  --table-priority-rank-1: #A15858;
+  --table-priority-rank-2: #9A6B43;
+  --table-priority-rank-3: #866A32;
+  --table-priority-rank-4: #3F6F5A;
+  --table-priority-rank-5: #52636F;
+  --table-priority-rank-inactive: #65727E;
+
+  /* Semantic colors (badges, notices): calm text on a soft tint of the same hue. */
+  --info-foreground: #1D4ED8;
+  --info-background: #EFF4FF;
+  --success-foreground: #067647;
+  --success-background: #ECFDF3;
+  --warning-foreground: #93370D;
+  --warning-background: #FFFAEB;
+  --danger-foreground: #B42318;
+  --danger-background: #FEF3F2;
+  --neutral-foreground: #475467;
+  --neutral-background: #F2F4F7;
+
+  /* Priority levels (ADR-016): the color follows the urgency rank, so a new level needs
+     no new color and no code change. 1 is the most urgent. Each is text on a 10% tint of itself (4.7:1 or more). */
+  --priority-rank-1: #B42318;
+  --priority-rank-2: #B54708;
+  --priority-rank-3: #8C6200;
+  --priority-rank-4: #067647;
+  --priority-rank-5: #475467;
+  --priority-rank-inactive: #5B6472;
+  --priority-tint-share: 10%;
+}
+
+/* Dark theme: the same idea at night. Neutral dark greys, light text, the accent in a lighter blue. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #0F1115;
+  --foreground: #E6E8EB;
+  --heading-foreground: #F5F6F7;
+  --card: #16191F;
+  --card-foreground: #E6E8EB;
+  --muted: #1D2128;
+  --muted-foreground: #A0A7B1;
+  --border: #2A2F37;
+  --input: #6B7380;
+  --primary: var(--brand-primary-dark, #6EA8FE);
+  --primary-hover: var(--brand-primary-dark-hover, #8DB8FE);
+  --primary-foreground: var(--brand-primary-dark-foreground, #0F1115);
+  --accent: #1A2638;
+  --accent-foreground: #A8C7FF;
+  --link: var(--brand-primary-dark, #6EA8FE);
+  --ring: var(--brand-primary-dark, #6EA8FE);
+  --destructive: #F97066;
+  --destructive-foreground: #0F1115;
+  --sidebar: #16191F;
+  --sidebar-foreground: #E6E8EB;
+  --sidebar-muted-foreground: #A0A7B1;
+  --sidebar-hover: rgb(230 232 235 / 6%);
+  --header: #16191F;
+  --header-foreground: #F5F6F7;
+  --header-muted-foreground: #A0A7B1;
+  --app-name-foreground: #A8C7FF;
+  --platform-banner: #16191F;
+  --platform-banner-foreground: #F5F6F7;
+  --platform-banner-muted-foreground: #A0A7B1;
+  --overlay: rgb(0 0 0 / 60%);
+  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 4%);                       /* edge light, no outer glow */
+  --shadow-floating: 0 12px 32px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 6%);
+  --scrollbar-thumb: #343A44;
+  --scrollbar-thumb-hover: #4A515D;
+
+  --table-border: #30363E;
+  --table-row-border: #262B33;
+  --table-header: #1E232A;
+  --table-row-even: #181C22;
+  --table-row-hover: #232A32;
+  --table-info-foreground: #A8C7FF;
+  --table-info-background: #202D40;
+  --table-success-foreground: #75E0A7;
+  --table-success-background: #1C3026;
+  --table-warning-foreground: #F0C779;
+  --table-warning-background: #302816;
+  --table-danger-foreground: #FDA29B;
+  --table-danger-background: #35191A;
+  --table-neutral-foreground: #C2C7CF;
+  --table-neutral-background: #262B33;
+  --table-priority-rank-1: #FDA29B;
+  --table-priority-rank-2: #F7B27A;
+  --table-priority-rank-3: #F0C779;
+  --table-priority-rank-4: #75E0A7;
+  --table-priority-rank-5: #C2C7CF;
+  --table-priority-rank-inactive: #A0A7B1;
+
+  --info-foreground: #A8C7FF;
+  --info-background: #172338;
+  --success-foreground: #75E0A7;
+  --success-background: #0F2A1D;
+  --warning-foreground: #FEC84B;
+  --warning-background: #2E2410;
+  --danger-foreground: #FDA29B;
+  --danger-background: #35191A;
+  --neutral-foreground: #C2C7CF;
+  --neutral-background: #22262D;
+
+  --priority-rank-1: #FDA29B;
+  --priority-rank-2: #F7B27A;
+  --priority-rank-3: #FEC84B;
+  --priority-rank-4: #75E0A7;
+  --priority-rank-5: #B9C0CA;
+  --priority-rank-inactive: #98A2B3;
+  --priority-tint-share: 14%;
+}
+
+/* The organization's look (FR-04), the same in both themes: its logo always sits on white (a dark logo stays
+   visible on a dark header), and its branding page previews both themes at once with each theme's surface. */
+:root {
+  --logo-surface: #FFFFFF;
+  --logo-surface-foreground: #59636E;
+  --preview-light-surface: #FFFFFF;
+  --preview-light-border: #E4E7EC;
+  --preview-light-foreground: #1F2328;
+  --preview-dark-surface: #16191F;
+  --preview-dark-border: #2A2F37;
+  --preview-dark-foreground: #E6E8EB;
+}
+
+/* Sizes: the same in both themes. Names follow what they size, not a pixel value. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius-pill: 999px;
+  --radius-lg: 8px;          /* controls: inputs, buttons, notices */
+  --radius-xl: 12px;         /* cards and tables */
+  --radius-2xl: 16px;        /* dialogs */
+
+  --control-height: 40px;    /* inputs and buttons */
+  --icon-button-size: 32px;  /* icon-only action buttons in table rows */
+  --touch-target-size: 48px; /* every button on touch screens */
+  --navigation-width: 15rem;
+  --navigation-collapsed-width: 4.25rem; /* the side navigation folded to its icons */
+  --drawer-width: min(18rem, 85vw);      /* the navigation drawer on phones */
+  --header-height: 3.5rem;
+  --dialog-max-width: 32rem;
+  --control-icon-padding-start: 2.25rem; /* room for an icon inside a field (search, login fields, password button) */
+
+  --font-family-interface: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; /* loaded in interface_font.css */
+  --font-size-small: 0.8125rem;
+  --font-size-label: 0.875rem;
+  --font-size-platform-name: 1.625rem; /* the platform name on the login box */
+  --font-weight-label: 500;
+  --font-weight-heading: 700;
+}

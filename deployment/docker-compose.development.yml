@@ -1,0 +1,60 @@
+# Local development, on top of docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.development.yml up --build
+#
+# - The app on http://localhost:8080, over HTTP (no certificate). There is no subdomain per
+#   organization: the login page asks for it, and API calls send it in X-Tenant-Slug.
+# - Every email goes to Mailpit, a local mail server: read them at http://localhost:8025.
+# The secrets still come from deployment/.env (environment.example.env works as it is here).
+# Needs Docker Compose 2.24 or newer (!reset / !override).
+
+x-development-environment: &development-environment
+  PLATFORM_DOMAIN: ""
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  SMTP_USERNAME: ""
+  SMTP_PASSWORD: ""
+  EMAIL_SENDER_ADDRESS: no-reply@complaints.localhost
+  CUSTOMER_PORTAL_URL_TEMPLATE: http://localhost:8080
+
+services:
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "8025:8025"
+    restart: unless-stopped
+
+  database-setup:
+    environment: *development-environment
+
+  core-service:
+    environment: *development-environment
+
+  ai-result-consumer:
+    environment: *development-environment
+
+  email-relay:
+    environment: *development-environment
+    depends_on:
+      mailpit:
+        condition: service_started
+
+  overdue-analysis-recovery:
+    environment: *development-environment
+
+  ai-microservice:
+    environment:
+      # The registry that `train_arabert_department_classifier.py --register-in` writes on this computer.
+      TENANT_CLASSIFIER_MODEL_REGISTRY: /app/ai_microservice/tenant_classifier_model_registry.yaml
+    volumes: !override
+      - ../ai_microservice/tenant_classifier_model_registry.yaml:/app/ai_microservice/tenant_classifier_model_registry.yaml:ro
+      - ../ai_microservice/tenant_classifier_layers:/app/ai_microservice/tenant_classifier_layers:ro
+      # AraBERT as the training downloaded it on this computer, so it is not downloaded again.
+      - ${HUGGINGFACE_CACHE_DIRECTORY:-~/.cache/huggingface}:/var/lib/complaints/huggingface
+
+  web-application:
+    build:
+      args:
+        NGINX_SITE_CONFIG: nginx_site_and_api_proxy.conf
+    ports: !override
+      - "8080:80"
+    volumes: !reset []

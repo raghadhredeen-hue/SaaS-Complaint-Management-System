@@ -1,0 +1,8 @@
+{% extends "base_email_layout.html" %}
+{# Variables: customer_display_name, customer_email, organization_name, customer_portal_url #}
+{% block email_body %}
+<p>Hello {{ customer_display_name }},</p>
+<p>Your account in the complaints portal of {{ organization_name }} has been created with this email: {{ customer_email }}. You can now submit complaints and follow their status; we will email you each time it changes.</p>
+<p><a href="{{ customer_portal_url }}">Go to my complaints</a></p>
+<p>If you did not create this account yourself, use "Forgot your password?" on the login page to set a new password, or contact {{ organization_name }}.</p>
+{% endblock %}

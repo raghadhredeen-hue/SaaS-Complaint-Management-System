@@ -1,0 +1,56 @@
+/* "My profile": personal information and password change, side by side on wide screens, one under the other on phones. */
+.panels {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .panels {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.panel {
+  gap: var(--space-4);
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.panelTitle svg {
+  color: var(--muted-foreground);
+}
+
+.accountType {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+
+.accountTypeLabel {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+}
+
+.accountTypePill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  font-size: var(--font-size-label);
+}
+
+.panelActions {
+  display: flex;
+  justify-content: flex-start;
+}

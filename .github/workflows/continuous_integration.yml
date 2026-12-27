@@ -1,0 +1,52 @@
+# Initial CI (step 4): every test of every app on each push and pull request (`make test-all`),
+# with a PostgreSQL service so the database tests run instead of being skipped.
+# The one broker test needs RabbitMQ and stays skipped here.
+# Sprint 1 (account management): ai_microservice and its tests return with Sprint 4 (see the Makefile).
+
+name: continuous integration
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-all:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C.UTF-8
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_POSTGRESQL_ADMIN_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web_application/package-lock.json
+
+      - name: Install the Python packages
+        run: |
+          pip install -e message_broker -e connection_pooler -e database_middleware -e "core_service[test]"
+
+      - name: Install the web application packages
+        run: npm ci --no-audit --no-fund
+        working-directory: web_application
+
+      - name: Run every test
+        run: make test-all

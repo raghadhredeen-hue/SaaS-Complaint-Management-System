@@ -1,0 +1,16 @@
+[project]
+name = "department-classifier-training"
+version = "0.1.0"
+description = "Trains one department classifier layer per tenant on the shared AraBERT encoder (FR-12, ADR-006, D9)."
+requires-python = ">=3.12"
+dependencies = ["ai-microservice", "numpy>=1.26", "pyyaml>=6"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+arabert = ["ai-microservice[arabert]"]
+
+[tool.uv.sources]
+ai-microservice = { path = "../ai_microservice", editable = true }
+
+[tool.pytest.ini_options]
+pythonpath = [".", ".."]  # this folder, and the repository root: ai_microservice, message_broker

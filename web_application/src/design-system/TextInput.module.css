@@ -1,0 +1,191 @@
+/* The one form field style: text inputs, text areas, selects and the search field. */
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+}
+
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.control {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  font: inherit;
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.control::placeholder {
+  color: var(--muted-foreground);
+}
+
+/* A left-to-right value (an email, a phone number) keeps its order, and on an Arabic page sits at the right like every
+   value, its icon too: the room for the icon is then on the right, whatever the value's own direction. */
+:global(html[dir="rtl"]) .control[dir="ltr"] {
+  text-align: right;
+}
+
+:global(html[dir="rtl"]) .control[dir="ltr"].controlWithIcon {
+  padding-left: var(--space-3);
+  padding-right: var(--control-icon-padding-start);
+}
+
+/* A field that does not apply now (a limit while "unlimited" is chosen): quieter, still shaped as a field. */
+.control:disabled {
+  border-color: var(--border);
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+
+.control[readonly] {
+  border-color: transparent;
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.optional {
+  color: var(--muted-foreground);
+  font-weight: normal;
+}
+
+textarea.control {
+  min-height: calc(var(--control-height) * 2.5);
+  resize: vertical;
+}
+
+.hint {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.error {
+  color: var(--danger-foreground);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-label);
+}
+
+.field:has(.control[aria-invalid="true"]) .control {
+  border-color: var(--danger-foreground);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger-foreground) 35%, transparent);
+}
+
+/* A field with an icon at its start (text fields and the search field) and, for passwords, a button at its end. */
+.iconFrame {
+  position: relative;
+}
+
+.controlIcon {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.controlWithIcon {
+  padding-inline-start: var(--control-icon-padding-start);
+}
+
+.controlWithAction {
+  padding-inline-end: var(--control-icon-padding-start);
+}
+
+.controlAction {
+  position: absolute;
+  inset-inline-end: var(--space-1);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.controlAction:hover {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+/* The show/hide button as words (the organization's login pages), in the link colour. */
+.controlWithTextAction {
+  padding-inline-end: 5.5rem;
+}
+
+.controlTextAction {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.controlTextAction:hover {
+  background-color: var(--muted);
+}
+
+.controlTextAction:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* The browser's own clear button is hidden: SearchInput has its own, the same in every browser. */
+.searchControl::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.shortcutKey {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding-inline: var(--space-1);
+  border: 1px solid var(--border);
+  border-block-end-width: 2px;
+  border-radius: 6px;
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  font-family: ui-monospace, monospace;
+  font-size: var(--font-size-small);
+  pointer-events: none;
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .shortcutKey {
+    display: none;
+  }
+}

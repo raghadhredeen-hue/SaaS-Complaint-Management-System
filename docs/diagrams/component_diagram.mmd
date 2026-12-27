@@ -1,0 +1,150 @@
+---
+title: Component Diagram — saas_complaint_management_system (every box of the architecture is a folder of the same name and place)
+config:
+  layout: elk
+---
+flowchart TB
+    domain_enum_labels["«component»<br/><b>domain-enum-labels</b><br/>ar.json · en.json · not in the diagram"]
+    database_middleware["«component»<br/><b>database_middleware</b><br/>tenant_unit_of_work · session per request"]
+    connection_pooler["«component»<br/><b>connection_pooler</b><br/>one engine per tenant DB"]
+    tenant_files[("<b>tenant-files</b><br/>volume")]
+    smtp[/"<b>SMTP server</b><br/>mailpit in development"/]
+    hugging_face[/"<b>Hugging Face Hub</b><br/>AraBERT download"/]
+    google_natural_language[/"<b>Google Cloud Natural Language</b><br/>documents:analyzeSentiment (v2)<br/>off without SENTIMENT_PROVIDER_API_KEY"/]
+    classifier_models[("<b>classifier-models</b><br/>tenant_classifier_model_registry.yaml<br/>+ tenant_classifier_layers")]
+    training[/"<b>department-classifier-training</b><br/>train_arabert_department_classifier.py<br/>a tool run by hand"/]
+    document_db[("<b>Document Database (shared)</b><br/>one collection pair per tenant:<br/>complaint_form_versions_#lt;slug#gt;<br/>complaint_form_answers_#lt;slug#gt;")]
+    rest_api(("<b>REST /api/v1</b><br/>JWT · X-Tenant-Slug<br/>/complaint-form<br/>/complaints/{id}/form-answers"))
+    tenant_specific_services[/"<b>tenant_specific_services</b><br/>future extension point · README only"/]
+    subgraph web["«component» web_application · React 19 + TypeScript (src/app · src/features · src/dynamic-form-renderer · src/api-client)"]
+        web_0["«component»<br/><b>CustomerPortalLayout</b>"]
+        web_1["«component»<br/><b>TenantWorkspaceLayout</b>"]
+        web_2["«component»<br/><b>PlatformAdministrationLayout</b>"]
+        web_3["«component»<br/><b>ComplaintFormBuilderPage</b><br/>form-builder · dnd-kit"]
+        web_4["«component»<br/><b>FormRenderer</b><br/>dynamic-form-renderer"]
+        web_5["«component»<br/><b>ComplaintFormAnswerList</b><br/>components"]
+        web_6["«component»<br/><b>domainEnumLabels.ts</b><br/>localization"]
+        web_7["«component»<br/><b>api-client</b><br/>generated + apiHttpClient.ts"]
+    end
+    subgraph packages["message_broker (shared package)"]
+        integration_event_contracts["«component»<br/><b>complaint_created.py · ai_analysis_completed.py</b><br/>dead_letter_queue.py · the events and their snapshots"]
+        message_broker_client["«component»<br/><b>integration_event_publisher · consumer</b><br/>pika · messaging_topology_declaration"]
+    end
+    subgraph core["«component» core_service · FastAPI (core_service/#lt;box#gt;/)"]
+        http_api["«component»<br/><b>http_server_entrypoint → application_factory</b><br/>FastAPI routers under /api/v1"]
+        subgraph complaint_form["dynamic_form_engine · complaint form (FR-09)"]
+            complaint_submission["«component»<br/><b>complaint_submission</b><br/>complaint_api · writes 2 stores"]
+            form_answer_validation["«component»<br/><b>form_answer_validation</b><br/>FIELD_TYPE_RULES"]
+            complaint_form_publishing["«component»<br/><b>complaint_form_publishing</b><br/>each save = new version"]
+            ComplaintFormAnswersReader["«component»<br/><b>ComplaintFormAnswersReader</b><br/>repositories · Document Database"]
+            complaint_form_answer_reading["«component»<br/><b>complaint_form_answer_reading</b><br/>answers by their version"]
+            complaint_form_version_repository["«component»<br/><b>complaint_form_version_repository</b><br/>repositories · Document Database"]
+        end
+        subgraph modules["core_service: the boxes of Core Service in the architecture, and four folders it does not draw"]
+            authentication["«component»<br/><b>authentication</b>"]
+            tenant_resolver["«component»<br/><b>tenant_resolver</b>"]
+            complaint_api["«component»<br/><b>complaint_api</b><br/>REST + OpenAPI · error codes"]
+            tenant_setup["«component»<br/><b>tenant_setup</b>"]
+            complaint_lifecycle["«component»<br/><b>complaint_lifecycle</b><br/>routing · priority · similar complaints"]
+            complaint_search_and_reporting["«component»<br/><b>complaint_search_and_reporting</b><br/>not in the diagram"]
+            subscription_limits["«component»<br/><b>subscription_limits</b>"]
+            platform_administration["«component»<br/><b>platform_administration</b><br/>not in the diagram"]
+            event_publisher_consumer["«component»<br/><b>event_publisher_consumer</b><br/>after commit · applies results · duplicates ≥ 0.90"]
+            notifications_and_audit["«component»<br/><b>notifications_and_audit</b>"]
+            email_delivery["«component»<br/><b>email_delivery</b><br/>not in the diagram"]
+            repositories["«component»<br/><b>repositories</b><br/>repositories/#lt;module#gt;/ · tables"]
+            tenant_file_storage["«component»<br/><b>tenant_file_storage</b><br/>not in the diagram"]
+        end
+        subgraph processes["Separate processes (background_process_runtime)"]
+            complaint_text_embedding_request_entrypoint("<b>complaint_text_embedding_request_entrypoint</b><br/>one-off command, run through make")
+            overdue_analysis_recovery_entrypoint("<b>overdue_analysis_recovery_entrypoint</b><br/>overdue-analysis-recovery → event_publisher_consumer")
+            ai_analysis_result_consumer_entrypoint("<b>ai_analysis_result_consumer_entrypoint</b><br/>ai-result-consumer<br/>→ event_publisher_consumer")
+            setup_commands("<b>tenant_database_migration_entrypoint</b><br/>demo_tenants_seeding_entrypoint<br/>openapi_schema_export_entrypoint")
+            email_notification_delivery_entrypoint("<b>email_notification_delivery_entrypoint</b><br/>email-relay → notifications_and_audit + email_delivery")
+        end
+    end
+    subgraph broker["Message Broker (RabbitMQ)"]
+        complaint_created(["<b>complaint_created</b><br/>ComplaintCreated<br/>ComplaintTextEmbeddingRequested"])
+        ai_analysis_completed(["<b>ai_analysis_completed</b><br/>AIAnalysisCompleted<br/>ComplaintTextEmbeddingComputed"])
+        dead_letter(["<b>dead_letter</b><br/>rejected messages of both queues"])
+    end
+    subgraph ai["«component» ai_microservice (no database connection)"]
+        microservice_entrypoint("<b>microservice_entrypoint</b><br/>consume_integration_events_of<br/>consumes both queues, publishes the results")
+        complaint_created_consumer["«component»<br/><b>complaint_created_consumer</b><br/>handle_complaint_created"]
+        complaint_analysis_pipeline["«component»<br/><b>complaint_analysis_pipeline</b><br/>ComplaintAnalysisPipeline"]
+        arabert_encoder_loading["«component»<br/><b>classification/arabert_encoder_loading</b><br/>shared_text_encoder: AraBERT or token-hashing"]
+        subgraph pipeline_steps["Analysis steps, in order"]
+            text_preprocessing["«component»<br/><b>text_preprocessing</b><br/>normalization · outbound_text_masking"]
+            pattern_extraction["«component»<br/><b>pattern_extraction</b><br/>dates · amounts · numbers (FR-40)"]
+            classification["«component»<br/><b>classification</b>"]
+            sentiment_analysis["«component»<br/><b>sentiment_analysis</b><br/>intensity = max(0, −score)"]
+            priority_assessment["«component»<br/><b>priority_assessment</b>"]
+            similarity_embedding["«component»<br/><b>similarity_embedding</b>"]
+        end
+    end
+    subgraph data_layer["data_layer (Alembic migrations: directory_db/, tenant_n_db/)"]
+        tenant_dbs[("<b>tenant_n_db · tenant_#lt;slug#gt;</b><br/>one database per tenant<br/>PostgreSQL + pgvector")]
+        complaint_directory[("<b>directory_db · complaint_directory</b><br/>PostgreSQL")]
+    end
+    web_7 -.->|requires| rest_api
+    http_api ---|provides| rest_api
+    web_6 -.->|reads JSON| domain_enum_labels
+    http_api -->|routers| modules
+    complaint_submission --> form_answer_validation
+    complaint_submission --> ComplaintFormAnswersReader
+    complaint_form_answer_reading --> ComplaintFormAnswersReader
+    complaint_form_answer_reading --> complaint_form_version_repository
+    complaint_form_publishing --> complaint_form_version_repository
+    complaint_form -->|form versions and answers| document_db
+    repositories -->|tenant_slug: collection names| document_db
+    complaint_search_and_reporting -->|CSV export reads form versions| complaint_form
+    event_publisher_consumer -->|in the same transaction| notifications_and_audit
+    notifications_and_audit --> email_delivery
+    repositories -->|Tenant ID| database_middleware
+    database_middleware -->|inject connection| connection_pooler
+    connection_pooler -->|SQL| tenant_dbs
+    repositories -->|SQL · repositories/directory_db| complaint_directory
+    tenant_file_storage --> tenant_files
+    email_notification_delivery_entrypoint -->|SMTP| smtp
+    event_publisher_consumer -->|ComplaintCreated after commit| complaint_created
+    complaint_created -.->|subscribe · future| tenant_specific_services
+    ai_analysis_completed --> ai_analysis_result_consumer_entrypoint
+    complaint_text_embedding_request_entrypoint --> complaint_created
+    complaint_created -.->|rejected| dead_letter
+    ai_analysis_completed -.->|rejected| dead_letter
+    complaint_created --> microservice_entrypoint
+    microservice_entrypoint --> ai_analysis_completed
+    microservice_entrypoint --> complaint_created_consumer
+    complaint_created_consumer --> complaint_analysis_pipeline
+    complaint_analysis_pipeline --> pipeline_steps
+    microservice_entrypoint -->|embedding_computed_for| similarity_embedding
+    pipeline_steps --> arabert_encoder_loading
+    classification -->|TenantClassifierLayerCache| classifier_models
+    sentiment_analysis -->|masked text · HTTPS| google_natural_language
+    arabert_encoder_loading -.->|first use| hugging_face
+    training -.->|register_layer| classifier_models
+    classDef external stroke-dasharray: 5 4,fill:#f5f5f5,stroke:#666
+    classDef process fill:#d5e8d4,stroke:#82b366
+    classDef queue fill:#e1d5e7,stroke:#9673a6
+    classDef store fill:#ffe6cc,stroke:#d79b00
+    classDef component fill:#dae8fc,stroke:#6c8ebf
+    class smtp,hugging_face,google_natural_language,training,tenant_specific_services external
+    class complaint_text_embedding_request_entrypoint,overdue_analysis_recovery_entrypoint,ai_analysis_result_consumer_entrypoint,setup_commands,email_notification_delivery_entrypoint,microservice_entrypoint process
+    class complaint_created,ai_analysis_completed,dead_letter queue
+    class tenant_dbs,complaint_directory,tenant_files,classifier_models,document_db store
+    class web_0,web_1,web_2,web_3,web_4,web_5,web_6,web_7,http_api,complaint_submission,form_answer_validation,complaint_form_publishing,ComplaintFormAnswersReader,complaint_form_answer_reading,complaint_form_version_repository,authentication,tenant_resolver,complaint_api,tenant_setup,complaint_lifecycle,complaint_search_and_reporting,subscription_limits,platform_administration,event_publisher_consumer,notifications_and_audit,email_delivery,repositories,tenant_file_storage,complaint_created_consumer,complaint_analysis_pipeline,text_preprocessing,pattern_extraction,classification,sentiment_analysis,priority_assessment,similarity_embedding,arabert_encoder_loading,integration_event_contracts,message_broker_client,domain_enum_labels,database_middleware,connection_pooler component
+    %% How to read: «component» is a folder or package in the code · a green box is a process that runs on its own and has an entrypoint · a cylinder is a data store · a grey dashed frame is an outside system or tool
+    %% Every box of the architecture is a folder of the same name at the same place; platform_administration, complaint_search_and_reporting, email_delivery, tenant_file_storage and domain-enum-labels are extra folders the architecture does not draw
+    %% The circle REST /api/v1 is an interface that core_service provides (solid line) and web_application requires (dashed arrow); requests carry JWT and X-Tenant-Slug
+    %% Inside core_service only the main dependencies are drawn: event_publisher_consumer hands events to notifications_and_audit in the same transaction, and publishes ComplaintCreated after commit
+    %% database_middleware and connection_pooler sit outside core_service and import nothing of it; core_service/repositories/tenant_database_session.py gives them the Tenant Resolver
+    %% classification and similarity_embedding use shared_text_encoder; the microservice_entrypoint process passes ComplaintCreated to handle_complaint_created
+    %% and passes ComplaintTextEmbeddingRequested straight to embedding_computed_for, without the analysis steps
+    %% core_service and ai_microservice both use message_broker: one file per queue (complaint_created.py, ai_analysis_completed.py, dead_letter_queue.py) and the RabbitMQ transport
+    %% Two queues, as in the architecture: each message names its event (AMQP type property); a message without a name is the queue's own event (ComplaintCreated or AIAnalysisCompleted)
+    %% Analysis steps in order: text_preprocessing → pattern_extraction → classification → sentiment_analysis (masked text) → priority_assessment → similarity_embedding
+    %% sentiment_analysis is off without SENTIMENT_PROVIDER_API_KEY (sentiment_intensity = null); on a provider failure the priority comes from the urgency words alone
+    %% complaint_submission (complaint_api) checks the answers against the published form version, then writes the complaint to PostgreSQL and the answers to the Document Database
+    %% Design gap: those two writes have no shared transaction
+    %% Document Database: one shared database, one collection pair per tenant named with tenants.tenant_slug (repositories/dynamic_form_engine/tenant_document_collections.py)
+    %% Not in the code, so not shown: products in pattern extraction (waits for FR-41); tenant_specific_services holds a README only

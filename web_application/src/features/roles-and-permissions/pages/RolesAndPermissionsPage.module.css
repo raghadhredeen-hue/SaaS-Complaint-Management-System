@@ -1,0 +1,88 @@
+/* The permission and employee-count columns are centered under their headers (more specific than the table's start). */
+table tr > .centered {
+  text-align: center;
+}
+
+/* The default role's mark next to its name. */
+.defaultBadge {
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  padding-block: 2px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--neutral-background);
+  color: var(--neutral-foreground);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-label);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* The roles on phones: one card each (names and employee count, then the permissions). */
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cardName {
+  color: var(--heading-foreground);
+  font-weight: 600;
+}
+
+.cardActions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.cardDetails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.cardDetails > * + *::before {
+  content: "·";
+  margin-inline-end: var(--space-2);
+}
+
+.cardPermissions {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-small);
+}
+
+.cardPermissions li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The question before deleting a role. */
+.confirmText {
+  margin: 0;
+}

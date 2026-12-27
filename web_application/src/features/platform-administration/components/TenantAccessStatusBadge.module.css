@@ -1,0 +1,30 @@
+/* One tone per access status, from the semantic colors: active = success, pending = warning, suspended = danger. */
+.badge {
+  display: inline-block;
+  padding-block: 2px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-label);
+  white-space: nowrap;
+}
+
+.success {
+  background-color: var(--success-background);
+  color: var(--success-foreground);
+}
+
+.warning {
+  background-color: var(--warning-background);
+  color: var(--warning-foreground);
+}
+
+.danger {
+  background-color: var(--danger-background);
+  color: var(--danger-foreground);
+}
+
+.neutral {
+  background-color: var(--neutral-background);
+  color: var(--neutral-foreground);
+}

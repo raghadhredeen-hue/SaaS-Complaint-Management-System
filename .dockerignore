@@ -1,0 +1,19 @@
+# The images are built from the repository root (each Dockerfile copies only what it needs).
+# Nothing below is needed in an image: dependencies are installed inside, files are kept in volumes.
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/*.egg-info
+**/.venv
+**/tests
+web_application/dist
+web_application/tsconfig.tsbuildinfo
+build
+tenant-files
+ai_microservice/tenant_classifier_layers
+department-classifier-training
+shared-test-cases
+.github
+.git
+deployment/*.env

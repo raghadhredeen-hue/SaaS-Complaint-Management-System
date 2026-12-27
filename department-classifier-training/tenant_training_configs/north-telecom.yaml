@@ -1,0 +1,11 @@
+# North Telecom (demo tenant), on SYNTHETIC texts until Rahma's labelled complaints exist (S1-08).
+tenant_slug: north-telecom
+text_encoder: arabert:aubmindlab/bert-base-arabertv02
+dataset: ../datasets/synthetic/north-telecom.csv
+trained_on: synthetic
+# The ids of the demo departments in the environment this file was written in (25/11/2026).
+# After a new `make seed-demo-tenants` they change: copy the new ones from Settings → Departments.
+departments:
+  billing: 778662f6-93fd-4605-945a-c95e0a321d9b            # الفوترة / Billing
+  technical_support: 2bff4342-fe38-4203-8d87-99fa8f3d5b73  # الدعم الفني / Technical support
+test_share: 0.25

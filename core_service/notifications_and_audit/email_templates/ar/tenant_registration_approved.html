@@ -1,0 +1,7 @@
+{% extends "base_email_layout.html" %}
+{# Variables: tenant_admin_display_name, organization_name, tenant_slug, login_url #}
+{% block email_body %}
+<p>مرحبًا {{ tenant_admin_display_name }}،</p>
+<p>وافق فريق المنصة على تسجيل {{ organization_name }}، وصارت جهتك نشطة. تستطيع الآن الدخول بعنوان الجهة <span dir="ltr">{{ tenant_slug }}</span> وبريدك وكلمة المرور التي اخترتها عند التسجيل.</p>
+<p><a href="{{ login_url }}">الذهاب إلى تسجيل الدخول</a></p>
+{% endblock %}

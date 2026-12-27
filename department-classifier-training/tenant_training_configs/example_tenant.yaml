@@ -1,0 +1,18 @@
+# One file per tenant: tenant_training_configs/<tenant_slug>.yaml. The same commands train every tenant.
+tenant_slug: example-tenant
+# The shared encoder, frozen; only the tenant's small head is trained (ADR-006).
+# "arabert:<Hugging Face model id or local folder>", or "token-hashing" to check the pipeline without the download.
+text_encoder: arabert:aubmindlab/bert-base-arabertv02
+# UTF-8 CSV (Excel's «CSV UTF-8» too) with the columns `text` and `department`, relative to this file.
+# An optional `source` column gives each text's origin: `real` or `synthetic` (the report counts both).
+dataset: ../datasets/example-tenant.csv
+# Without a `source` column: "labelled complaints" for the tenant's own data; "synthetic" for made-up
+# texts (the report says so). With it, the column decides and this line is not read.
+trained_on: labelled complaints
+# Each label of the dataset → the id of the tenant's department (Settings → Departments, or GET /api/v1/departments).
+# Ids are created with the departments: after a new `make seed-demo-tenants`, copy the new ones here.
+departments:
+  billing: 00000000-0000-0000-0000-000000000001
+  technical_support: 00000000-0000-0000-0000-000000000002
+# The share of each department's texts held out to measure the layer.
+test_share: 0.25

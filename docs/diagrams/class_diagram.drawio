@@ -1,0 +1,595 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio" type="device" version="24.7.17">
+  <diagram id="bfaee810cbe844739c93" name="Class Diagram">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1885" pageHeight="2438" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;Class Diagram — Data Model (complaint forms in a shared Document Database)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=20;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="0" y="14" width="1885" height="34" />
+        </mxCell>
+        <mxCell id="tenant_db" value="Tenant database: one per tenant; every class inherits TenantDatabaseTable" style="swimlane;html=1;startSize=28;horizontal=1;container=1;collapsible=0;childLayout=;fontStyle=1;fontSize=13;align=left;spacingLeft=10;spacingRight=10;fillColor=#f7fbff;swimlaneFillColor=#f7fbff;strokeColor=#1f4e79;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="70" width="1726" height="1210" />
+        </mxCell>
+        <mxCell id="document_db" value="Document Database (shared): one collection pair per tenant, named with tenants.tenant_slug" style="swimlane;html=1;startSize=28;horizontal=1;container=1;collapsible=0;childLayout=;fontStyle=1;fontSize=13;align=left;spacingLeft=10;spacingRight=10;fillColor=#f3faf3;swimlaneFillColor=#f3faf3;strokeColor=#2e7d32;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="243" y="1360" width="1465" height="226" />
+        </mxCell>
+        <mxCell id="directory_db" value="Directory database complaint_directory: one for the platform (DirectoryDatabaseTable)" style="swimlane;html=1;startSize=28;horizontal=1;container=1;collapsible=0;childLayout=;fontStyle=1;fontSize=13;align=left;spacingLeft=10;spacingRight=10;fillColor=#f9f7ff;swimlaneFillColor=#f9f7ff;strokeColor=#1f4e79;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="1676" width="829" height="482" />
+        </mxCell>
+        <mxCell id="enums" value="Enumerations (StrEnum in core_service)" style="swimlane;html=1;startSize=28;horizontal=1;container=1;collapsible=0;childLayout=;fontStyle=1;fontSize=13;align=left;spacingLeft=10;spacingRight=10;fillColor=#fcf8ff;swimlaneFillColor=#fcf8ff;strokeColor=#7a4f9a;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="929" y="1676" width="916" height="482" />
+        </mxCell>
+        <mxCell id="note-40-2198" value="How to read: [0..1] = the column accepts NULL · PK / UQ / FK come from the tables · filled diamond = cascade delete (ondelete=CASCADE) or an embedded document&lt;br&gt;The six arrows from below into ComplaintRow are all on the complaint_id column&lt;br&gt;ComplaintRow (migration 0025): extracted_complaint_details = the dates, amounts and numbers found (FR-40); possible_duplicate_of_complaint_id = FK to another ComplaintRow of the same customer, similarity ≥ 0.90 (ON DELETE SET NULL; its arrow is not drawn)&lt;br&gt;The actor columns point to UserAccountRow; their arrows are not drawn, for clarity: performed_by_account_id, written_by_account_id, uploaded_by_account_id, changed_by_account_id, escalated_by_account_id, rated_by_account_id&lt;br&gt;Document Database: one shared database with a collection pair per tenant (&amp;lt;slug&amp;gt; = tenants.tenant_slug); a collection fixes no document shape, so each tenant's fields live in its own form versions&lt;br&gt;No foreign keys across the two stores: complaint_id, form_version_id and published_by_account_id are references the application checks; answers follow FIELD_TYPE_RULES, at most 20 fields&lt;br&gt;Design gap: a complaint (PostgreSQL) and its answers (Document Database) are written without one shared transaction&lt;br&gt;Tables not shown: tenant_profile, tenant_branding, permission_delegations, password_reset_requests, failed_logins, monthly_complaint_limit_notices; in the directory: platform_email_notification_deliveries, failed_super_admin_logins, registrations&lt;br&gt;Enumerations not shown because they are long: AuditLogAction (15), PermissionCode (20), EmailNotificationKind (12), PlatformAction (12), TenantLogoFileType, RegistrationKind&lt;br&gt;This page shows the data model only: the ai_microservice classes, the integration events and the training tool are not shown here" style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fontSize=12;fillColor=#fffbe6;strokeColor=#d6b656;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="2198" width="1805" height="196" />
+        </mxCell>
+        <mxCell id="RoleRow" value="«table roles»&lt;br&gt;&lt;b&gt;RoleRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="88" y="124" width="130" height="112" />
+        </mxCell>
+        <mxCell id="RoleRow-body" value="role_id : Uuid  PK&lt;br&gt;name_ar : String&lt;br&gt;name_en : String&lt;br&gt;is_default : Boolean" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="RoleRow">
+          <mxGeometry as="geometry" x="0" y="38" width="130" height="74" />
+        </mxCell>
+        <mxCell id="RolePermissionRow" value="«table role_permissions»&lt;br&gt;&lt;b&gt;RolePermissionRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="64" y="306" width="179" height="80" />
+        </mxCell>
+        <mxCell id="RolePermissionRow-body" value="role_id : Uuid  PK FK&lt;br&gt;permission_code : String  PK" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="RolePermissionRow">
+          <mxGeometry as="geometry" x="0" y="38" width="179" height="42" />
+        </mxCell>
+        <mxCell id="UserAccountRow" value="«table user_accounts»&lt;br&gt;&lt;b&gt;UserAccountRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="373" y="124" width="244" height="176" />
+        </mxCell>
+        <mxCell id="UserAccountRow-body" value="user_account_id : Uuid  PK&lt;br&gt;email : String&lt;br&gt;display_name : String&lt;br&gt;account_type : AccountType&lt;br&gt;preferred_language : InterfaceLanguage&lt;br&gt;is_active : Boolean&lt;br&gt;department_id : Uuid [0..1]  FK&lt;br&gt;role_id : Uuid [0..1]  FK" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="UserAccountRow">
+          <mxGeometry as="geometry" x="0" y="38" width="244" height="138" />
+        </mxCell>
+        <mxCell id="DepartmentRow" value="«table departments»&lt;br&gt;&lt;b&gt;DepartmentRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="786" y="124" width="159" height="128" />
+        </mxCell>
+        <mxCell id="DepartmentRow-body" value="department_id : Uuid  PK&lt;br&gt;name_ar : String&lt;br&gt;name_en : String&lt;br&gt;description : Text&lt;br&gt;is_active : Boolean" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="DepartmentRow">
+          <mxGeometry as="geometry" x="0" y="38" width="159" height="90" />
+        </mxCell>
+        <mxCell id="PriorityLevelRow" value="«table priority_levels»&lt;br&gt;&lt;b&gt;PriorityLevelRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1016" y="124" width="268" height="176" />
+        </mxCell>
+        <mxCell id="PriorityLevelRow-body" value="priority_level_id : Uuid  PK&lt;br&gt;name_ar : String&lt;br&gt;name_en : String&lt;br&gt;minimum_urgency_score : Numeric&lt;br&gt;trigger_keywords : ARRAY&lt;br&gt;is_fallback_when_assessment_fails : Boolean&lt;br&gt;due_within_days : Integer [0..1]&lt;br&gt;is_active : Boolean" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="PriorityLevelRow">
+          <mxGeometry as="geometry" x="0" y="38" width="268" height="138" />
+        </mxCell>
+        <mxCell id="AiAnalysisSettingsRow" value="«table ai_analysis_settings»&lt;br&gt;&lt;b&gt;AiAnalysisSettingsRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1334" y="124" width="273" height="80" />
+        </mxCell>
+        <mxCell id="AiAnalysisSettingsRow-body" value="ai_analysis_settings_id : SmallInteger  PK&lt;br&gt;classification_confidence_threshold : Numeric" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="AiAnalysisSettingsRow">
+          <mxGeometry as="geometry" x="0" y="38" width="273" height="42" />
+        </mxCell>
+        <mxCell id="ComplaintRow" value="«table complaints»&lt;br&gt;&lt;b&gt;ComplaintRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="458" y="536" width="305" height="304" />
+        </mxCell>
+        <mxCell id="ComplaintRow-body" value="complaint_id : Uuid  PK&lt;br&gt;reference_number : String  UQ&lt;br&gt;customer_account_id : Uuid  FK&lt;br&gt;complaint_title : String&lt;br&gt;complaint_description : Text&lt;br&gt;status : Enum&lt;br&gt;department_routing_state : Enum&lt;br&gt;department_id : Uuid [0..1]  FK&lt;br&gt;priority_assignment_state : Enum&lt;br&gt;priority_level_id : Uuid [0..1]  FK&lt;br&gt;assigned_employee_account_id : Uuid [0..1]  FK&lt;br&gt;submitted_at : DateTime&lt;br&gt;due_date : Date [0..1]&lt;br&gt;resolution_summary : Text [0..1]&lt;br&gt;extracted_complaint_details : JSONB [0..1]&lt;br&gt;possible_duplicate_of_complaint_id : Uuid [0..1]  FK" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintRow">
+          <mxGeometry as="geometry" x="0" y="38" width="305" height="266" />
+        </mxCell>
+        <mxCell id="ComplaintStatusTransitionRow" value="«table complaint_status_transitions»&lt;br&gt;&lt;b&gt;ComplaintStatusTransitionRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="933" y="536" width="248" height="144" />
+        </mxCell>
+        <mxCell id="ComplaintStatusTransitionRow-body" value="complaint_status_transition_id : Uuid  PK&lt;br&gt;complaint_id : Uuid  FK&lt;br&gt;previous_status : ComplaintStatus [0..1]&lt;br&gt;new_status : ComplaintStatus&lt;br&gt;transition_reason : Text [0..1]&lt;br&gt;changed_at : DateTime" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintStatusTransitionRow">
+          <mxGeometry as="geometry" x="0" y="38" width="248" height="106" />
+        </mxCell>
+        <mxCell id="ComplaintResolutionRatingRow" value="«table complaint_resolution_ratings»&lt;br&gt;&lt;b&gt;ComplaintResolutionRatingRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="933" y="750" width="254" height="144" />
+        </mxCell>
+        <mxCell id="ComplaintResolutionRatingRow-body" value="resolution_rating_id : Uuid  PK&lt;br&gt;complaint_id : Uuid  FK&lt;br&gt;resolved_transition_id : Uuid  UQ FK&lt;br&gt;resolution_rating : SmallInteger&lt;br&gt;rating_comment : String [0..1]&lt;br&gt;rated_at : DateTime" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintResolutionRatingRow">
+          <mxGeometry as="geometry" x="0" y="38" width="254" height="106" />
+        </mxCell>
+        <mxCell id="ComplaintEscalationRow" value="«table complaint_escalations»&lt;br&gt;&lt;b&gt;ComplaintEscalationRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="64" y="1096" width="210" height="112" />
+        </mxCell>
+        <mxCell id="ComplaintEscalationRow-body" value="complaint_escalation_id : Uuid  PK&lt;br&gt;complaint_id : Uuid  FK&lt;br&gt;escalation_reason : String&lt;br&gt;escalated_at : DateTime" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintEscalationRow">
+          <mxGeometry as="geometry" x="0" y="38" width="210" height="74" />
+        </mxCell>
+        <mxCell id="ComplaintInternalCommentRow" value="«table complaint_internal_comments»&lt;br&gt;&lt;b&gt;ComplaintInternalCommentRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="308" y="1096" width="255" height="128" />
+        </mxCell>
+        <mxCell id="ComplaintInternalCommentRow-body" value="internal_comment_id : Uuid  PK&lt;br&gt;complaint_id : Uuid  FK&lt;br&gt;comment_text : String&lt;br&gt;written_at : DateTime&lt;br&gt;edited_at : DateTime [0..1]" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintInternalCommentRow">
+          <mxGeometry as="geometry" x="0" y="38" width="255" height="90" />
+        </mxCell>
+        <mxCell id="ComplaintAttachmentRow" value="«table complaint_attachments»&lt;br&gt;&lt;b&gt;ComplaintAttachmentRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="598" y="1096" width="244" height="144" />
+        </mxCell>
+        <mxCell id="ComplaintAttachmentRow-body" value="complaint_attachment_id : Uuid  PK&lt;br&gt;complaint_id : Uuid  FK&lt;br&gt;file_name : String&lt;br&gt;file_type : ComplaintAttachmentFileType&lt;br&gt;size_in_bytes : Integer&lt;br&gt;uploaded_by_customer : Boolean" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintAttachmentRow">
+          <mxGeometry as="geometry" x="0" y="38" width="244" height="106" />
+        </mxCell>
+        <mxCell id="ComplaintTextEmbeddingRow" value="«table complaint_text_embeddings»&lt;br&gt;&lt;b&gt;ComplaintTextEmbeddingRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="876" y="1096" width="302" height="96" />
+        </mxCell>
+        <mxCell id="ComplaintTextEmbeddingRow-body" value="complaint_id : Uuid  PK FK&lt;br&gt;embedding_encoder_name : String&lt;br&gt;complaint_text_embedding : TextEmbeddingVector" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintTextEmbeddingRow">
+          <mxGeometry as="geometry" x="0" y="38" width="302" height="58" />
+        </mxCell>
+        <mxCell id="AuditLogEntryRow" value="«table audit_log_entries»&lt;br&gt;&lt;b&gt;AuditLogEntryRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1212" y="1096" width="205" height="128" />
+        </mxCell>
+        <mxCell id="AuditLogEntryRow-body" value="audit_log_entry_id : Uuid  PK&lt;br&gt;complaint_id : Uuid [0..1]  FK&lt;br&gt;audit_log_action : AuditLogAction&lt;br&gt;performed_at : DateTime&lt;br&gt;action_details : JSONB" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="AuditLogEntryRow">
+          <mxGeometry as="geometry" x="0" y="38" width="205" height="90" />
+        </mxCell>
+        <mxCell id="EmailNotificationDeliveryRow" value="«table email_notification_deliveries»&lt;br&gt;&lt;b&gt;EmailNotificationDeliveryRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1451" y="1096" width="291" height="160" />
+        </mxCell>
+        <mxCell id="EmailNotificationDeliveryRow-body" value="email_notification_delivery_id : Uuid  PK&lt;br&gt;complaint_id : Uuid [0..1]  FK&lt;br&gt;email_notification_kind : String&lt;br&gt;recipient_address : String&lt;br&gt;delivery_status : EmailNotificationDeliveryStatus&lt;br&gt;attempt_count : Integer&lt;br&gt;sent_at : DateTime [0..1]" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="EmailNotificationDeliveryRow">
+          <mxGeometry as="geometry" x="0" y="38" width="291" height="122" />
+        </mxCell>
+        <mxCell id="ComplaintFormField" value="«embedded document»&lt;br&gt;&lt;b&gt;ComplaintFormField&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="267" y="1418" width="221" height="128" />
+        </mxCell>
+        <mxCell id="ComplaintFormField-body" value="key : str&lt;br&gt;field_type : ComplaintFormFieldType&lt;br&gt;label_ar : str&lt;br&gt;label_en : str&lt;br&gt;is_required : bool" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintFormField">
+          <mxGeometry as="geometry" x="0" y="38" width="221" height="90" />
+        </mxCell>
+        <mxCell id="complaint_form_versions" value="«collection, one per tenant»&lt;br&gt;&lt;b&gt;complaint_form_versions_&amp;lt;slug&amp;gt;&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="599" y="1418" width="319" height="144" />
+        </mxCell>
+        <mxCell id="complaint_form_versions-body" value="complaint_form_version_id : UUID&lt;br&gt;version_number : int  UQ, &amp;gt; 0&lt;br&gt;status : ComplaintFormVersionStatus  (one published)&lt;br&gt;fields : ComplaintFormField [0..20]&lt;br&gt;published_at : DateTime&lt;br&gt;published_by_account_id : UUID  (reference)" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="complaint_form_versions">
+          <mxGeometry as="geometry" x="0" y="38" width="319" height="106" />
+        </mxCell>
+        <mxCell id="complaint_form_answers" value="«collection, one per tenant»&lt;br&gt;&lt;b&gt;complaint_form_answers_&amp;lt;slug&amp;gt;&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1108" y="1418" width="262" height="96" />
+        </mxCell>
+        <mxCell id="complaint_form_answers-body" value="complaint_id : UUID  UQ  (reference)&lt;br&gt;form_version_id : UUID  (reference)&lt;br&gt;answers : { field key -&amp;gt; FormAnswer }" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="complaint_form_answers">
+          <mxGeometry as="geometry" x="0" y="38" width="262" height="58" />
+        </mxCell>
+        <mxCell id="FormAnswer" value="«value, by field_type»&lt;br&gt;&lt;b&gt;FormAnswer&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1480" y="1418" width="204" height="96" />
+        </mxCell>
+        <mxCell id="FormAnswer-body" value="str : text, at most 500 characters&lt;br&gt;int | float : number&lt;br&gt;str &amp;quot;YYYY-MM-DD&amp;quot; : date" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="FormAnswer">
+          <mxGeometry as="geometry" x="0" y="38" width="204" height="58" />
+        </mxCell>
+        <mxCell id="TenantRow" value="«table tenants»&lt;br&gt;&lt;b&gt;TenantRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="64" y="1730" width="279" height="160" />
+        </mxCell>
+        <mxCell id="TenantRow-body" value="tenant_id : Uuid  PK&lt;br&gt;tenant_slug : String  UQ&lt;br&gt;display_name : String&lt;br&gt;database_name : String  UQ&lt;br&gt;access_status : TenantAccessStatus&lt;br&gt;registration_source : TenantRegistrationSource&lt;br&gt;subscription_plan_id : Uuid  FK" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="TenantRow">
+          <mxGeometry as="geometry" x="0" y="38" width="279" height="122" />
+        </mxCell>
+        <mxCell id="SubscriptionPlanRow" value="«table subscription_plans»&lt;br&gt;&lt;b&gt;SubscriptionPlanRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="513" y="1730" width="283" height="144" />
+        </mxCell>
+        <mxCell id="SubscriptionPlanRow-body" value="subscription_plan_id : Uuid  PK&lt;br&gt;name_ar : String&lt;br&gt;name_en : String&lt;br&gt;max_active_employee_accounts : Integer [0..1]&lt;br&gt;max_complaints_per_month : Integer [0..1]&lt;br&gt;is_default : Boolean" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="SubscriptionPlanRow">
+          <mxGeometry as="geometry" x="0" y="38" width="283" height="106" />
+        </mxCell>
+        <mxCell id="SuperAdminAccountRow" value="«table super_admin_accounts»&lt;br&gt;&lt;b&gt;SuperAdminAccountRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="630" y="1966" width="214" height="96" />
+        </mxCell>
+        <mxCell id="SuperAdminAccountRow-body" value="super_admin_account_id : Uuid  PK&lt;br&gt;email : String&lt;br&gt;display_name : String" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="SuperAdminAccountRow">
+          <mxGeometry as="geometry" x="0" y="38" width="214" height="58" />
+        </mxCell>
+        <mxCell id="PlatformAuditLogEntryRow" value="«table platform_audit_log_entries»&lt;br&gt;&lt;b&gt;PlatformAuditLogEntryRow&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="64" y="1950" width="296" height="128" />
+        </mxCell>
+        <mxCell id="PlatformAuditLogEntryRow-body" value="platform_audit_log_entry_id : Uuid  PK&lt;br&gt;platform_action : PlatformAction&lt;br&gt;performed_by_super_admin_account_id : Uuid  FK&lt;br&gt;performed_at : DateTime&lt;br&gt;tenant_id : Uuid [0..1]" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="PlatformAuditLogEntryRow">
+          <mxGeometry as="geometry" x="0" y="38" width="296" height="90" />
+        </mxCell>
+        <mxCell id="ComplaintStatus" value="«enumeration»&lt;br&gt;&lt;b&gt;ComplaintStatus&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="953" y="1730" width="144" height="112" />
+        </mxCell>
+        <mxCell id="ComplaintStatus-body" value="NEW&lt;br&gt;IN_PROGRESS&lt;br&gt;RESOLVED&lt;br&gt;CLOSED" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintStatus">
+          <mxGeometry as="geometry" x="0" y="38" width="144" height="74" />
+        </mxCell>
+        <mxCell id="DepartmentRoutingState" value="«enumeration»&lt;br&gt;&lt;b&gt;DepartmentRoutingState&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1123" y="1730" width="207" height="112" />
+        </mxCell>
+        <mxCell id="DepartmentRoutingState-body" value="AWAITING_ANALYSIS&lt;br&gt;ROUTED_BY_AI&lt;br&gt;UNCLASSIFIED_NEEDS_REVIEW&lt;br&gt;ROUTED_MANUALLY" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="DepartmentRoutingState">
+          <mxGeometry as="geometry" x="0" y="38" width="207" height="74" />
+        </mxCell>
+        <mxCell id="PriorityAssignmentState" value="«enumeration»&lt;br&gt;&lt;b&gt;PriorityAssignmentState&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1356" y="1730" width="203" height="112" />
+        </mxCell>
+        <mxCell id="PriorityAssignmentState-body" value="AWAITING_ANALYSIS&lt;br&gt;ASSIGNED_BY_AI&lt;br&gt;DEFAULTED_NEEDS_REVIEW&lt;br&gt;ASSIGNED_MANUALLY" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="PriorityAssignmentState">
+          <mxGeometry as="geometry" x="0" y="38" width="203" height="74" />
+        </mxCell>
+        <mxCell id="ComplaintFormVersionStatus" value="«enumeration»&lt;br&gt;&lt;b&gt;ComplaintFormVersionStatus&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1584" y="1730" width="236" height="80" />
+        </mxCell>
+        <mxCell id="ComplaintFormVersionStatus-body" value="PUBLISHED&lt;br&gt;ARCHIVED" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintFormVersionStatus">
+          <mxGeometry as="geometry" x="0" y="38" width="236" height="42" />
+        </mxCell>
+        <mxCell id="AccountType" value="«enumeration»&lt;br&gt;&lt;b&gt;AccountType&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="953" y="1868" width="129" height="96" />
+        </mxCell>
+        <mxCell id="AccountType-body" value="TENANT_ADMIN&lt;br&gt;TENANT_EMPLOYEE&lt;br&gt;CUSTOMER" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="AccountType">
+          <mxGeometry as="geometry" x="0" y="38" width="129" height="58" />
+        </mxCell>
+        <mxCell id="InterfaceLanguage" value="«enumeration»&lt;br&gt;&lt;b&gt;InterfaceLanguage&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1108" y="1868" width="160" height="80" />
+        </mxCell>
+        <mxCell id="InterfaceLanguage-body" value="ARABIC&lt;br&gt;ENGLISH" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="InterfaceLanguage">
+          <mxGeometry as="geometry" x="0" y="38" width="160" height="42" />
+        </mxCell>
+        <mxCell id="ComplaintFormFieldType" value="«enumeration»&lt;br&gt;&lt;b&gt;ComplaintFormFieldType&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1294" y="1868" width="204" height="96" />
+        </mxCell>
+        <mxCell id="ComplaintFormFieldType-body" value="TEXT&lt;br&gt;NUMBER&lt;br&gt;DATE" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintFormFieldType">
+          <mxGeometry as="geometry" x="0" y="38" width="204" height="58" />
+        </mxCell>
+        <mxCell id="ComplaintAttachmentFileType" value="«enumeration»&lt;br&gt;&lt;b&gt;ComplaintAttachmentFileType&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1524" y="1868" width="243" height="128" />
+        </mxCell>
+        <mxCell id="ComplaintAttachmentFileType-body" value="JPEG&lt;br&gt;PNG&lt;br&gt;PDF&lt;br&gt;DOCX&lt;br&gt;XLSX" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="ComplaintAttachmentFileType">
+          <mxGeometry as="geometry" x="0" y="38" width="243" height="90" />
+        </mxCell>
+        <mxCell id="TenantAccessStatus" value="«enumeration»&lt;br&gt;&lt;b&gt;TenantAccessStatus&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="953" y="2022" width="169" height="112" />
+        </mxCell>
+        <mxCell id="TenantAccessStatus-body" value="ACTIVE&lt;br&gt;SUSPENDED&lt;br&gt;SUBSCRIPTION_EXPIRED&lt;br&gt;PENDING_APPROVAL" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="TenantAccessStatus">
+          <mxGeometry as="geometry" x="0" y="38" width="169" height="74" />
+        </mxCell>
+        <mxCell id="TenantRegistrationSource" value="«enumeration»&lt;br&gt;&lt;b&gt;TenantRegistrationSource&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1147" y="2022" width="212" height="80" />
+        </mxCell>
+        <mxCell id="TenantRegistrationSource-body" value="SUPER_ADMIN&lt;br&gt;SELF_REGISTRATION" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="TenantRegistrationSource">
+          <mxGeometry as="geometry" x="0" y="38" width="212" height="42" />
+        </mxCell>
+        <mxCell id="EmailNotificationDeliveryStatus" value="«enumeration»&lt;br&gt;&lt;b&gt;EmailNotificationDeliveryStatus&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=38;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1386" y="2022" width="256" height="96" />
+        </mxCell>
+        <mxCell id="EmailNotificationDeliveryStatus-body" value="PENDING&lt;br&gt;SENT&lt;br&gt;FAILED" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;fontSize=11;strokeColor=none;fillColor=none;fontFamily=Helvetica;" vertex="1" parent="EmailNotificationDeliveryStatus">
+          <mxGeometry as="geometry" x="0" y="38" width="256" height="58" />
+        </mxCell>
+        <mxCell id="edge-0" value="customer_account_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.120;exitY=0.000;exitDx=0;exitDy=0;entryX=0.620;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintRow" target="UserAccountRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="494" y="418" />
+              <mxPoint x="524" y="418" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-0-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-0">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-0-m0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-0">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-1" value="assigned_employee_account_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.300;exitY=0.000;exitDx=0;exitDy=0;entryX=0.900;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintRow" target="UserAccountRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="549" y="418" />
+              <mxPoint x="592" y="418" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-1-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-1">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-1-m0.88" value="0..1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-1">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-2" value="department_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.620;exitY=0.000;exitDx=0;exitDy=0;entryX=0.350;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintRow" target="DepartmentRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="647" y="394" />
+              <mxPoint x="842" y="394" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-2-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-2">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-2-m0.88" value="0..1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-2">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-3" value="priority_level_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.850;exitY=0.000;exitDx=0;exitDy=0;entryX=0.300;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintRow" target="PriorityLevelRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="717" y="418" />
+              <mxPoint x="1096" y="418" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-3-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-3">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-3-m0.88" value="0..1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-3">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-4" value="department_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=1.000;exitY=0.800;exitDx=0;exitDy=0;entryX=0.000;entryY=0.800;entryDx=0;entryDy=0;" edge="1" parent="1" source="UserAccountRow" target="DepartmentRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="701" y="265" />
+              <mxPoint x="701" y="226" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-4-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-4">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-4-m0.88" value="0..1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-4">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-5" value="role_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.000;exitY=0.450;exitDx=0;exitDy=0;entryX=1.000;entryY=0.450;entryDx=0;entryDy=0;" edge="1" parent="1" source="UserAccountRow" target="RoleRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="295" y="203" />
+              <mxPoint x="295" y="174" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-5-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-5">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-5-m0.88" value="0..1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-5">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-6" value="role_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;startArrow=diamondThin;startFill=1;startSize=16;endArrow=none;exitX=0.500;exitY=1.000;exitDx=0;exitDy=0;entryX=0.500;entryY=0.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="RoleRow" target="RolePermissionRow">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge-6-m-0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-6">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-6-m0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-6">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-7" value="fields" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;startArrow=diamondThin;startFill=1;startSize=16;endArrow=none;exitX=0.000;exitY=0.350;exitDx=0;exitDy=0;entryX=1.000;entryY=0.350;entryDx=0;entryDy=0;" edge="1" parent="1" source="complaint_form_versions" target="ComplaintFormField">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="544" y="1468" />
+              <mxPoint x="544" y="1463" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-7-m-0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-7">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-7-m0.88" value="0..20" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-7">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-8" value="form_version_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.000;exitY=0.350;exitDx=0;exitDy=0;entryX=1.000;entryY=0.350;entryDx=0;entryDy=0;" edge="1" parent="1" source="complaint_form_answers" target="complaint_form_versions">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1013" y="1452" />
+              <mxPoint x="1013" y="1468" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-8-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-8">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-8-m0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-8">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-9" value="answers" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;dashed=1;endArrow=open;endFill=0;endSize=10;exitX=1.000;exitY=0.350;exitDx=0;exitDy=0;entryX=0.000;entryY=0.350;entryDx=0;entryDy=0;" edge="1" parent="1" source="complaint_form_answers" target="FormAnswer">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge-10" value="complaint_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.000;exitY=0.300;exitDx=0;exitDy=0;entryX=1.000;entryY=0.300;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintStatusTransitionRow" target="ComplaintRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="848" y="579" />
+              <mxPoint x="848" y="627" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-10-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-10">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-10-m0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-10">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-11" value="complaint_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.000;exitY=0.500;exitDx=0;exitDy=0;entryX=1.000;entryY=0.720;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintResolutionRatingRow" target="ComplaintRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="848" y="822" />
+              <mxPoint x="848" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-11-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-11">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-11-m0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-11">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-12" value="resolved_transition_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.500;exitY=0.000;exitDx=0;exitDy=0;entryX=0.500;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintResolutionRatingRow" target="ComplaintStatusTransitionRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1059" y="715" />
+              <mxPoint x="1057" y="715" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-12-m-0.88" value="0..1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-12">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-12-m0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-12">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-13" value="" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.500;exitY=0.000;exitDx=0;exitDy=0;entryX=0.080;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintEscalationRow" target="ComplaintRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="169" y="928" />
+              <mxPoint x="482" y="928" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-13-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-13">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-13-m0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-13">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-14" value="" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.500;exitY=0.000;exitDx=0;exitDy=0;entryX=0.240;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintInternalCommentRow" target="ComplaintRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="436" y="946" />
+              <mxPoint x="531" y="946" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-14-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-14">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-14-m0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-14">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-15" value="" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.500;exitY=0.000;exitDx=0;exitDy=0;entryX=0.400;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintAttachmentRow" target="ComplaintRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="720" y="982" />
+              <mxPoint x="580" y="982" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-15-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-15">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-15-m0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-15">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-16" value="" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;startArrow=diamondThin;startFill=1;startSize=16;endArrow=none;exitX=0.560;exitY=1.000;exitDx=0;exitDy=0;entryX=0.500;entryY=0.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="ComplaintRow" target="ComplaintTextEmbeddingRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="629" y="964" />
+              <mxPoint x="1027" y="964" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-16-m-0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-16">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-16-m0.88" value="0..1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-16">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-17" value="" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.500;exitY=0.000;exitDx=0;exitDy=0;entryX=0.740;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="AuditLogEntryRow" target="ComplaintRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1314" y="946" />
+              <mxPoint x="683" y="946" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-17-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-17">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-17-m0.88" value="0..1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-17">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-18" value="" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=0.500;exitY=0.000;exitDx=0;exitDy=0;entryX=0.920;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="EmailNotificationDeliveryRow" target="ComplaintRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1596" y="928" />
+              <mxPoint x="738" y="928" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-18-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-18">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-18-m0.88" value="0..1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-18">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-19" value="subscription_plan_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=1.000;exitY=0.850;exitDx=0;exitDy=0;entryX=0.000;entryY=0.850;entryDx=0;entryDy=0;" edge="1" parent="1" source="TenantRow" target="SubscriptionPlanRow">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="428" y="1866" />
+              <mxPoint x="428" y="1852" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-19-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-19">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-19-m0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-19">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-20" value="performed_by_super_admin_account_id" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;endArrow=open;endFill=0;endSize=10;exitX=1.000;exitY=0.500;exitDx=0;exitDy=0;entryX=0.000;entryY=0.500;entryDx=0;entryDy=0;" edge="1" parent="1" source="PlatformAuditLogEntryRow" target="SuperAdminAccountRow">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge-20-m-0.88" value="*" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-20">
+          <mxGeometry as="geometry" x="-0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-20-m0.88" value="1" style="edgeLabel;html=1;resizable=0;fontSize=10;fontColor=#1f4e79;fontFamily=Helvetica;" vertex="1" connectable="0" parent="edge-20">
+          <mxGeometry as="geometry" x="0.88" relative="1">
+            <mxPoint as="offset" x="0" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-21" value="database_name&lt;br&gt;one database per tenant" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;dashed=1;endArrow=open;endFill=0;endSize=10;exitX=0.500;exitY=0.000;exitDx=0;exitDy=0;entryX=0.095;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="TenantRow" target="tenant_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge-22" value="tenant_slug&lt;br&gt;names the collections" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;dashed=1;endArrow=open;endFill=0;endSize=10;exitX=0.787;exitY=0.000;exitDx=0;exitDy=0;entryX=0.027;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="TenantRow" target="document_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge-23" value="complaint_id -&amp;gt; ComplaintRow (no FK, other store)" style="html=1;rounded=0;edgeStyle=none;fontSize=10;labelBackgroundColor=#ffffff;fontFamily=Helvetica;dashed=1;endArrow=open;endFill=0;endSize=10;exitX=0.500;exitY=0.000;exitDx=0;exitDy=0;entryX=0.695;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="complaint_form_answers" target="tenant_db">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

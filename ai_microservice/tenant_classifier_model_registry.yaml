@@ -1,0 +1,10 @@
+# Which tenant has its own department classifier layer (ADR-006, D9). Any number of tenants.
+# A tenant not listed here is classified by the similarity with its departments' descriptions.
+# Each value is the tenant's layer folder, relative to this file or absolute, as written by
+# `department-classifier-training/train_arabert_department_classifier.py`, for example:
+#
+#   tenants:
+#     north-telecom: tenant_classifier_layers/north-telecom
+#
+# TENANT_CLASSIFIER_MODEL_REGISTRY names another registry file (a deployment's volume).
+tenants: {}
