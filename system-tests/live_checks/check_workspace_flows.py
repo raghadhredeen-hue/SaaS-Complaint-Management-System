@@ -7,10 +7,11 @@ note nor the staff file) and rates it, the staff close it and read its audit log
 reports and the organization audit log show the work, and the platform admin edits a subscription plan.
 Names carry a run suffix, so the check also runs again on the same data.
 
-Sprint 3 (complaint submission): the organization's profile, branding, departments, complaint types and complaint
-form, the customer's empty and complete complaint (a type, the form's field and a photo) with its panel, and the
-platform admin's subscription plan. The priority levels, the analysis threshold, delegation, the staff's handling up
-to closing, the reports and the organization audit log return with their sprints (4 to 6).
+Sprint 4 (automatic analysis): the organization's settings with the priority levels, the analysis threshold and
+delegation, the customer's empty and complete complaint (a type, the form's field and a photo) with its panel, the
+staff panel's form answer and photo, its routing to a department and its priority, and the platform admin's
+subscription plan. The assignment, due date, notes, staff files, status changes up to closing, the rating, the
+escalation, the reports and the organization audit log return with their sprints (5 and 6).
 """
 
 import base64
@@ -151,6 +152,27 @@ def main() -> None:
             expect(admin.get_by_role("row").filter(has_text=f"General complaints {RUN}")).to_have_count(1)
         results.run("departments: an empty name is refused in Arabic; one is added, edited, and found by the search", departments, shot(admin))
 
+        def priority_levels():
+            admin.goto(BASE + "/workspace/settings/priority-levels")
+            admin.get_by_role("row").nth(1).wait_for(timeout=10000)
+            rows = admin.get_by_role("row").all()[1:]
+            active = [row for row in rows if "موقوف" not in row.inner_text()]
+            used = {cell for row in rows for cell in re.findall(r"\b[01]\.\d\d\b", row.inner_text())}
+            if len(active) >= 5:  # 2 to 5 active levels; a rerun may already have filled them
+                return
+            score = next(value for value in ("0.95", "0.90", "0.85", "0.80", "0.75") if value not in used)
+            admin.get_by_role("button", name="إضافة مستوى").click()
+            box = dialog(admin)
+            box.get_by_label("الاسم بالعربية", exact=True).fill(f"عاجلة {RUN}")
+            box.get_by_label("الاسم بالإنجليزية", exact=True).fill(f"Urgent {RUN}")
+            box.get_by_label("الحد الأدنى لدرجة الاستعجال", exact=True).fill(score)
+            box.get_by_label("أيام الاستحقاق (اختياري)", exact=True).fill("1")
+            box.get_by_label("كلمات تفرض المستوى", exact=True).fill(f"انقطاع كامل {RUN}")
+            submit_dialog(admin)
+            toast(admin, "حُفظ مستوى الأولوية")
+            expect(admin.get_by_role("row").filter(has_text=f"عاجلة {RUN}")).to_have_count(1)
+        results.run("priority levels: a fourth level is added with its due days and keyword", priority_levels, shot(admin))
+
         def complaint_types():
             admin.goto(BASE + "/workspace/settings/complaint-types")
             admin.get_by_role("button", name="إضافة نوع").click()
@@ -180,6 +202,43 @@ def main() -> None:
             admin.get_by_role("button", name="احفظ وانشر النموذج").click()
             toast(admin, "نُشر النموذج، النسخة")
         results.run("complaint form: a required text field is added and the form published", complaint_form, shot(admin))
+
+        def analysis_threshold():
+            admin.goto(BASE + "/workspace/settings/ai-analysis")
+            threshold = admin.get_by_label("حد الثقة للتصنيف", exact=True)
+            expect(threshold).not_to_have_value("", timeout=10000)  # the saved value arrives after the page
+            original = threshold.input_value()
+            threshold.fill("1.5")
+            admin.get_by_role("button", name="حفظ", exact=True).click()
+            expect(admin.get_by_role("alert").filter(has_text="بعض الحقول غير صحيحة.")).to_be_visible(timeout=10000)
+            admin.reload()
+            expect(admin.get_by_label("حد الثقة للتصنيف", exact=True)).to_have_value(original)
+            threshold = admin.get_by_label("حد الثقة للتصنيف", exact=True)
+            threshold.fill("0.55")
+            admin.get_by_role("button", name="حفظ", exact=True).click()
+            toast(admin, "حُفظ الحد.")
+            admin.reload()
+            expect(admin.get_by_label("حد الثقة للتصنيف", exact=True)).to_have_value("0.55")
+            admin.get_by_label("حد الثقة للتصنيف", exact=True).fill(original)  # the RabbitMQ check runs after
+            admin.get_by_role("button", name="حفظ", exact=True).click()
+            toast(admin, "حُفظ الحد.")
+        results.run("analysis threshold: 1.5 is refused and the old value kept; 0.55 is saved and kept, then put back", analysis_threshold, shot(admin))
+
+        def delegation():
+            admin.goto(BASE + "/workspace/settings/permission-delegations")
+            admin.get_by_role("button", name="تفويض موظف").click()
+            box = dialog(admin)
+            box.get_by_label("الموظف", exact=True).select_option(label="Billing Employee")
+            submit_dialog(admin, "حفظ")
+            toast(admin, "فُوِّض Billing Employee بتحديد الأولوية")
+            row = admin.get_by_role("row").filter(has_text="Billing Employee")
+            expect(row).to_have_count(1)
+            row.get_by_role("button", name="سحب التفويض").click()
+            box = admin.get_by_role("dialog")
+            if box.count():
+                box.last.locator("button").filter(has_text=re.compile("سحب|تأكيد")).last.click()
+            toast(admin, "أُلغي تفويض Billing Employee")
+        results.run("delegation: the billing employee is delegated to set priority, then revoked", delegation, shot(admin))
 
         def empty_complaint():
             customer.goto(BASE + "/my-complaints/new")
@@ -224,10 +283,27 @@ def main() -> None:
             state["reference"] = re.search(r"C-\d+", received.inner_text()).group(0)
             panel = open_complaint(customer, "/my-complaints", state["reference"])
             expect(panel.get_by_text(f"customer-photo-{RUN}.png").first).to_be_visible(timeout=10000)
-            expect(panel.get_by_text("NT-2026-77").first).to_be_visible()  # the form's answer (the staff panel: Sprint 5)
             expect(panel.get_by_text("سُجّلت الشكوى")).to_be_visible()
         results.run("customer: submits with a type, the form's field and a photo; it is listed with its reference",
                     submit_complaint, shot(customer))
+
+        def staff_sees_submission():
+            panel = open_complaint(admin, "/workspace/complaints", state["reference"])
+            expect(panel.get_by_text("NT-2026-77").first).to_be_visible(timeout=10000)
+            expect(panel.get_by_text(f"customer-photo-{RUN}.png").first).to_be_visible()
+        results.run("staff panel: the form's answer and the customer's photo are shown", staff_sees_submission, shot(admin))
+
+        def classify():
+            panel = open_complaint(admin, "/workspace/complaints", state["reference"])
+            panel.get_by_role("button", name="توجيه إلى قسم").click()
+            dialog(admin).get_by_role("combobox").first.select_option(label="الدعم الفني")
+            submit_dialog(admin)
+            panel.get_by_role("button", name="تحديد الأولوية").click()
+            dialog(admin).get_by_role("combobox").first.select_option(label="عالية")
+            submit_dialog(admin)
+            expect(panel.get_by_text("الدعم الفني").first).to_be_visible()
+            expect(panel.get_by_text("عالية").first).to_be_visible()
+        results.run("staff panel: routed to a department and given a priority", classify, shot(admin))
 
         def subscription_plan():
             context = browser.new_context(viewport={"width": 1366, "height": 900})

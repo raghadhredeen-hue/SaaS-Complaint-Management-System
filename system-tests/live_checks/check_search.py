@@ -1,8 +1,5 @@
 """The search boxes (normalizeSearchText) on the employees, departments and organizations pages, and the English
-interface. Runs on the data check_rehearsal.py left. Usage: python check_search.py
-
-Sprint 3 (complaint submission): the tenant admin lands on my profile until the staff's complaints page returns
-(Sprint 5)."""
+interface. Runs on the data check_rehearsal.py left. Usage: python check_search.py"""
 
 import os
 import sys
@@ -41,7 +38,7 @@ with sync_playwright() as playwright:
     page.get_by_label("البريد الإلكتروني", exact=True).fill("admin@north-telecom.test")
     page.get_by_label("كلمة المرور", exact=True).fill("demo-password-1")
     page.get_by_role("button", name="دخول", exact=True).click()
-    expect(page.get_by_role("heading", name="ملفي").first).to_be_visible(timeout=15000)
+    expect(page.get_by_role("heading", name="الشكاوى").first).to_be_visible(timeout=15000)
 
     def employees():
         page.get_by_role("link", name="الموظفون").first.click()

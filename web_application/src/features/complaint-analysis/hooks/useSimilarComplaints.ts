@@ -1,2 +1,11 @@
-// مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): نتائج التحليل الآلي وإعداداته (FR-11 إلى FR-14، FR-35، FR-36). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+import { useQuery } from "@tanstack/react-query";
+
+import { SimilarComplaintsService } from "../../../api-client/generated";
+
+/** Data only (SRP): the complaints nearest to one complaint, for the staff (FR-35). */
+export function useSimilarComplaints(complaintId: string) {
+  return useQuery({
+    queryKey: ["complaints", complaintId, "similar-complaints"],
+    queryFn: () => SimilarComplaintsService.listSimilarComplaints({ complaintId }),
+  });
+}

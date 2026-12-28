@@ -1,2 +1,8 @@
-// مؤجل إلى Sprint 5 (معالجة الشكوى): معالجة الشكوى (FR-15 إلى FR-19، FR-34، FR-39). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+import type { ComplaintForCustomerResponse, ComplaintForStaffResponse } from "../../api-client/generated";
+
+/** The server sends the staff shape only to staff; the customer shape has no classification fields. */
+export function isStaffComplaint(
+  complaint: ComplaintForStaffResponse | ComplaintForCustomerResponse,
+): complaint is ComplaintForStaffResponse {
+  return "department_routing_state" in complaint;
+}

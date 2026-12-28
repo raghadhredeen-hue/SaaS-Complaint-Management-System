@@ -6,10 +6,6 @@ complaints); every account, the customer included, reads the selectable complain
 tenant-admin-only permission (`permission_catalog.TENANT_ADMIN_ONLY_PERMISSION_CODES`).
 `operation_id` and `tags` are fixed so the generated frontend client keeps
 stable names (`PriorityLevelsApi.listPriorityLevels`, ...).
-
-Sprint 2 (platform administration and tenant setup): the priority levels are listed only (the default set seeded
-at provisioning, for a complaint type's level); defining and revising them, and the AI analysis settings, return
-with the automatic analysis (Sprint 4).
 """
 
 from uuid import UUID
@@ -24,6 +20,7 @@ from core_service.authentication.authenticated_account_dependency import (
 )
 from core_service.authentication.authentication_domain_errors import AccountLacksPermission
 from core_service.authentication.permission_catalog import PermissionCode
+from core_service.repositories.tenant_setup.ai_analysis_settings_repository import AiAnalysisSettingsReader
 from core_service.repositories.tenant_setup.complaint_type_repository_protocols import ComplaintTypeReader
 from core_service.repositories.tenant_setup.department_repository_protocols import DepartmentReader
 from core_service.repositories.tenant_setup.priority_level_repository_protocols import PriorityLevelReader
@@ -31,19 +28,24 @@ from core_service.repositories.tenant_setup.tenant_branding_repository_protocols
 from core_service.repositories.tenant_setup.tenant_profile_repository_protocols import TenantProfileReader
 from core_service.tenant_resolver.resolved_tenant import ResolvedTenant
 from core_service.tenant_resolver.tenant_resolver import resolve_request_tenant
+from core_service.tenant_setup.ai_analysis_settings_editing import AiAnalysisSettingsEditor
 from core_service.tenant_setup.complaint_type_editing import ComplaintTypeEditor
 from core_service.tenant_setup.complaint_type_selection import ComplaintTypeSelection
 from core_service.tenant_setup.department_editing import DepartmentEditor
+from core_service.tenant_setup.priority_level_editing import PriorityLevelEditor
 from core_service.tenant_setup.public_tenant_branding import public_tenant_branding_of
 from core_service.tenant_setup.tenant_branding import TENANT_LOGO_ROUTE, TenantBranding
 from core_service.tenant_setup.tenant_branding_management import TenantBrandingManagement, TenantLogoReading
 from core_service.tenant_setup.tenant_profile_editing import TenantProfileEditor
 from core_service.tenant_setup.tenant_setup_dependencies import (
+    get_ai_analysis_settings_editor,
+    get_ai_analysis_settings_reader,
     get_complaint_type_editor,
     get_complaint_type_reader,
     get_complaint_type_selection,
     get_department_editor,
     get_department_reader,
+    get_priority_level_editor,
     get_priority_level_reader,
     get_tenant_branding_management,
     get_tenant_branding_reader,
@@ -52,13 +54,17 @@ from core_service.tenant_setup.tenant_setup_dependencies import (
     get_tenant_profile_reader,
 )
 from core_service.tenant_setup.tenant_setup_schemas import (
+    AiAnalysisSettingsResponse,
+    AiAnalysisSettingsRevisionRequest,
     ComplaintTypeDefinitionRequest,
     ComplaintTypeResponse,
     ComplaintTypeRevisionRequest,
     DepartmentDefinitionRequest,
     DepartmentResponse,
     DepartmentRevisionRequest,
+    PriorityLevelDefinitionRequest,
     PriorityLevelResponse,
+    PriorityLevelRevisionRequest,
     PublicTenantBrandingResponse,
     TenantBrandColorRequest,
     TenantBrandingResponse,
@@ -101,6 +107,38 @@ def list_priority_levels(
         else priority_level_reader.list_active_priority_levels()
     )
     return ranked_priority_level_responses(levels)
+
+
+@tenant_setup_router.post(
+    "/priority-levels",
+    tags=[_PRIORITY_LEVELS_TAG],
+    operation_id="define_priority_level",
+    status_code=status.HTTP_201_CREATED,
+    response_model=list[PriorityLevelResponse],
+)
+def define_priority_level(
+    request: PriorityLevelDefinitionRequest,
+    _account: AuthenticatedAccount = Depends(require_permission(PermissionCode.PRIORITY_LEVELS_MANAGE)),
+    priority_level_editor: PriorityLevelEditor = Depends(get_priority_level_editor),
+) -> list[PriorityLevelResponse]:
+    return ranked_priority_level_responses(priority_level_editor.define_priority_level(**request.model_dump()))
+
+
+@tenant_setup_router.patch(
+    "/priority-levels/{priority_level_id}",
+    tags=[_PRIORITY_LEVELS_TAG],
+    operation_id="revise_priority_level",
+    response_model=list[PriorityLevelResponse],
+)
+def revise_priority_level(
+    priority_level_id: UUID,
+    request: PriorityLevelRevisionRequest,
+    _account: AuthenticatedAccount = Depends(require_permission(PermissionCode.PRIORITY_LEVELS_MANAGE)),
+    priority_level_editor: PriorityLevelEditor = Depends(get_priority_level_editor),
+) -> list[PriorityLevelResponse]:
+    return ranked_priority_level_responses(
+        priority_level_editor.revise_priority_level(priority_level_id, request.sent_changes())
+    )
 
 
 @tenant_setup_router.get(
@@ -351,4 +389,33 @@ def revise_tenant_profile(
         tenant_profile_editor.revise_tenant_profile(
             request.to_profile(), account.account_id, keep_current_time_zone=request.time_zone is None
         )
+    )
+
+
+@tenant_setup_router.get(
+    "/ai-analysis-settings",
+    operation_id="get_ai_analysis_settings",
+    tags=["ai-analysis-settings"],
+    response_model=AiAnalysisSettingsResponse,
+)
+def get_ai_analysis_settings(
+    _account: AuthenticatedAccount = Depends(require_permission(PermissionCode.AI_ANALYSIS_SETTINGS_MANAGE)),
+    ai_analysis_settings_reader: AiAnalysisSettingsReader = Depends(get_ai_analysis_settings_reader),
+) -> AiAnalysisSettingsResponse:
+    return AiAnalysisSettingsResponse.from_settings(ai_analysis_settings_reader.get_ai_analysis_settings())
+
+
+@tenant_setup_router.put(
+    "/ai-analysis-settings",
+    operation_id="revise_ai_analysis_settings",
+    tags=["ai-analysis-settings"],
+    response_model=AiAnalysisSettingsResponse,
+)
+def revise_ai_analysis_settings(
+    request: AiAnalysisSettingsRevisionRequest,
+    _account: AuthenticatedAccount = Depends(require_permission(PermissionCode.AI_ANALYSIS_SETTINGS_MANAGE)),
+    ai_analysis_settings_editor: AiAnalysisSettingsEditor = Depends(get_ai_analysis_settings_editor),
+) -> AiAnalysisSettingsResponse:
+    return AiAnalysisSettingsResponse.from_settings(
+        ai_analysis_settings_editor.revise_ai_analysis_settings(request.classification_confidence_threshold)
     )

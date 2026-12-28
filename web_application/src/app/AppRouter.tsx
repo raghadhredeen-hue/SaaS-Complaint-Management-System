@@ -8,17 +8,21 @@ import { PasswordResetConfirmationPage } from "../authentication/pages/PasswordR
 import { PasswordResetRequestPage } from "../authentication/pages/PasswordResetRequestPage";
 import { TenantLoginPage } from "../authentication/pages/TenantLoginPage";
 import { TenantRegistrationPage } from "../authentication/pages/TenantRegistrationPage";
+import { AiAnalysisSettingsPage } from "../features/complaint-analysis/pages/AiAnalysisSettingsPage";
 import { ComplaintFormBuilderPage } from "../features/complaint-intake/pages/ComplaintFormBuilderPage";
 import { ComplaintSubmissionPage } from "../features/complaint-intake/pages/ComplaintSubmissionPage";
-import { CustomerComplaintsListPage } from "../features/complaint-search-and-reporting/pages/CustomerComplaintsListPage";
+import { PermissionDelegationsPage } from "../features/permission-delegations/pages/PermissionDelegationsPage";
 import { PlatformDashboardPage } from "../features/platform-administration/pages/PlatformDashboardPage";
 import { PlatformLoginPage } from "../features/platform-administration/pages/PlatformLoginPage";
 import { PlatformSetupPage } from "../features/platform-administration/pages/PlatformSetupPage";
 import { SubscriptionPlansPage } from "../features/platform-administration/pages/SubscriptionPlansPage";
 import { TenantAccountsPage } from "../features/platform-administration/pages/TenantAccountsPage";
 import { RolesAndPermissionsPage } from "../features/roles-and-permissions/pages/RolesAndPermissionsPage";
+import { ComplaintSearchPage } from "../features/complaint-search-and-reporting/pages/ComplaintSearchPage";
+import { CustomerComplaintsListPage } from "../features/complaint-search-and-reporting/pages/CustomerComplaintsListPage";
 import { ComplaintTypesPage } from "../features/tenant-setup/pages/ComplaintTypesPage";
 import { DepartmentsPage } from "../features/tenant-setup/pages/DepartmentsPage";
+import { PriorityLevelsPage } from "../features/tenant-setup/pages/PriorityLevelsPage";
 import { TenantBrandingPage } from "../features/tenant-setup/pages/TenantBrandingPage";
 import { TenantProfilePage } from "../features/tenant-setup/pages/TenantProfilePage";
 import { EmployeesPage } from "../features/user-accounts/pages/EmployeesPage";
@@ -36,10 +40,8 @@ import {
 /**
  * Every route of the app (SOURCE_CODE_LAYOUT section 8).
  *
- * Sprint 3 (complaint submission): the pages of Sprints 1 and 2 (login, registration, password recovery, my profile,
- * employees, roles, the platform's organizations, dashboard and plans, the organization's profile, look, departments
- * and complaint types) with the customer's complaints, a new complaint and the complaint form. The other pages return
- * with their sprints (4 to 6); the customer area opens on their complaints again, the workspace still on my profile.
+ * Sprint 4 (automatic analysis): the pages of Sprints 1 to 4; the workspace opens on its complaints again. The
+ * reports and the organization's and platform's audit logs return with their pages (Sprint 6).
  */
 export function AppRouter() {
   return (
@@ -82,7 +84,8 @@ export function AppRouter() {
             <RequireAuthenticatedAccount accountTypes={[AccountType.TENANT_ADMIN, AccountType.TENANT_EMPLOYEE]}><TenantWorkspaceLayout /></RequireAuthenticatedAccount>
           }
         >
-          <Route index element={<Navigate to="profile" replace />} />
+          <Route index element={<Navigate to="complaints" replace />} />
+          <Route path="complaints" element={<ComplaintSearchPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route
             path="settings/profile"
@@ -111,6 +114,18 @@ export function AppRouter() {
           <Route
             path="settings/complaint-form"
             element={<RequirePermission permissionCode={PermissionCode.COMPLAINT_FORM_MANAGE}><ComplaintFormBuilderPage /></RequirePermission>}
+          />
+          <Route
+            path="settings/priority-levels"
+            element={<RequirePermission permissionCode={PermissionCode.PRIORITY_LEVELS_MANAGE}><PriorityLevelsPage /></RequirePermission>}
+          />
+          <Route
+            path="settings/ai-analysis"
+            element={<RequirePermission permissionCode={PermissionCode.AI_ANALYSIS_SETTINGS_MANAGE}><AiAnalysisSettingsPage /></RequirePermission>}
+          />
+          <Route
+            path="settings/permission-delegations"
+            element={<RequirePermission permissionCode={PermissionCode.PERMISSION_DELEGATIONS_MANAGE}><PermissionDelegationsPage /></RequirePermission>}
           />
         </Route>
 

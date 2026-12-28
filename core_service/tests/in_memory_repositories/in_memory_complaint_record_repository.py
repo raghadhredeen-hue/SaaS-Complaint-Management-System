@@ -4,9 +4,9 @@ Search here is a plain case-insensitive "contains" on the reference number, the
 title and the description: the Arabic normalization is a PostgreSQL function, so
 its behaviour is tested on PostgreSQL (`test_complaint_search_on_postgresql.py`).
 
-Sprint 3 (complaint submission): what submission, the visibility check and the customer's list read and write, and
-the assignment and count that an employee's deactivation tests use (FR-06). Search and filters, routing, priority,
-status, resolution, due dates, details, export and notification contacts return with Sprints 4 to 6.
+Sprint 4 (automatic analysis): what submission, analysis results, manual routing and priority, the visibility check
+and the lists read and write, and the assignment and count that an employee's deactivation tests use (FR-06).
+Search and filters, status, resolution, due dates, export and notification contacts return with Sprints 5 and 6.
 """
 
 from dataclasses import dataclass, field
@@ -60,6 +60,8 @@ class StoredComplaint:
 class InMemoryComplaintRecordRepository:
     def __init__(self) -> None:
         self.complaints: dict[UUID, StoredComplaint] = {}
+        self.row_lock_count = 0
+        self.calls: list[str] = []
         self._reference_sequence = 0
 
     def add_complaint(self, **values: object) -> StoredComplaint:
@@ -90,6 +92,28 @@ class InMemoryComplaintRecordRepository:
             complaint_type_id=new_complaint.complaint_type_id,
         )
 
+    def lock_priority_assignment_state(self, complaint_id: UUID) -> PriorityAssignmentState:
+        self.row_lock_count += 1
+        return self._stored(complaint_id).priority_assignment_state
+
+    def assign_priority_level(
+        self, complaint_id: UUID, priority_level_id: UUID, priority_assignment_state: PriorityAssignmentState
+    ) -> None:
+        complaint = self._stored(complaint_id)
+        complaint.priority_level_id = priority_level_id
+        complaint.priority_assignment_state = priority_assignment_state
+
+    def lock_department_routing_state(self, complaint_id: UUID) -> DepartmentRoutingState:
+        self.row_lock_count += 1
+        return self._stored(complaint_id).department_routing_state
+
+    def route_to_department(
+        self, complaint_id: UUID, department_id: UUID | None, department_routing_state: DepartmentRoutingState
+    ) -> None:
+        complaint = self._stored(complaint_id)
+        complaint.department_id = department_id
+        complaint.department_routing_state = department_routing_state
+
     def assign_employee(self, complaint_id: UUID, employee_account_id: UUID) -> None:
         self._stored(complaint_id).assigned_employee_account_id = employee_account_id
 
@@ -98,6 +122,9 @@ class InMemoryComplaintRecordRepository:
             1 for complaint in self.complaints.values()
             if complaint.assigned_employee_account_id == employee_account_id and complaint.status is not ComplaintStatus.CLOSED
         )
+
+    def record_extracted_complaint_details(self, complaint_id: UUID, details: tuple[ComplaintExtractedDetail, ...]) -> None:
+        self._stored(complaint_id).extracted_complaint_details = tuple(details)
 
     def find_complaint_visibility_facts(self, complaint_id: UUID) -> ComplaintVisibilityFacts | None:
         complaint = self.complaints.get(complaint_id)
@@ -122,6 +149,14 @@ class InMemoryComplaintRecordRepository:
     def find_complaint_summary(self, complaint_id: UUID) -> ComplaintSummary | None:
         complaint = self.complaints.get(complaint_id)
         return _summary_of(complaint, self.complaints) if complaint else None
+
+    def list_complaint_ids_awaiting_analysis(self, submitted_before: datetime) -> list[UUID]:
+        waiting = [
+            complaint for complaint in self.complaints.values()
+            if complaint.priority_assignment_state is PriorityAssignmentState.AWAITING_ANALYSIS
+            and complaint.submitted_at < submitted_before
+        ]
+        return [complaint.complaint_id for complaint in sorted(waiting, key=lambda item: item.submitted_at)]
 
 
 def _summary_of(complaint: StoredComplaint, complaints: dict[UUID, StoredComplaint] | None = None) -> ComplaintSummary:

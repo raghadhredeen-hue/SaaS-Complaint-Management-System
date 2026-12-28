@@ -22,8 +22,8 @@ interface ComplaintListingProps {
  * The complaints list of both areas (FR-20, FR-21, FR-37): search and filters, the number found, one page of
  * complaints (a table on wide screens, cards on phones) and the page navigation. Everything is kept in the address.
  *
- * Sprint 3 (complaint submission): the customer's list (FR-37), by order and page. Search, filters and their chips
- * return with Sprint 6, the staff's list with Sprint 5.
+ * Sprint 4 (automatic analysis): the customer's and the staff's lists, by order and page. Search, filters and their
+ * chips return with Sprint 6.
  */
 export function ComplaintListing({ emptyMessage }: ComplaintListingProps) {
   const { t } = useTranslation();

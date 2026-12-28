@@ -1,7 +1,7 @@
-# Complaint System — Sprint 3: تقديم الشكوى
+# Complaint System — Sprint 4: التحليل الآلي للشكوى
 
-هذا الفرع (`sprint-3-complaint-submission`) مبني فوق فرع Sprint 2 (`sprint-2-platform-and-tenant-setup`)، ويحمل كود
-Sprint 1 وSprint 2 وSprint 3 من المشروع الكامل. المعمارية كما هي: كل مجلد وكل ملف باقٍ في مكانه، وما يخص الـ Sprints التالية بقي
+هذا الفرع (`sprint-4-automatic-analysis`) مبني فوق فرع Sprint 3 (`sprint-3-complaint-submission`)، ويحمل كود
+Sprint 1 إلى Sprint 4 من المشروع الكامل. المعمارية كما هي: كل مجلد وكل ملف باقٍ في مكانه، وما يخص الـ Sprints التالية بقي
 ملفًا يحمل سطرًا واحدًا يذكر الـ Sprint الذي يعود فيه، بلا منطق. مخطط قاعدة البيانات كامل (كل الـ migrations وكل ملفات
 `*_tables.py`).
 
@@ -11,6 +11,17 @@ Sprint 1 وSprint 2 وSprint 3 من المشروع الكامل. المعمار�
 
 | المتطلب | ما يعمل |
 |---|---|
+| **Sprint 4** | |
+| FR-11 | التحليل الآلي: تذهب كل شكوى جديدة عبر RabbitMQ إلى `ai_microservice`، فيصنّفها على أقسام جهتها وحدها، وتعود النتيجة إلى Core Service |
+| FR-12 | التوجيه إلى القسم: آليًا إذا بلغت ثقة التصنيف حدّ الجهة، وإلا بقيت للمراجعة اليدوية؛ ويوجّهها مدير الجهة بيده من لوحة الشكوى |
+| FR-13 | الأولوية الآلية: من درجة الاستعجال وكلمات كل مستوى؛ وإن لم تعد نتيجة التحليل خلال 10 دقائق أخذت الشكوى المستوى الاحتياطي مع المراجعة اليدوية (`overdue_analysis_recovery_entrypoint`) |
+| FR-14 | تحديد الأولوية يدويًا من لوحة الشكوى، وتفويضه لموظفين يختارهم مدير الجهة وسحبه (`/permission-delegations`) |
+| FR-36 | إعدادات التحليل: حدّ الثقة للتصنيف لكل جهة |
+| FR-35 | الشكاوى المتشابهة: أقرب 3 شكاوى في نطاق ما يراه الحساب (pgvector) |
+| FR-40 | التفاصيل المستخرجة من نص الشكوى: التواريخ والمبالغ والأرقام، للطاقم وحده |
+| — | الشكوى المكررة المحتملة: شكوى سابقة للعميل نفسه بتشابه 0.90 فأكثر، تظهر شارةً في القائمة وفي اللوحة |
+| — | صفحة مستويات الأولوية (2 إلى 5 مستويات) |
+| — | صفحة شكاوى الطاقم: القائمة بالقسم والأولوية، ولوحة الشكوى بنصها وإجاباتها وملفاتها وتصنيفها وما سبق |
 | **Sprint 3** | |
 | FR-09 | نموذج الشكوى الديناميكي: يضيف مدير الجهة الحقول (نص، رقم، تاريخ…) وينشرها، وتُحفظ نسخ النموذج والإجابات في MongoDB |
 | FR-10 | تقديم الشكوى: العنوان والتفاصيل والتصنيف الاختياري وحقول النموذج المنشور، ورقم مرجعي للعميل |
@@ -35,32 +46,33 @@ Sprint 1 وSprint 2 وSprint 3 من المشروع الكامل. المعمار�
 | FR-01 | حسابات الجهات لدى مدير المنصة: التهيئة الأولى، والإنشاء، والموافقة على طلبات التسجيل ورفضها، والتعليق وإعادة التفعيل |
 
 ما يحتاجه الفرع من الـ Sprints التالية بقي بالقدر الذي يستعمله فقط: أول سطر في المسار الزمني لكل شكوى (`null → new`) من
-تتبع الحالة (Sprint 5)، وقراءة العميل لهذا المسار؛ ومستويات الأولوية الافتراضية التي تُزرع عند إنشاء الجهة وتُقرأ في نموذج
-التصنيف (صفحة إدارة المستويات في Sprint 4)؛ وصندوق البريد الصادر ومُرحِّله؛ وتسجيل أحداث حسابات الموظفين وملف الجهة
-وهويتها ومرفقات الشكاوى في سجل التدقيق وسجل المنصة (صفحتا السجلين في Sprint 6).
+تتبع الحالة (Sprint 5)، وقراءة العميل لهذا المسار؛ وصندوق البريد الصادر ومُرحِّله؛ وتسجيل أحداث حسابات الموظفين وملف الجهة
+وهويتها ومرفقات الشكاوى وتوجيهها وأولويتها في سجل التدقيق وسجل المنصة (صفحتا السجلين في Sprint 6).
 
 ## ما أُجّل
 
 | Sprint | المحور |
 |---|---|
-| 4 | التحليل الآلي: `ai_microservice` و`message_broker` (RabbitMQ) و`department-classifier-training`، صفحة مستويات الأولوية وإعدادات التحليل، الأولوية والتوجيه الآليان، تفويض الأولوية، الشكاوى المتشابهة |
-| 5 | معالجة الشكوى: صفحة شكاوى الطاقم ولوحتها، الإسناد وتغيير الحالة والحل، التعليقات الداخلية، المواعيد النهائية، التصعيد |
+| 5 | معالجة الشكوى: بقية لوحة الطاقم (المسار الزمني للطاقم، الإسناد وتغيير الحالة والحل، التعليقات الداخلية، المواعيد النهائية وشارة التأخر، التصعيد) |
 | 6 | الإشعارات والتقييم والتقارير: بريد الشكاوى (التأكيد للعميل، وشكوى جديدة لمدير الجهة، وبلوغ الحد الشهري)، تقييم الحل، البحث والتصفية، التقارير، التصدير، صفحتا سجل التدقيق وسجل المنصة |
 
-حتى Sprint 4 تبقى الشكوى «جديدة» وقسمها وأولويتها «بانتظار التحليل». قراءة الشكاوى في Sprint 3 للعميل وحده
-(`GET /complaints` و`GET /complaints/{complaint_id}` و`GET /complaints/{complaint_id}/status-transitions`)، والطاقم
-يتلقى 403 عليها حتى تعود قراءته مع صفحة الشكاوى في Sprint 5. مسارات المرفقات وإجابات النموذج كما في المشروع الكامل: يصل
-إليها كل أطراف الشكوى (العميل صاحبها ومدير الجهة). لا شكوى مسندة إلى موظف قبل Sprint 5، فتعطيل الموظف يعدّ صفرًا من
-الشكاوى المسندة إليه غير المغلقة (`NoUnclosedAssignedComplaintsUntilSprint5` في
-`core_service/authentication/authentication_dependencies.py`)، والقاعدة نفسها ورفضها باقيان ومختبَران.
-`tenant_specific_services` نقطة توسعة مستقبلية.
+حتى Sprint 5 تبقى الشكوى «جديدة». يقرأ الطاقم الشكاوى في هذا الفرع (`GET /complaints` و`GET /complaints/{complaint_id}`)
+بنطاق كل حساب: مدير الجهة يرى كل الشكاوى، والموظف يرى المسندة إليه فقط. لا شكوى مسندة إلى موظف قبل Sprint 5، فقائمة
+الموظف فارغة، والموظف المفوَّض بالأولوية لا يحدّدها إلا لشكوى مسندة إليه. استجابة الطاقم بلا الموظف المكلّف وموعد
+الاستحقاق والتأخر (Sprint 5)، والقائمة بالترتيب والصفحات دون بحث أو تصفية (Sprint 6). المسار الزمني
+(`GET /complaints/{complaint_id}/status-transitions`) ما زال للعميل وحده، والطاقم يتلقى 403 عليه حتى يعود مع معالجة
+الشكوى في Sprint 5. تعطيل الموظف يعدّ صفرًا من الشكاوى المسندة إليه غير المغلقة
+(`NoUnclosedAssignedComplaintsUntilSprint5` في `core_service/authentication/authentication_dependencies.py`)، والقاعدة
+نفسها ورفضها باقيان ومختبَران. مزوّد تحليل المشاعر الخارجي نقطة توسعة اختيارية (`SENTIMENT_PROVIDER_API_KEY`)؛ دونه
+تأتي الأولوية من كلمات الاستعجال وحدها. `tenant_specific_services` نقطة توسعة مستقبلية.
 
 ## التشغيل محليًا
 
-يحتاج Python 3.12 أو أحدث، وNode 20 أو أحدث، وPostgreSQL، وMongoDB لنموذج الشكوى. لا يحتاج الفرع إلى RabbitMQ.
+يحتاج Python 3.12 أو أحدث، وNode 20 أو أحدث، وPostgreSQL، وMongoDB لنموذج الشكوى. RabbitMQ لازم لمسار التحليل
+وحده: دون `MESSAGE_BROKER_URL` تُحفظ الشكاوى ولا تُحلَّل.
 
 ```bash
-pip install -e message_broker -e connection_pooler -e database_middleware -e "core_service[test]"
+pip install -e message_broker -e connection_pooler -e database_middleware -e "core_service[test]" -e "ai_microservice[test]"
 cd web_application && npm install && cd ..
 
 export DIRECTORY_DATABASE_URL="postgresql+psycopg://postgres@localhost/complaint_directory"
@@ -68,11 +80,18 @@ export TENANT_DATABASE_URL_TEMPLATE="postgresql+psycopg://postgres@localhost/{da
 export POSTGRESQL_ADMIN_URL="postgresql+psycopg://postgres@localhost/postgres"
 export ACCESS_TOKEN_SIGNING_KEY="a-local-key-of-at-least-32-characters"
 export DOCUMENT_DATABASE_URL="mongodb://localhost:27017"   # نموذج الشكوى وإجاباته (FR-09)
+export MESSAGE_BROKER_URL="amqp://guest:guest@localhost:5672/"   # اختياري: التحليل الآلي
 
 make migrate-all-tenant-databases   # قاعدة الدليل ثم كل قاعدة جهة
 make seed-demo-tenants              # جهات deployment/demo_tenants.yaml (يمكن إعادته بأمان)
 make run-core-service               # http://127.0.0.1:8000/docs
 make run-web-application            # http://localhost:5173 (يمرّر /api إلى Core Service)
+
+# مع RabbitMQ، في نافذتين أخريين: خدمة التحليل، ومستهلك نتائجه في Core Service
+python -m ai_microservice.microservice_entrypoint
+python -m core_service.ai_analysis_result_consumer_entrypoint
+# كل بضع دقائق (cron): المستوى الاحتياطي للشكاوى التي تأخر تحليلها أكثر من 10 دقائق
+python -m core_service.overdue_analysis_recovery_entrypoint --minutes 10
 
 # مُرحِّل البريد (يحتاج خادم SMTP؛ دونه تبقى الرسائل منتظرة):
 SMTP_HOST=localhost SMTP_PORT=1025 python -m core_service.email_notification_delivery_entrypoint --repeat-every-seconds 15
@@ -108,7 +127,11 @@ SMTP_HOST=localhost SMTP_PORT=1025 python -m core_service.email_notification_del
 | `GET` `POST` | `/roles` | roles |
 | `PATCH` `DELETE` | `/roles/{role_id}` | roles |
 | `GET` | `/permission-codes` | roles |
-| `GET` | `/priority-levels` | priority-levels |
+| `GET` `POST` | `/priority-levels` | priority-levels |
+| `PATCH` | `/priority-levels/{priority_level_id}` | priority-levels |
+| `GET` `PUT` | `/ai-analysis-settings` | ai-analysis-settings |
+| `GET` `POST` | `/permission-delegations` | permission-delegations |
+| `DELETE` | `/permission-delegations/{permission_delegation_id}` | permission-delegations |
 | `GET` `POST` | `/departments` | departments |
 | `PATCH` | `/departments/{department_id}` | departments |
 | `GET` `POST` | `/complaint-types` | complaint-types |
@@ -134,6 +157,9 @@ SMTP_HOST=localhost SMTP_PORT=1025 python -m core_service.email_notification_del
 | `GET` `POST` | `/complaints/{complaint_id}/attachments` | complaint-attachments |
 | `GET` `DELETE` | `/complaints/{complaint_id}/attachments/{complaint_attachment_id}` | complaint-attachments |
 | `GET` | `/complaints/{complaint_id}/status-transitions` | complaint-status-transitions |
+| `PUT` | `/complaints/{complaint_id}/department` | complaint-department-routing |
+| `PUT` | `/complaints/{complaint_id}/priority-level` | complaint-priority-assignment |
+| `GET` | `/complaints/{complaint_id}/similar-complaints` | similar-complaints |
 
 ## الاختبارات
 

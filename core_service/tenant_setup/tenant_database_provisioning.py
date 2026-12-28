@@ -10,10 +10,6 @@ Steps, in this order so a half-provisioned tenant is never reachable:
    invitation email) are handled as in a request;
 5. register the tenant in the directory database (the caller commits).
 If step 2, 3 or 4 fails, the new database is dropped again, so its slug stays free.
-
-Sprint 2: the defaults are the priority levels (for the complaint types, FR-31) and the organization's profile.
-The default classification threshold returns with the automatic analysis (Sprint 4), which also gives it to the
-tenants made before it.
 """
 
 import re
@@ -28,10 +24,17 @@ from connection_pooler import ConnectionPooler
 
 from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventSubscriptions
 from core_service.repositories.directory_db.tenant_directory_repository import TenantDirectoryWriter
+from core_service.repositories.tenant_setup.ai_analysis_settings_repository import (
+    SqlAlchemyAiAnalysisSettingsRepository,
+)
 from core_service.tenant_resolver.tenant_directory_entry import (
     TenantAccessStatus,
     TenantDirectoryEntry,
     TenantRegistrationSource,
+)
+from core_service.tenant_setup.ai_analysis_settings import (
+    DEFAULT_CLASSIFICATION_CONFIDENCE_THRESHOLD,
+    AiAnalysisSettings,
 )
 from core_service.repositories.tenant_database_session import (
     DomainEventSubscriptionsFactory,
@@ -70,12 +73,15 @@ def tenant_database_name_for(tenant_slug: str) -> str:
 def seed_tenant_defaults(
     tenant_database_session: Session, registered_name: str, time_zone: str = DEFAULT_TENANT_TIME_ZONE
 ) -> None:
-    """The defaults every new tenant starts with: High / Medium / Low, and a profile named after the registered
-    name until the tenant admin fills in the form (FR-08), in the time zone chosen at creation (step 7b). Not a
-    revision by the tenant admin: `revised_at` stays empty."""
+    """The defaults every new tenant starts with: High / Medium / Low, the default classification threshold,
+    and a profile named after the registered name until the tenant admin fills in the form (FR-08), in the
+    time zone chosen at creation (step 7b). Not a revision by the tenant admin: `revised_at` stays empty."""
     levels = default_priority_levels()
     PriorityLevelSetValidator().ensure_valid(levels)
     SqlAlchemyPriorityLevelRepository(tenant_database_session).save_priority_level_set(levels)
+    SqlAlchemyAiAnalysisSettingsRepository(tenant_database_session).save_ai_analysis_settings(
+        AiAnalysisSettings(DEFAULT_CLASSIFICATION_CONFIDENCE_THRESHOLD)
+    )
     SqlAlchemyTenantProfileRepository(tenant_database_session).save_tenant_profile(
         TenantProfile(organization_name_ar=registered_name, organization_name_en=registered_name, time_zone=time_zone),
         revised_at=None,

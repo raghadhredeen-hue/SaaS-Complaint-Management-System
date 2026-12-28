@@ -1,2 +1,18 @@
-// مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): نتائج التحليل الآلي وإعداداته (FR-11 إلى FR-14، FR-35، FR-36). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { AiAnalysisSettingsService, type AiAnalysisSettingsRevisionRequest } from "../../../api-client/generated";
+
+/** Data only (SRP): the tenant's classification threshold (FR-36). */
+const aiAnalysisSettingsKey = ["ai-analysis-settings"] as const;
+
+export function useAiAnalysisSettings() {
+  return useQuery({ queryKey: aiAnalysisSettingsKey, queryFn: () => AiAnalysisSettingsService.getAiAnalysisSettings() });
+}
+
+export function useReviseAiAnalysisSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (requestBody: AiAnalysisSettingsRevisionRequest) => AiAnalysisSettingsService.reviseAiAnalysisSettings({ requestBody }),
+    onSuccess: (saved) => queryClient.setQueryData(aiAnalysisSettingsKey, saved),
+  });
+}

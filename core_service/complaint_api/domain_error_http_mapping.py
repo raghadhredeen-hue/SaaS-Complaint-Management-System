@@ -5,9 +5,9 @@ handler looks up the most specific class in `DOMAIN_ERROR_HTTP_RESPONSES` and
 answers `{"error_code": ..., "details": {...}}`. Invalid bodies get the same
 shape with `request_invalid`, so the frontend reads one format.
 
-Sprint 3 (complaint submission): the errors of the account, platform, tenant setup and complaint submission routes
-(complaint types, form, attachments, the monthly limit and reading a complaint). The errors of the other complaint
-routes return with their sprints (4 to 6).
+Sprint 4 (automatic analysis): the errors of the account, platform, tenant setup, complaint submission and analysis
+routes (priority levels, delegations, routing and priority by hand). The errors of the other complaint routes return
+with their sprints (5 and 6).
 """
 
 from http import HTTPStatus
@@ -35,6 +35,9 @@ from core_service.authentication.authentication_domain_errors import (
     LoginRefused,
     PasswordResetLinkInvalid,
     PasswordResetRequestsLimitReached,
+    PermissionCodeNotDelegable,
+    PermissionDelegationAlreadyGranted,
+    PermissionDelegationNotFound,
     PhoneNumberInvalid,
     RoleHasEmployees,
     RoleNameTaken,
@@ -54,7 +57,9 @@ from core_service.complaint_api.complaint_api_domain_errors import (
     ComplaintFormVersionOutdated,
 )
 from core_service.complaint_lifecycle.complaint_domain_errors import (
+    ComplaintDepartmentNotAssignable,
     ComplaintNotFound,
+    ComplaintPriorityLevelNotAssignable,
     ComplaintStatusTransitionNotAllowed,
 )
 from core_service.domain_rule_violation import DomainRuleViolation
@@ -94,6 +99,8 @@ from core_service.tenant_setup.tenant_setup_domain_errors import (
     ComplaintTypePriorityLevelNotAssignable,
     DepartmentNameTaken,
     DepartmentNotFound,
+    PriorityLevelNotFound,
+    PriorityLevelSetInvalid,
 )
 
 DOMAIN_ERROR_HTTP_RESPONSES: dict[type[DomainRuleViolation], tuple[HTTPStatus, ApiErrorCode]] = {
@@ -133,6 +140,8 @@ DOMAIN_ERROR_HTTP_RESPONSES: dict[type[DomainRuleViolation], tuple[HTTPStatus, A
     TenantLogoTypeNotAllowed: (HTTPStatus.UNSUPPORTED_MEDIA_TYPE, ApiErrorCode.TENANT_LOGO_TYPE_NOT_ALLOWED),
     TenantLogoNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.TENANT_LOGO_NOT_FOUND),
     RejectionReasonInvalid: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.REJECTION_REASON_INVALID),
+    PriorityLevelNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.PRIORITY_LEVEL_NOT_FOUND),
+    PriorityLevelSetInvalid: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.PRIORITY_LEVEL_SET_INVALID),
     DepartmentNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.DEPARTMENT_NOT_FOUND),
     DepartmentNameTaken: (HTTPStatus.CONFLICT, ApiErrorCode.DEPARTMENT_NAME_TAKEN),
     ComplaintTypeNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.COMPLAINT_TYPE_NOT_FOUND),
@@ -160,10 +169,21 @@ DOMAIN_ERROR_HTTP_RESPONSES: dict[type[DomainRuleViolation], tuple[HTTPStatus, A
     ComplaintFormDefinitionInvalid: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.COMPLAINT_FORM_DEFINITION_INVALID),
     ComplaintFormVersionOutdated: (HTTPStatus.CONFLICT, ApiErrorCode.COMPLAINT_FORM_VERSION_OUTDATED),
     ComplaintFormAnswersInvalid: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.COMPLAINT_FORM_ANSWERS_INVALID),
+    ComplaintPriorityLevelNotAssignable: (
+        HTTPStatus.UNPROCESSABLE_ENTITY,
+        ApiErrorCode.COMPLAINT_PRIORITY_LEVEL_NOT_ASSIGNABLE,
+    ),
+    ComplaintDepartmentNotAssignable: (
+        HTTPStatus.UNPROCESSABLE_ENTITY,
+        ApiErrorCode.COMPLAINT_DEPARTMENT_NOT_ASSIGNABLE,
+    ),
     AccountIsNotAnActiveTenantEmployee: (
         HTTPStatus.UNPROCESSABLE_ENTITY,
         ApiErrorCode.ACCOUNT_IS_NOT_AN_ACTIVE_TENANT_EMPLOYEE,
     ),
+    PermissionCodeNotDelegable: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.PERMISSION_CODE_NOT_DELEGABLE),
+    PermissionDelegationAlreadyGranted: (HTTPStatus.CONFLICT, ApiErrorCode.PERMISSION_DELEGATION_ALREADY_GRANTED),
+    PermissionDelegationNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.PERMISSION_DELEGATION_NOT_FOUND),
     EmployeeAccountNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.EMPLOYEE_ACCOUNT_NOT_FOUND),
     EmployeeHasUnclosedAssignedComplaints: (HTTPStatus.CONFLICT, ApiErrorCode.EMPLOYEE_HAS_UNCLOSED_ASSIGNED_COMPLAINTS),
     EmployeeDepartmentNotAssignable: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.EMPLOYEE_DEPARTMENT_NOT_ASSIGNABLE),

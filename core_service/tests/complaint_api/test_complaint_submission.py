@@ -1,7 +1,8 @@
 """Complaint submission (FR-10): the customer's complaint is registered as `new`, the first row of
 its first status transition names the customer, and the tenant's analysis request leaves only after the commit.
 
-Sprint 3 (complaint submission): the analysis request and its tests return with the automatic analysis (Sprint 4).
+Sprint 4 (automatic analysis): the status transition recorder takes no complaint status writer until the status
+changes return (Sprint 5).
 """
 
 from datetime import UTC, datetime
@@ -21,6 +22,8 @@ from core_service.complaint_lifecycle.complaint_enums import (
 )
 from core_service.complaint_lifecycle.complaint_status_transition_recording import ComplaintStatusTransitionRecorder
 from core_service.complaint_lifecycle.complaint_status_transition_rules import ComplaintStatusTransitionPolicy
+from core_service.event_publisher_consumer.analysis_request_building import ComplaintAnalysisRequestBuilder
+from core_service.event_publisher_consumer.analysis_request_publishing import subscribe_analysis_request_publishing
 from core_service.event_publisher_consumer.domain_event_dispatcher import (
     DomainEventDispatcher,
     DomainEventSubscriptions,
@@ -29,14 +32,24 @@ from core_service.tenant_resolver.resolved_tenant import ResolvedTenant
 from core_service.tenant_resolver.tenant_resolver import resolve_request_tenant
 from core_service.tenant_setup.department import Department
 from core_service.tests.http_test_application import AuthenticatedAccountHolder, account_with, http_test_application
+from core_service.tests.in_memory_repositories.in_memory_account_and_settings_readers import InMemoryAiAnalysisSettingsRepository
 from core_service.tests.in_memory_repositories.in_memory_complaint_record_repository import InMemoryComplaintRecordRepository
 from core_service.tests.in_memory_repositories.in_memory_complaint_status_transition_repository import (
     InMemoryComplaintStatusTransitionRepository,
 )
 from core_service.tests.in_memory_repositories.in_memory_department_repository import InMemoryDepartmentRepository
+from core_service.tests.in_memory_repositories.in_memory_priority_level_repository import InMemoryPriorityLevelRepository
 
 TENANT = ResolvedTenant(uuid4(), "north-telecom", "tenant_north_telecom", "North Telecom")
 BILLING = Department(uuid4(), "الفوترة", "Billing", "فاتورة", True)
+
+
+class RecordingIntegrationEventPublisher:
+    def __init__(self) -> None:
+        self.published: list[object] = []
+
+    def publish_integration_event(self, event) -> None:
+        self.published.append(event)
 
 
 @pytest.fixture
@@ -45,22 +58,31 @@ def submitted_events() -> list[ComplaintSubmitted]:
 
 
 @pytest.fixture
-def world(submitted_events):
+def world(seeded_priority_levels, submitted_events):
     complaints = InMemoryComplaintRecordRepository()
     transitions = InMemoryComplaintStatusTransitionRepository()
+    publisher = RecordingIntegrationEventPublisher()
     subscriptions = DomainEventSubscriptions()
+    subscribe_analysis_request_publishing(subscriptions, publisher)
     subscriptions.subscribe_in_transaction(ComplaintSubmitted, submitted_events.append)
     dispatcher = DomainEventDispatcher(subscriptions)
     submission = ComplaintSubmission(
         complaints,
-        ComplaintStatusTransitionRecorder(transitions, ComplaintStatusTransitionPolicy(), dispatcher, lambda: datetime.now(UTC)),
+        ComplaintStatusTransitionRecorder(
+            transitions, ComplaintStatusTransitionPolicy(), dispatcher, lambda: datetime.now(UTC)
+        ),
+        ComplaintAnalysisRequestBuilder(
+            InMemoryDepartmentRepository([BILLING]),
+            InMemoryPriorityLevelRepository(seeded_priority_levels),
+            InMemoryAiAnalysisSettingsRepository(),
+        ),
         dispatcher,
     )
-    return complaints, transitions, dispatcher, submission
+    return complaints, transitions, publisher, dispatcher, submission
 
 
 def test_a_submitted_complaint_is_new_and_waits_for_its_analysis(world) -> None:
-    complaints, _, _, submission = world
+    complaints, _, _, _, submission = world
     customer_id = uuid4()
 
     submitted = submission.submit_complaint(TENANT, customer_id, "  فاتورة مضاعفة ", " خُصم المبلغ مرتين ")
@@ -74,7 +96,7 @@ def test_a_submitted_complaint_is_new_and_waits_for_its_analysis(world) -> None:
 
 
 def test_the_first_status_transition_is_the_registration_by_the_customer(world) -> None:
-    _, transitions, _, submission = world
+    _, transitions, _, _, submission = world
     customer_id = uuid4()
 
     submitted = submission.submit_complaint(TENANT, customer_id, "عنوان", "وصف")
@@ -82,6 +104,18 @@ def test_the_first_status_transition_is_the_registration_by_the_customer(world) 
     [registration] = transitions.list_transitions_of_complaint(submitted.complaint_id)
     assert (registration.previous_status, registration.new_status) == (None, ComplaintStatus.NEW)
     assert registration.changed_by_account_id == customer_id
+
+
+def test_the_analysis_request_leaves_after_the_commit_with_the_tenant_snapshot(world) -> None:
+    _, _, publisher, dispatcher, submission = world
+
+    submitted = submission.submit_complaint(TENANT, uuid4(), "عنوان", "وصف")
+    assert publisher.published == []
+
+    dispatcher.run_after_commit_subscribers()
+    [event] = publisher.published
+    assert (event.complaint_id, event.tenant_slug) == (submitted.complaint_id, "north-telecom")
+    assert [item.department_id for item in event.analysis_context.active_departments] == [BILLING.department_id]
 
 
 def test_the_submission_fires_complaint_submitted_in_its_transaction_for_the_notifications(world, submitted_events) -> None:
@@ -93,6 +127,16 @@ def test_the_submission_fires_complaint_submitted_in_its_transaction_for_the_not
     assert submitted_events == [  # before any commit: the emails are queued with the complaint
         ComplaintSubmitted(submitted.complaint_id, "C-000001", "فاتورة مضاعفة", customer_id),
     ]
+
+
+def test_nothing_is_published_when_the_submission_rolls_back(world) -> None:
+    _, _, publisher, dispatcher, submission = world
+
+    submission.submit_complaint(TENANT, uuid4(), "عنوان", "وصف")
+    dispatcher.discard_after_commit_subscribers()
+    dispatcher.run_after_commit_subscribers()
+
+    assert publisher.published == []
 
 
 @pytest.mark.parametrize("account_type", [AccountType.TENANT_EMPLOYEE, AccountType.TENANT_ADMIN])
@@ -127,9 +171,10 @@ def test_the_customer_receives_the_reference_number(world) -> None:
 def _limited_submission(world, counter, limit):
     from core_service.subscription_limits.subscription_limit_enforcement import SubscriptionLimitEnforcement
 
-    complaints, transitions, dispatcher, submission = world
+    complaints, transitions, _publisher, dispatcher, submission = world
     limited = ComplaintSubmission(
-        complaints, submission._complaint_status_transition_recorder, dispatcher, subscription_limit_enforcement=SubscriptionLimitEnforcement(counter, lambda: "Asia/Damascus"),
+        complaints, submission._complaint_status_transition_recorder, submission._complaint_analysis_request_builder,
+        dispatcher, subscription_limit_enforcement=SubscriptionLimitEnforcement(counter, lambda: "Asia/Damascus"),
     )
     from dataclasses import replace
     return limited, replace(TENANT, subscription_plan_limit=limit)
@@ -152,7 +197,7 @@ def test_the_complaint_that_reaches_the_limit_dispatches_the_monthly_event(world
     from core_service.tests.subscription_limits.test_subscription_limit_enforcement import CountingCounter
 
     reached: list[MonthlyComplaintLimitReached] = []
-    world[2]._subscriptions.subscribe_in_transaction(MonthlyComplaintLimitReached, reached.append)
+    world[3]._subscriptions.subscribe_in_transaction(MonthlyComplaintLimitReached, reached.append)
     limited, tenant = _limited_submission(world, CountingCounter(complaints=1), SubscriptionPlanLimit(None, 2))
     limited.submit_complaint(tenant, uuid4(), "عنوان", "وصف")
     assert [event.maximum for event in reached] == [2]
@@ -166,33 +211,39 @@ def _typed_submission(world, seeded_priority_levels):
     from core_service.tenant_setup.complaint_type_selection import ComplaintTypeSelection
     from core_service.tests.in_memory_repositories.in_memory_complaint_type_repository import InMemoryComplaintTypeRepository
 
-    complaints, _transitions, dispatcher, submission = world
+    complaints, _transitions, _publisher, dispatcher, submission = world
     level = seeded_priority_levels[-1]
     double_charge = ComplaintType(uuid4(), BILLING.department_id, "خصم مضاعف", "Double charge", level.priority_level_id, True)
     stopped = ComplaintType(uuid4(), BILLING.department_id, "نوع موقوف", "Stopped", level.priority_level_id, False)
     typed = ComplaintSubmission(
-        complaints, submission._complaint_status_transition_recorder, dispatcher, complaint_type_selection=ComplaintTypeSelection(
+        complaints, submission._complaint_status_transition_recorder, submission._complaint_analysis_request_builder,
+        dispatcher, complaint_type_selection=ComplaintTypeSelection(
             InMemoryComplaintTypeRepository([double_charge, stopped]), InMemoryDepartmentRepository([BILLING])),
     )
     return typed, double_charge, stopped
 
 
-def test_the_chosen_type_is_stored(world, seeded_priority_levels) -> None:
-    complaints = world[0]
+def test_the_chosen_type_is_stored_and_its_level_leaves_in_the_snapshot(world, seeded_priority_levels) -> None:
+    complaints, _, publisher, dispatcher, _ = world
     typed, double_charge, _ = _typed_submission(world, seeded_priority_levels)
 
     submitted = typed.submit_complaint(TENANT, uuid4(), "عنوان", "وصف", complaint_type_id=double_charge.complaint_type_id)
+    dispatcher.run_after_commit_subscribers()
 
     assert complaints.complaints[submitted.complaint_id].complaint_type_id == double_charge.complaint_type_id
+    [event] = publisher.published
+    assert event.analysis_context.complaint_type_priority_level_id == double_charge.priority_level_id
 
 
-def test_without_a_type_none_is_stored(world, seeded_priority_levels) -> None:
-    complaints = world[0]
+def test_without_a_type_the_snapshot_carries_none(world, seeded_priority_levels) -> None:
+    complaints, _, publisher, dispatcher, _ = world
     typed, _, _ = _typed_submission(world, seeded_priority_levels)
 
     submitted = typed.submit_complaint(TENANT, uuid4(), "عنوان", "وصف")
+    dispatcher.run_after_commit_subscribers()
 
     assert complaints.complaints[submitted.complaint_id].complaint_type_id is None
+    assert publisher.published[0].analysis_context.complaint_type_priority_level_id is None
 
 
 def test_a_type_that_cannot_be_chosen_is_refused_and_nothing_is_stored(world, seeded_priority_levels) -> None:

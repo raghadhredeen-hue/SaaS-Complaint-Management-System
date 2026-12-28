@@ -4,9 +4,9 @@ Search, filters, order and pages narrow the scope; they never widen it. The
 Arabic normalization of the search is tested on PostgreSQL
 (`test_complaint_search_on_postgresql.py`).
 
-Sprint 3 (complaint submission): the customer's list and complaint, their order and pages (FR-37), and the staff
-refused until their reading returns with the complaint handling (Sprint 5). The staff's scopes and fields, search,
-filters and due dates return with Sprints 5 and 6.
+Sprint 4 (automatic analysis): the scopes, the customer's and the staff's fields, order and pages. The assignee,
+the due date and being overdue (Sprint 5), search and filters (Sprint 6) return with their sprints; an employee's
+assignment is set by the test data until then.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -28,7 +28,6 @@ BILLING = uuid4()
 BILLING_EMPLOYEE_ID, SUPPORT_EMPLOYEE_ID = uuid4(), uuid4()
 STAFF_ONLY_FIELDS = {
     "customer_account_id", "department_routing_state", "department_id", "priority_assignment_state", "priority_level_id",
-    "assigned_employee_account_id", "due_date", "is_overdue",
 }
 
 
@@ -62,6 +61,28 @@ def three_complaints(complaints):
     }, customer_id
 
 
+def _listed(client, **query) -> set[str]:
+    return {item["reference_number"] for item in client.get("/api/v1/complaints", params=query).json()["complaints"]}
+
+
+def test_the_tenant_admin_lists_every_complaint(client, authenticated, three_complaints) -> None:
+    authenticated.account = account_with(AccountType.TENANT_ADMIN)
+
+    assert _listed(client) == {"C-000001", "C-000002", "C-000003"}
+
+
+def test_an_employee_lists_only_the_complaints_assigned_to_them(client, authenticated, three_complaints) -> None:
+    authenticated.account = account_with(AccountType.TENANT_EMPLOYEE, account_id=BILLING_EMPLOYEE_ID)
+
+    assert _listed(client) == {"C-000001"}
+
+
+def test_an_employee_with_nothing_assigned_lists_nothing(client, authenticated, three_complaints) -> None:
+    authenticated.account = account_with(AccountType.TENANT_EMPLOYEE)
+
+    assert _listed(client) == set()
+
+
 def test_a_customer_lists_only_their_own_complaints_without_staff_fields(client, authenticated, three_complaints) -> None:
     _, customer_id = three_complaints
     authenticated.account = account_with(AccountType.CUSTOMER, account_id=customer_id)
@@ -72,35 +93,25 @@ def test_a_customer_lists_only_their_own_complaints_without_staff_fields(client,
     assert not STAFF_ONLY_FIELDS & set(complaint)
 
 
-def test_another_customer_s_complaint_is_not_found(client, authenticated, three_complaints) -> None:
-    complaints, customer_id = three_complaints
-    authenticated.account = account_with(AccountType.CUSTOMER, account_id=customer_id)
-
-    own = client.get(f"/api/v1/complaints/{complaints['billing'].complaint_id}")
-    other = client.get(f"/api/v1/complaints/{complaints['support'].complaint_id}")
-    missing = client.get(f"/api/v1/complaints/{uuid4()}")
-
-    assert own.status_code == 200 and not STAFF_ONLY_FIELDS & set(own.json())
-    assert [other.status_code, missing.status_code] == [404, 404]
-
-
-@pytest.mark.parametrize("account_type", [AccountType.TENANT_ADMIN, AccountType.TENANT_EMPLOYEE])
-def test_the_staff_read_no_complaint_until_their_reading_returns(client, authenticated, three_complaints, account_type) -> None:
+def test_one_complaint_outside_the_scope_is_not_found(client, authenticated, three_complaints) -> None:
     complaints, _ = three_complaints
-    authenticated.account = account_with(account_type, account_id=BILLING_EMPLOYEE_ID)
+    authenticated.account = account_with(AccountType.TENANT_EMPLOYEE, account_id=BILLING_EMPLOYEE_ID)
 
-    assert client.get("/api/v1/complaints").status_code == 403
-    assert client.get(f"/api/v1/complaints/{complaints['billing'].complaint_id}").status_code == 403
+    support = client.get(f"/api/v1/complaints/{complaints['support'].complaint_id}")
+    billing = client.get(f"/api/v1/complaints/{complaints['billing'].complaint_id}")
+
+    unassigned = client.get(f"/api/v1/complaints/{complaints['unassigned'].complaint_id}")
+
+    assert [support.status_code, unassigned.status_code] == [404, 404]
+    assert billing.status_code == 200
+    assert billing.json()["department_id"] == str(BILLING)
 
 
 def test_the_list_is_one_page_with_the_total_count(client, authenticated, complaints) -> None:
-    customer_id = uuid4()
-    authenticated.account = account_with(AccountType.CUSTOMER, account_id=customer_id)
+    authenticated.account = account_with(AccountType.TENANT_ADMIN)
     start = datetime(2026, 11, 1, tzinfo=UTC)
     for number in range(1, COMPLAINT_LISTING_PAGE_SIZE + 6):
-        complaints.add_complaint(
-            customer_account_id=customer_id, reference_number=f"C-{number:06d}", submitted_at=start + timedelta(hours=number)
-        )
+        complaints.add_complaint(reference_number=f"C-{number:06d}", submitted_at=start + timedelta(hours=number))
 
     first = client.get("/api/v1/complaints").json()
     second = client.get("/api/v1/complaints", params={"page_number": 2}).json()
@@ -111,21 +122,18 @@ def test_the_list_is_one_page_with_the_total_count(client, authenticated, compla
 
 
 def test_the_oldest_first_order_reverses_the_list(client, authenticated, complaints) -> None:
-    customer_id = uuid4()
-    authenticated.account = account_with(AccountType.CUSTOMER, account_id=customer_id)
+    authenticated.account = account_with(AccountType.TENANT_ADMIN)
     start = datetime(2026, 11, 1, tzinfo=UTC)
     for number in (1, 2, 3):
-        complaints.add_complaint(
-            customer_account_id=customer_id, reference_number=f"C-00000{number}", submitted_at=start + timedelta(days=number)
-        )
+        complaints.add_complaint(reference_number=f"C-00000{number}", submitted_at=start + timedelta(days=number))
 
     listed = client.get("/api/v1/complaints", params={"order": "oldest_first"}).json()["complaints"]
 
     assert [item["reference_number"] for item in listed] == ["C-000001", "C-000002", "C-000003"]
 
 
-@pytest.mark.parametrize("query", [{"page_number": 0}, {"order": "sideways"}])
+@pytest.mark.parametrize("query", [{"page_number": 0}, {"order": "by_priority"}])
 def test_invalid_listing_queries_are_refused(client, authenticated, query) -> None:
-    authenticated.account = account_with(AccountType.CUSTOMER)
+    authenticated.account = account_with(AccountType.TENANT_ADMIN)
 
     assert client.get("/api/v1/complaints", params=query).status_code == 422

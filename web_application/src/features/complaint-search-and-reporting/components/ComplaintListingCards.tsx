@@ -1,10 +1,13 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { ComplaintForCustomerResponse } from "../../../api-client/generated";
+import type { ComplaintForCustomerResponse, ComplaintForStaffResponse } from "../../../api-client/generated";
 import { useDateFormatting } from "../../../localization/useDateFormatting";
+import { ComplaintClassificationSummary } from "../../complaint-lifecycle/components/ComplaintClassificationSummary";
+import { PossibleDuplicateBadge } from "../../complaint-analysis/components/PossibleDuplicate";
 import { ComplaintStatusBadge } from "../../complaint-lifecycle/components/ComplaintStatusBadge";
 import { ComplaintTimelinePanel } from "../../complaint-lifecycle/components/ComplaintTimelinePanel";
+import { isStaffComplaint } from "../../complaint-lifecycle/isStaffComplaint";
 import { useOpenComplaint } from "../hooks/useOpenComplaint";
 import styles from "./ComplaintListing.module.css";
 
@@ -12,10 +15,10 @@ import styles from "./ComplaintListing.module.css";
  * The complaints list on phones: one card per complaint (number, status, title, classification, day).
  * Pressing a card opens its timeline and actions under it, like a row of the table on wide screens.
  *
- * Sprint 3 (complaint submission): the customer's cards (FR-37). The staff's classification and badges return with
- * Sprints 4 and 5.
+ * Sprint 4 (automatic analysis): the staff's classification and the possible duplicate badge. The overdue badge
+ * returns with the due dates (Sprint 5).
  */
-export function ComplaintListingCards({ complaints }: { complaints: ComplaintForCustomerResponse[] }) {
+export function ComplaintListingCards({ complaints }: { complaints: Array<ComplaintForStaffResponse | ComplaintForCustomerResponse> }) {
   const { t } = useTranslation();
   const { formatDate } = useDateFormatting();
   const { openComplaintId, toggle } = useOpenComplaint();
@@ -38,12 +41,13 @@ export function ComplaintListingCards({ complaints }: { complaints: ComplaintFor
               <span className={styles.cardTop}>
                 <span>{complaint.reference_number}</span>
                 <span className={styles.cardBadges}>
+                  {isStaffComplaint(complaint) && complaint.possible_duplicate_of && <PossibleDuplicateBadge />}
                   <ComplaintStatusBadge status={complaint.status} />
                 </span>
               </span>
               <span className={styles.cardTitle}>{complaint.complaint_title}</span>
               <span className={styles.cardBottom}>
-                <span />
+                {isStaffComplaint(complaint) ? <ComplaintClassificationSummary complaint={complaint} compact /> : <span />}
                 <span className={styles.cardDate}>
                   {formatDate(complaint.submitted_at)}
                   {isOpen ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}

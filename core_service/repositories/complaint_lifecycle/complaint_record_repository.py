@@ -1,10 +1,12 @@
 """`SqlAlchemyComplaintRecordRepository`: implements the interfaces in `complaint_record_repository_protocols.py`."""
 
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select, text, update
 from sqlalchemy.orm import Session
 
+from core_service.complaint_lifecycle.complaint_domain_errors import ComplaintNotFound
 from core_service.complaint_lifecycle.complaint_enums import (
     ComplaintStatus,
     DepartmentRoutingState,
@@ -31,6 +33,17 @@ class SqlAlchemyComplaintRecordRepository:
     def __init__(self, tenant_database_session: Session) -> None:
         self._session = tenant_database_session
 
+    def _locked_column_value(self, column, complaint_id: UUID):
+        value = self._session.execute(
+            select(column).where(ComplaintRow.complaint_id == complaint_id).with_for_update()
+        ).scalar_one_or_none()
+        if value is None:
+            raise ComplaintNotFound(complaint_id)
+        return value
+
+    def _update_columns(self, complaint_id: UUID, **values: object) -> None:
+        self._session.execute(update(ComplaintRow).where(ComplaintRow.complaint_id == complaint_id).values(**values))
+
     def allocate_reference_number(self) -> str:
         return format_reference_number(
             self._session.execute(text("SELECT nextval('complaint_reference_number_sequence')")).scalar_one()
@@ -52,6 +65,29 @@ class SqlAlchemyComplaintRecordRepository:
         )
         self._session.flush()
 
+    def lock_priority_assignment_state(self, complaint_id: UUID) -> PriorityAssignmentState:
+        return self._locked_column_value(ComplaintRow.priority_assignment_state, complaint_id)
+
+    def assign_priority_level(
+        self,
+        complaint_id: UUID,
+        priority_level_id: UUID,
+        priority_assignment_state: PriorityAssignmentState,
+    ) -> None:
+        self._update_columns(
+            complaint_id, priority_level_id=priority_level_id, priority_assignment_state=priority_assignment_state
+        )
+
+    def lock_department_routing_state(self, complaint_id: UUID) -> DepartmentRoutingState:
+        return self._locked_column_value(ComplaintRow.department_routing_state, complaint_id)
+
+    def route_to_department(
+        self, complaint_id: UUID, department_id: UUID | None, department_routing_state: DepartmentRoutingState
+    ) -> None:
+        self._update_columns(
+            complaint_id, department_id=department_id, department_routing_state=department_routing_state
+        )
+
     def find_complaint_visibility_facts(self, complaint_id: UUID) -> ComplaintVisibilityFacts | None:
         row = self._session.execute(
             select(ComplaintRow.customer_account_id, ComplaintRow.assigned_employee_account_id).where(
@@ -67,7 +103,7 @@ class SqlAlchemyComplaintRecordRepository:
     def list_complaint_summaries(self, visibility_scope, criteria: ComplaintListingCriteria) -> ComplaintListingPage:
         """`visibility_scope` is a `ComplaintVisibilityScope`; its rule is translated here into SQL, field by field.
 
-        The count and the page come from the same conditions. Sprint 3: the criteria give the order and the page only;
+        The count and the page come from the same conditions. Sprint 4: the criteria give the order and the page only;
         search and filters narrow the conditions from Sprint 6 (FR-20, FR-21).
         """
         conditions = complaint_visibility_conditions(visibility_scope)
@@ -92,6 +128,23 @@ class SqlAlchemyComplaintRecordRepository:
             )
         } if original_ids else {}
         return [_summary_from_row(row, reference_numbers) for row in rows]
+
+    def record_extracted_complaint_details(self, complaint_id: UUID, details: tuple[ComplaintExtractedDetail, ...]) -> None:
+        self._update_columns(complaint_id, extracted_complaint_details=[
+            {"detail_kind": detail.detail_kind, "detail_text": detail.detail_text} for detail in details
+        ])
+
+    def list_complaint_ids_awaiting_analysis(self, submitted_before: datetime) -> list[UUID]:
+        return list(
+            self._session.scalars(
+                select(ComplaintRow.complaint_id)
+                .where(
+                    ComplaintRow.priority_assignment_state == PriorityAssignmentState.AWAITING_ANALYSIS,
+                    ComplaintRow.submitted_at < submitted_before,
+                )
+                .order_by(ComplaintRow.submitted_at)
+            )
+        )
 
 
 def _summary_from_row(row: ComplaintRow, reference_numbers: dict[UUID, str]) -> ComplaintSummary:

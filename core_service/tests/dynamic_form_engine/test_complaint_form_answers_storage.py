@@ -1,5 +1,9 @@
 """FR-09: the complaint first, then its answers. The answers go to the Document Database after the complaint's
-transaction commits; when that write fails the complaint stays saved, without its answers (the owner's decision)."""
+transaction commits; when that write fails the complaint stays saved, without its answers (the owner's decision).
+
+Sprint 4 (automatic analysis): the status transition recorder takes no complaint status writer until the status
+changes return (Sprint 5).
+"""
 
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -16,11 +20,13 @@ from core_service.dynamic_form_engine.complaint_form_publishing import (
     ComplaintFormPublishing,
 )
 from core_service.dynamic_form_engine.complaint_form_version import ComplaintFormFieldType
+from core_service.event_publisher_consumer.analysis_request_building import ComplaintAnalysisRequestBuilder
 from core_service.event_publisher_consumer.domain_event_dispatcher import (
     DomainEventDispatcher,
     DomainEventSubscriptions,
 )
 from core_service.tenant_resolver.resolved_tenant import ResolvedTenant
+from core_service.tests.in_memory_repositories.in_memory_account_and_settings_readers import InMemoryAiAnalysisSettingsRepository
 from core_service.tests.in_memory_repositories.in_memory_complaint_form_answers_repository import (
     InMemoryComplaintFormAnswersRepository,
 )
@@ -31,6 +37,8 @@ from core_service.tests.in_memory_repositories.in_memory_complaint_record_reposi
 from core_service.tests.in_memory_repositories.in_memory_complaint_status_transition_repository import (
     InMemoryComplaintStatusTransitionRepository,
 )
+from core_service.tests.in_memory_repositories.in_memory_department_repository import InMemoryDepartmentRepository
+from core_service.tests.in_memory_repositories.in_memory_priority_level_repository import InMemoryPriorityLevelRepository
 
 TENANT = ResolvedTenant(uuid4(), "north-telecom", "tenant_north_telecom", "North Telecom")
 
@@ -52,6 +60,10 @@ class Setting:
             ComplaintStatusTransitionRecorder(
                 InMemoryComplaintStatusTransitionRepository(), ComplaintStatusTransitionPolicy(),
                 self.dispatcher, lambda: datetime.now(UTC),
+            ),
+            ComplaintAnalysisRequestBuilder(
+                InMemoryDepartmentRepository([]), InMemoryPriorityLevelRepository(priority_levels),
+                InMemoryAiAnalysisSettingsRepository(),
             ),
             self.dispatcher,
             complaint_form_version_reader=self.forms,

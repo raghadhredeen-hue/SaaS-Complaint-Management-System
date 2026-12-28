@@ -5,6 +5,7 @@ import {
   $DepartmentDefinitionRequest,
   $EmployeeAccountCreationRequest,
   $NewPasswordRequest,
+  $PriorityLevelDefinitionRequest,
   $RoleDefinitionRequest,
   $SubscriptionPlanDefinitionRequest,
   $TenantCreationRequest,
@@ -16,8 +17,8 @@ import {
  * Core Service defines each limit once; the UI never repeats the numbers, so a
  * changed limit reaches the forms with the next `npm run generate-api-client`.
  *
- * Sprint 3 (complaint submission): the limits of the account, plan, department, complaint type, complaint and form
- * builder forms. The other forms' limits return with their schemas (Sprints 4 to 6).
+ * Sprint 4 (automatic analysis): the limits of the forms of Sprints 1 to 4. The status reason, resolution, comment,
+ * escalation and rating limits return with their schemas (Sprints 5 and 6).
  */
 type FieldSchema = {
   readonly maxLength?: number;
@@ -37,6 +38,11 @@ function maximumOf(field: FieldSchema): number | undefined {
 }
 
 export const fieldLimits = {
+  complaintTitle: maximumLengthOf($ComplaintSubmissionRequest.properties.complaint_title),
+  complaintDescription: maximumLengthOf($ComplaintSubmissionRequest.properties.complaint_description),
+  formFieldLabel: maximumLengthOf($ComplaintFormFieldInput.properties.label_ar),
+  dueWithinDaysMaximum: maximumOf($PriorityLevelDefinitionRequest.properties.due_within_days),
+  priorityLevelName: maximumLengthOf($PriorityLevelDefinitionRequest.properties.name_ar),
   departmentName: maximumLengthOf($DepartmentDefinitionRequest.properties.name_ar),
   departmentDescription: maximumLengthOf($DepartmentDefinitionRequest.properties.description),
   complaintTypeName: maximumLengthOf($ComplaintTypeDefinitionRequest.properties.name_ar),
@@ -49,7 +55,4 @@ export const fieldLimits = {
   subscriptionPlanName: maximumLengthOf($SubscriptionPlanDefinitionRequest.properties.name_ar),
   planLimitMaximum: maximumOf($SubscriptionPlanDefinitionRequest.properties.max_active_employee_accounts),
   rejectionReason: maximumLengthOf($TenantRegistrationRejectionRequest.properties.reason),
-  complaintTitle: maximumLengthOf($ComplaintSubmissionRequest.properties.complaint_title),
-  complaintDescription: maximumLengthOf($ComplaintSubmissionRequest.properties.complaint_description),
-  formFieldLabel: maximumLengthOf($ComplaintFormFieldInput.properties.label_ar),
 };

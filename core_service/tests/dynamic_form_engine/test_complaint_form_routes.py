@@ -1,5 +1,9 @@
 """FR-09 over HTTP: the tenant admin publishes the form; the customer fills the published version when submitting;
-every party reads the answers with the labels of the version filled. Errors in the one error format."""
+every party reads the answers with the labels of the version filled. Errors in the one error format.
+
+Sprint 4 (automatic analysis): the status transition recorder takes no complaint status writer until the status
+changes return (Sprint 5).
+"""
 
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -16,11 +20,13 @@ from core_service.complaint_api.complaint_api_dependencies import (
     get_complaint_submission,
 )
 from core_service.complaint_api.complaint_submission import ComplaintSubmission
+from core_service.complaint_lifecycle.complaint_domain_events import ComplaintAnalysisRequested
 from core_service.complaint_lifecycle.complaint_status_transition_recording import ComplaintStatusTransitionRecorder
 from core_service.complaint_lifecycle.complaint_status_transition_rules import ComplaintStatusTransitionPolicy
 from core_service.dynamic_form_engine.complaint_form_answer_reading import ComplaintFormAnswerReading
 from core_service.dynamic_form_engine.complaint_form_answers_storage import subscribe_complaint_form_answers_storage
 from core_service.dynamic_form_engine.complaint_form_publishing import ComplaintFormPublishing
+from core_service.event_publisher_consumer.analysis_request_building import ComplaintAnalysisRequestBuilder
 from core_service.event_publisher_consumer.domain_event_dispatcher import (
     DomainEventDispatcher,
     DomainEventSubscriptions,
@@ -28,6 +34,7 @@ from core_service.event_publisher_consumer.domain_event_dispatcher import (
 from core_service.tenant_resolver.resolved_tenant import ResolvedTenant
 from core_service.tenant_resolver.tenant_resolver import resolve_request_tenant
 from core_service.tests.http_test_application import AuthenticatedAccountHolder, account_with, http_test_application
+from core_service.tests.in_memory_repositories.in_memory_account_and_settings_readers import InMemoryAiAnalysisSettingsRepository
 from core_service.tests.in_memory_repositories.in_memory_complaint_form_answers_repository import (
     InMemoryComplaintFormAnswersRepository,
 )
@@ -38,6 +45,8 @@ from core_service.tests.in_memory_repositories.in_memory_complaint_record_reposi
 from core_service.tests.in_memory_repositories.in_memory_complaint_status_transition_repository import (
     InMemoryComplaintStatusTransitionRepository,
 )
+from core_service.tests.in_memory_repositories.in_memory_department_repository import InMemoryDepartmentRepository
+from core_service.tests.in_memory_repositories.in_memory_priority_level_repository import InMemoryPriorityLevelRepository
 
 TENANT = ResolvedTenant(uuid4(), "north-telecom", "tenant_north_telecom", "North Telecom")
 CUSTOMER = account_with(AccountType.CUSTOMER)
@@ -53,7 +62,9 @@ class Setting:
         self.complaints = InMemoryComplaintRecordRepository()
         self.forms = InMemoryComplaintFormVersionRepository()
         self.form_answers = InMemoryComplaintFormAnswersRepository()
+        self.analysis_requests: list[ComplaintAnalysisRequested] = []
         subscriptions = DomainEventSubscriptions()
+        subscriptions.subscribe_in_transaction(ComplaintAnalysisRequested, self.analysis_requests.append)
         subscribe_complaint_form_answers_storage(subscriptions, self.form_answers)
         self.dispatcher = dispatcher = DomainEventDispatcher(subscriptions)
         self.submission = ComplaintSubmission(
@@ -61,6 +72,10 @@ class Setting:
             ComplaintStatusTransitionRecorder(
                 InMemoryComplaintStatusTransitionRepository(), ComplaintStatusTransitionPolicy(),
                 dispatcher, lambda: datetime.now(UTC),
+            ),
+            ComplaintAnalysisRequestBuilder(
+                InMemoryDepartmentRepository([]), InMemoryPriorityLevelRepository(priority_levels),
+                InMemoryAiAnalysisSettingsRepository(),
             ),
             dispatcher,
             complaint_form_version_reader=self.forms,
@@ -137,6 +152,8 @@ def test_the_tenant_admin_publishes_and_the_customer_fills_the_published_form(cl
         assert [(a["label_ar"], a["field_type"], a["answer"]) for a in answers] == [
             ("رقم الحساب", "text", "77-1234"), ("المبلغ", "number", 1500), ("تاريخ الحادثة", "date", "2026-11-20"),
         ]
+    request = setting.analysis_requests[0].complaint_created
+    assert "77-1234" not in request.model_dump_json()  # the answers never leave Core Service (ADR-017)
 
 
 def test_a_later_version_does_not_change_what_an_old_complaint_says(client, authenticated, setting) -> None:

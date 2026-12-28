@@ -715,6 +715,106 @@
         }
       }
     },
+    "/api/v1/permission-delegations": {
+      "get": {
+        "tags": [
+          "permission-delegations"
+        ],
+        "summary": "List Permission Delegations",
+        "operationId": "list_permission_delegations",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PermissionDelegationResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Permission Delegations"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "permission-delegations"
+        ],
+        "summary": "Grant Delegated Permission",
+        "operationId": "grant_delegated_permission",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermissionDelegationGrantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDelegationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/permission-delegations/{permission_delegation_id}": {
+      "delete": {
+        "tags": [
+          "permission-delegations"
+        ],
+        "summary": "Revoke Delegated Permission",
+        "operationId": "revoke_delegated_permission",
+        "parameters": [
+          {
+            "name": "permission_delegation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Permission Delegation Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/priority-levels": {
       "get": {
         "tags": [
@@ -745,6 +845,106 @@
                     "$ref": "#/components/schemas/PriorityLevelResponse"
                   },
                   "title": "Response List Priority Levels"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "priority-levels"
+        ],
+        "summary": "Define Priority Level",
+        "operationId": "define_priority_level",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorityLevelDefinitionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PriorityLevelResponse"
+                  },
+                  "title": "Response Define Priority Level"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/priority-levels/{priority_level_id}": {
+      "patch": {
+        "tags": [
+          "priority-levels"
+        ],
+        "summary": "Revise Priority Level",
+        "operationId": "revise_priority_level",
+        "parameters": [
+          {
+            "name": "priority_level_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Priority Level Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorityLevelRevisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PriorityLevelResponse"
+                  },
+                  "title": "Response Revise Priority Level"
                 }
               }
             }
@@ -1279,6 +1479,66 @@
         }
       }
     },
+    "/api/v1/ai-analysis-settings": {
+      "get": {
+        "tags": [
+          "ai-analysis-settings"
+        ],
+        "summary": "Get Ai Analysis Settings",
+        "operationId": "get_ai_analysis_settings",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiAnalysisSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ai-analysis-settings"
+        ],
+        "summary": "Revise Ai Analysis Settings",
+        "operationId": "revise_ai_analysis_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiAnalysisSettingsRevisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiAnalysisSettingsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/complaints": {
       "post": {
         "tags": [
@@ -1730,7 +1990,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ComplaintForCustomerResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ComplaintForStaffResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ComplaintForCustomerResponse"
+                    }
+                  ],
+                  "title": "Response Get Complaint"
                 }
               }
             }
@@ -1778,6 +2046,142 @@
                     "$ref": "#/components/schemas/ComplaintStatusTransitionForCustomerResponse"
                   },
                   "title": "Response List Complaint Status Transitions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/department": {
+      "put": {
+        "tags": [
+          "complaint-department-routing"
+        ],
+        "summary": "Route Complaint To Department",
+        "operationId": "route_complaint_to_department",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintDepartmentRoutingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/priority-level": {
+      "put": {
+        "tags": [
+          "complaint-priority-assignment"
+        ],
+        "summary": "Assign Complaint Priority Level",
+        "operationId": "assign_complaint_priority_level",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintPriorityLevelAssignmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/similar-complaints": {
+      "get": {
+        "tags": [
+          "similar-complaints"
+        ],
+        "summary": "List Similar Complaints",
+        "description": "FR-35: the staff only; the list keeps the account's visibility (ADR-018).",
+        "operationId": "list_similar_complaints",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarComplaintsResponse"
                 }
               }
             }
@@ -2303,6 +2707,43 @@
         ],
         "title": "ActiveTenantComplaintCountResponse"
       },
+      "AiAnalysisSettingsResponse": {
+        "properties": {
+          "classification_confidence_threshold": {
+            "type": "number",
+            "title": "Classification Confidence Threshold"
+          }
+        },
+        "type": "object",
+        "required": [
+          "classification_confidence_threshold"
+        ],
+        "title": "AiAnalysisSettingsResponse"
+      },
+      "AiAnalysisSettingsRevisionRequest": {
+        "properties": {
+          "classification_confidence_threshold": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,1}|(?=[\\d.]{1,4}0*$)\\d{0,1}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Classification Confidence Threshold"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "classification_confidence_threshold"
+        ],
+        "title": "AiAnalysisSettingsRevisionRequest"
+      },
       "AuthenticatedAccountResponse": {
         "properties": {
           "account_id": {
@@ -2491,6 +2932,22 @@
         "title": "ComplaintAttachmentRulesResponse",
         "description": "What the file picker accepts, from the same constants the server enforces (FR-30)."
       },
+      "ComplaintDepartmentRoutingRequest": {
+        "properties": {
+          "department_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Department Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "department_id"
+        ],
+        "title": "ComplaintDepartmentRoutingRequest",
+        "description": "The tenant admin routes the complaint to an active department by hand (FR-14)."
+      },
       "ComplaintForCustomerResponse": {
         "properties": {
           "complaint_id": {
@@ -2541,6 +2998,133 @@
           "submitted_at"
         ],
         "title": "ComplaintForCustomerResponse"
+      },
+      "ComplaintForStaffResponse": {
+        "properties": {
+          "complaint_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Complaint Id"
+          },
+          "reference_number": {
+            "type": "string",
+            "title": "Reference Number"
+          },
+          "complaint_title": {
+            "type": "string",
+            "title": "Complaint Title"
+          },
+          "complaint_description": {
+            "type": "string",
+            "title": "Complaint Description"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ComplaintStatus"
+          },
+          "resolution_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Summary"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "customer_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Customer Account Id"
+          },
+          "department_routing_state": {
+            "$ref": "#/components/schemas/DepartmentRoutingState"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "priority_assignment_state": {
+            "$ref": "#/components/schemas/PriorityAssignmentState"
+          },
+          "priority_level_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority Level Id"
+          },
+          "extracted_complaint_details": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ExtractedComplaintDetailResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extracted Complaint Details"
+          },
+          "possible_duplicate_of": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PossibleDuplicateOfResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "complaint_type_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complaint Type Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_id",
+          "reference_number",
+          "complaint_title",
+          "complaint_description",
+          "status",
+          "resolution_summary",
+          "submitted_at",
+          "customer_account_id",
+          "department_routing_state",
+          "department_id",
+          "priority_assignment_state",
+          "priority_level_id"
+        ],
+        "title": "ComplaintForStaffResponse"
       },
       "ComplaintFormAnswerResponse": {
         "properties": {
@@ -2758,10 +3342,20 @@
       "ComplaintListingPageResponse": {
         "properties": {
           "complaints": {
-            "items": {
-              "$ref": "#/components/schemas/ComplaintForCustomerResponse"
-            },
-            "type": "array",
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ComplaintForStaffResponse"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ComplaintForCustomerResponse"
+                },
+                "type": "array"
+              }
+            ],
             "title": "Complaints"
           },
           "total_count": {
@@ -2785,6 +3379,22 @@
           "page_size"
         ],
         "title": "ComplaintListingPageResponse"
+      },
+      "ComplaintPriorityLevelAssignmentRequest": {
+        "properties": {
+          "priority_level_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Priority Level Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "priority_level_id"
+        ],
+        "title": "ComplaintPriorityLevelAssignmentRequest",
+        "description": "The tenant admin, or an employee they delegated, sets the complaint's priority level by hand (FR-13, FR-14)."
       },
       "ComplaintStatus": {
         "type": "string",
@@ -3213,6 +3823,16 @@
         "type": "object",
         "title": "DepartmentRevisionRequest"
       },
+      "DepartmentRoutingState": {
+        "type": "string",
+        "enum": [
+          "awaiting_analysis",
+          "routed_by_ai",
+          "unclassified_needs_review",
+          "routed_manually"
+        ],
+        "title": "DepartmentRoutingState"
+      },
       "EmployeeAccountCreationRequest": {
         "properties": {
           "display_name": {
@@ -3365,6 +3985,29 @@
         "type": "object",
         "title": "EmployeeAccountRevisionRequest",
         "description": "Only the fields sent are changed; a field sent as null is ignored. The email cannot be sent: it never changes."
+      },
+      "ExtractedComplaintDetailResponse": {
+        "properties": {
+          "detail_kind": {
+            "type": "string",
+            "enum": [
+              "date",
+              "amount",
+              "number"
+            ],
+            "title": "Detail Kind"
+          },
+          "detail_text": {
+            "type": "string",
+            "title": "Detail Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail_kind",
+          "detail_text"
+        ],
+        "title": "ExtractedComplaintDetailResponse"
       },
       "HTTPValidationError": {
         "properties": {
@@ -3644,6 +4287,61 @@
         ],
         "title": "PermissionCode"
       },
+      "PermissionDelegationGrantRequest": {
+        "properties": {
+          "delegate_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Delegate Account Id"
+          },
+          "permission_code": {
+            "$ref": "#/components/schemas/PermissionCode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "delegate_account_id",
+          "permission_code"
+        ],
+        "title": "PermissionDelegationGrantRequest"
+      },
+      "PermissionDelegationResponse": {
+        "properties": {
+          "permission_delegation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Permission Delegation Id"
+          },
+          "delegate_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Delegate Account Id"
+          },
+          "permission_code": {
+            "$ref": "#/components/schemas/PermissionCode"
+          },
+          "granted_by_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Granted By Account Id"
+          },
+          "granted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Granted At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "permission_delegation_id",
+          "delegate_account_id",
+          "permission_code",
+          "granted_by_account_id",
+          "granted_at"
+        ],
+        "title": "PermissionDelegationResponse"
+      },
       "PlatformDashboardResponse": {
         "properties": {
           "registered_tenant_count": {
@@ -3742,6 +4440,101 @@
         ],
         "title": "PlatformSetupStatusResponse"
       },
+      "PossibleDuplicateOfResponse": {
+        "properties": {
+          "complaint_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Complaint Id"
+          },
+          "reference_number": {
+            "type": "string",
+            "title": "Reference Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_id",
+          "reference_number"
+        ],
+        "title": "PossibleDuplicateOfResponse"
+      },
+      "PriorityAssignmentState": {
+        "type": "string",
+        "enum": [
+          "awaiting_analysis",
+          "assigned_by_ai",
+          "defaulted_needs_review",
+          "assigned_manually"
+        ],
+        "title": "PriorityAssignmentState"
+      },
+      "PriorityLevelDefinitionRequest": {
+        "properties": {
+          "name_ar": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name En"
+          },
+          "minimum_urgency_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,1}|(?=[\\d.]{1,4}0*$)\\d{0,1}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Minimum Urgency Score"
+          },
+          "trigger_keywords": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Trigger Keywords",
+            "default": []
+          },
+          "is_fallback_when_assessment_fails": {
+            "type": "boolean",
+            "title": "Is Fallback When Assessment Fails",
+            "default": false
+          },
+          "due_within_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Within Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name_ar",
+          "name_en",
+          "minimum_urgency_score"
+        ],
+        "title": "PriorityLevelDefinitionRequest"
+      },
       "PriorityLevelResponse": {
         "properties": {
           "priority_level_id": {
@@ -3813,6 +4606,107 @@
           "due_within_days"
         ],
         "title": "PriorityLevelResponse"
+      },
+      "PriorityLevelRevisionRequest": {
+        "properties": {
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "minimum_urgency_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,1}|(?=[\\d.]{1,4}0*$)\\d{0,1}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum Urgency Score"
+          },
+          "trigger_keywords": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "type": "array",
+                "maxItems": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Keywords"
+          },
+          "is_fallback_when_assessment_fails": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Fallback When Assessment Fails"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "due_within_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Within Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PriorityLevelRevisionRequest"
       },
       "PublicTenantBrandingResponse": {
         "properties": {
@@ -3982,6 +4876,60 @@
         "type": "object",
         "title": "RoleRevisionRequest",
         "description": "Only the fields sent are changed; a field sent as null is ignored."
+      },
+      "SimilarComplaintResponse": {
+        "properties": {
+          "complaint_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Complaint Id"
+          },
+          "reference_number": {
+            "type": "string",
+            "title": "Reference Number"
+          },
+          "complaint_title": {
+            "type": "string",
+            "title": "Complaint Title"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ComplaintStatus"
+          },
+          "similarity": {
+            "type": "number",
+            "title": "Similarity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_id",
+          "reference_number",
+          "complaint_title",
+          "status",
+          "similarity"
+        ],
+        "title": "SimilarComplaintResponse"
+      },
+      "SimilarComplaintsResponse": {
+        "properties": {
+          "is_embedding_available": {
+            "type": "boolean",
+            "title": "Is Embedding Available"
+          },
+          "similar_complaints": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarComplaintResponse"
+            },
+            "type": "array",
+            "title": "Similar Complaints"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_embedding_available",
+          "similar_complaints"
+        ],
+        "title": "SimilarComplaintsResponse"
       },
       "SubmittedComplaintResponse": {
         "properties": {

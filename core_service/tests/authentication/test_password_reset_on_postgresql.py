@@ -34,6 +34,7 @@ def test_the_password_is_replaced_once_per_version(tenant_database_session) -> N
 
 
 def test_the_link_email_is_queued_for_no_complaint(tenant_database_session) -> None:
+    from message_broker import DisabledIntegrationEventPublisher
     from sqlalchemy import text
 
     from core_service.application_factory import domain_event_subscriptions_factory
@@ -54,7 +55,7 @@ def test_the_link_email_is_queued_for_no_complaint(tenant_database_session) -> N
     session.commit()
     settings = ApplicationSettings("unused", "unused/{database_name}", "unused-signing-key-of-32-characters!")
     tenant = ResolvedTenant(uuid4(), "test-tenant", "unused", "Test Tenant")
-    dispatcher = DomainEventDispatcher(domain_event_subscriptions_factory(settings)(session, tenant))
+    dispatcher = DomainEventDispatcher(domain_event_subscriptions_factory(settings, DisabledIntegrationEventPublisher())(session, tenant))
     accounts = SqlAlchemyUserAccountRepository(session)
     password_reset = PasswordReset(
         accounts, accounts, accounts, SqlAlchemyPasswordResetRequestRepository(session),

@@ -1,2 +1,9 @@
-// مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): نوع مولَّد من OpenAPI يخص الشكوى المكررة المحتملة. لا منطق فيه في Sprint 3 (تقديم الشكوى).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export type PossibleDuplicateOfResponse = {
+    complaint_id: string;
+    reference_number: string;
+};
+

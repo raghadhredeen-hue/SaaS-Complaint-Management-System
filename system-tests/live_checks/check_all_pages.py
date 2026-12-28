@@ -1,12 +1,13 @@
 """Live check: every page of the interface opens for its role in Arabic (light and dark), in English, and on a phone.
 
 For each role (public visitor, platform admin, tenant admin, employee, customer) it opens every page the role's
-navigation offers, and the customer's complaint panel. A page fails when the browser reports an error, a request gets a 5xx,
+navigation offers, and the complaint panel. A page fails when the browser reports an error, a request gets a 5xx,
 a text key shows instead of its text, the page is wider than a 375px phone, or (dark) a large surface stays white.
 Runs on the data the other checks leave (run_live_checks.py runs it after them).
 
-Sprint 3 (complaint submission): the pages of Sprints 1 to 3 and the customer's complaint panel; the staff's panel
-(and the complaint given to the billing employee so his panel opens) returns with complaint processing (Sprint 5).
+Sprint 4 (automatic analysis): the pages of Sprints 1 to 4, and the complaint panel of the customer and the tenant
+admin. The employee sees only the complaints assigned to him, so his panel (and the complaint given to him so it
+opens) returns with the assignment (Sprint 5).
 """
 
 import json
@@ -140,18 +141,17 @@ def switch_language_in_account_menu(page, to_language: str) -> None:
     page.wait_for_load_state("networkidle")
 
 
-def complaint_for_the_customer() -> None:
-    """The customer's panel opens on one of their complaints: make sure there is one."""
+def complaint_for_the_panels() -> None:
+    """The customer's and the tenant admin's panels open on one of the customer's complaints: make sure there is one."""
     customer = access_token("customer@north-telecom.test", "demo-password-1")
-    submit_complaint_by_api(customer, "فحص كل الصفحات", "شكوى لفتح لوحة العميل في فحص كل الصفحات.")
+    submit_complaint_by_api(customer, "فحص كل الصفحات", "شكوى لفتح لوحة العميل ولوحة مدير الجهة في فحص كل الصفحات.")
 
 
 def main() -> None:
     results = CheckResults("all pages")
     SHOT_DIRECTORY.mkdir(parents=True, exist_ok=True)
-    results.run("a complaint is submitted by the customer (data for their panel)", complaint_for_the_customer)
+    results.run("a complaint is submitted by the customer (data for the panels)", complaint_for_the_panels)
     addresses_of: dict[str, list[str]] = {}
-    menu_count_of: dict[str, int] = {}
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
 
@@ -247,12 +247,12 @@ def main() -> None:
                             listed = navigation_addresses(page, prefix)
                             extra = ("/my-complaints/new", "/my-profile") if role == "customer" else ("/workspace/profile",)
                             addresses_of[role] = listed + [a for a in extra if a not in listed]
-                            menu_count_of[role] = len(listed)
                         visit_all(page, watcher, mode, addresses_of[role], role)
                         if width < 600:
-                            phone_menu_lists(page, menu_count_of[role])
-                        if role == "customer":
-                            open_first_complaint(page, watcher, mode, "/my-complaints", role)
+                            phone_menu_lists(page, len([a for a in addresses_of[role] if a not in ("/my-complaints/new", "/my-profile", "/workspace/profile")]))
+                        if role != "employee":
+                            open_first_complaint(page, watcher, mode,
+                                                 "/my-complaints" if role == "customer" else "/workspace/complaints", role)
                     finally:
                         if switched:
                             try:
@@ -260,7 +260,7 @@ def main() -> None:
                             except Exception as error:  # noqa: BLE001
                                 print(f"    ! could not switch {role} back to Arabic: {error}", flush=True)
                         context.close()
-                results.run(f"{role} pages{' and complaint panel' if role == 'customer' else ''} — {mode}", role_pages)
+                results.run(f"{role} pages{'' if role == 'employee' else ' and complaint panel'} — {mode}", role_pages)
 
         browser.close()
     results.finish()

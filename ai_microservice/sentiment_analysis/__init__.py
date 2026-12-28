@@ -1,1 +1,1 @@
-# مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): خدمة التحليل الآلي (FR-11 إلى FR-13، FR-35). لا منطق فيه في Sprint 1 (إدارة الحسابات).
+"""Sentiment Analysis (D7): the sentiment intensity from an external provider, a priority signal only."""

@@ -12,8 +12,9 @@ action is one more method here and one more line in `subscribe_audit_log_recordi
 The tenant admin's profile form (FR-08) and the employee accounts the tenant admin
 creates and edits (FR-06) are audited the same way, with no complaint.
 
-Sprint 3 (complaint submission): the employee accounts, the organization's profile and its look, and the files
-added to and removed from a complaint (FR-30). The other complaints' entries return with their sprints (4 to 6).
+Sprint 4 (automatic analysis): the employee accounts, the organization's profile and its look, the files added to and
+removed from a complaint (FR-30), and its department and priority level (FR-14). The other complaints' entries return
+with their sprints (5 and 6).
 """
 
 from collections.abc import Callable
@@ -29,6 +30,8 @@ from core_service.authentication.authentication_domain_events import (
 from core_service.complaint_lifecycle.complaint_domain_events import (
     ComplaintAttachmentAdded,
     ComplaintAttachmentRemoved,
+    ComplaintPriorityLevelAssigned,
+    ComplaintRoutedToDepartment,
 )
 from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventSubscriptions
 from core_service.notifications_and_audit.audit_log_entry import AuditLogAction, AuditLogEntry
@@ -50,6 +53,24 @@ class AuditLogRecorder:
     ) -> None:
         self._appender = audit_log_entry_appender
         self._current_time = current_time
+
+    def record_department_routing(self, routed: ComplaintRoutedToDepartment) -> None:
+        self._append(
+            routed.complaint_id, AuditLogAction.COMPLAINT_ROUTED_TO_DEPARTMENT, routed.routed_by_account_id,
+            {
+                "department_id": _text_of(routed.department_id),
+                "department_routing_state": routed.department_routing_state.value,
+            },
+        )
+
+    def record_priority_level_assignment(self, assigned: ComplaintPriorityLevelAssigned) -> None:
+        self._append(
+            assigned.complaint_id, AuditLogAction.COMPLAINT_PRIORITY_LEVEL_ASSIGNED, assigned.assigned_by_account_id,
+            {
+                "priority_level_id": _text_of(assigned.priority_level_id),
+                "priority_assignment_state": assigned.priority_assignment_state.value,
+            },
+        )
 
     def record_tenant_profile_revision(self, revised: TenantProfileRevised) -> None:
         """The details hold the new value of each changed field."""
@@ -109,6 +130,8 @@ class AuditLogRecorder:
 
 
 def subscribe_audit_log_recording(subscriptions: DomainEventSubscriptions, recorder: AuditLogRecorder) -> None:
+    subscriptions.subscribe_in_transaction(ComplaintRoutedToDepartment, recorder.record_department_routing)
+    subscriptions.subscribe_in_transaction(ComplaintPriorityLevelAssigned, recorder.record_priority_level_assignment)
     subscriptions.subscribe_in_transaction(TenantProfileRevised, recorder.record_tenant_profile_revision)
     subscriptions.subscribe_in_transaction(TenantBrandingRevised, recorder.record_tenant_branding_revision)
     subscriptions.subscribe_in_transaction(EmployeeAccountCreated, recorder.record_employee_account_creation)

@@ -1,2 +1,11 @@
-// مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): نوع مولَّد من OpenAPI يخص توجيه الشكوى إلى القسم (FR-12، FR-14). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+/**
+ * The tenant admin routes the complaint to an active department by hand (FR-14).
+ */
+export type ComplaintDepartmentRoutingRequest = {
+    department_id: string;
+};
+

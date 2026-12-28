@@ -3,14 +3,15 @@
 It is the only place that:
 - lists the routers (`API_ROUTERS`, mounted under `/api/v1`);
 - creates the shared objects (directory sessions, Connection Pooler, token issuance);
+- decides which implementations are used (broker or not);
 - builds the domain event reactions of each unit of work.
-The HTTP application never sends an email: it queues them in the outbox, and
+Tests pass their own publisher instead of the configured one. The HTTP
+application never sends an email: it queues them in the outbox, and
 `email_notification_delivery_entrypoint.py` sends them.
 
-Sprint 3 (complaint submission): the routers of Sprints 1 and 2 (accounts, the platform's organizations, dashboard
-and plans, the organization's setup) with the complaint form, submission, attachments and the customer's reading of
-their complaints, and the Document Database of the complaint form. The message broker (Sprint 4), the delegations
-(Sprint 4) and the audit log page (Sprint 6) return with their sprints.
+Sprint 4 (automatic analysis): the routers of Sprints 1 to 3 with the priority delegations, and the message broker
+that sends complaints to the AI Microservice. The complaints' emails (Sprint 6), due dates and reopening (Sprint 5)
+and the audit log page (Sprint 6) return with their sprints.
 """
 
 import logging
@@ -30,6 +31,14 @@ from core_service.authentication.password_reset_token_issuance import PasswordRe
 from core_service.authentication.roles_and_permissions.role_routes import role_router
 from core_service.authentication.user_accounts.employee_account_management import (
     EMPLOYEE_INVITATION_LINK_LIFETIME,
+)
+from message_broker import (
+    DisabledIntegrationEventPublisher,
+    IntegrationEventPublisher,
+    RabbitMqIntegrationEventPublisher,
+)
+from core_service.authentication.permission_delegations.permission_delegation_routes import (
+    permission_delegation_router,
 )
 from core_service.authentication.user_accounts.user_account_routes import user_account_router
 from core_service.complaint_api.complaint_api_routes import complaint_api_router
@@ -80,6 +89,7 @@ API_ROUTERS: tuple[APIRouter, ...] = (
     authentication_router,
     user_account_router,
     role_router,
+    permission_delegation_router,
     tenant_setup_router,
     complaint_api_router,
     complaint_search_and_reporting_router,
@@ -93,8 +103,16 @@ def include_api_routers(application: FastAPI, routers: Iterable[APIRouter] = API
         application.include_router(router, prefix=API_PREFIX)
 
 
+def integration_event_publisher_for(settings: ApplicationSettings) -> IntegrationEventPublisher:
+    if settings.message_broker_url:
+        return RabbitMqIntegrationEventPublisher(settings.message_broker_url)
+    logger.warning("MESSAGE_BROKER_URL is not set: complaints will not be sent to the AI Microservice.")
+    return DisabledIntegrationEventPublisher()
+
+
 def domain_event_subscriptions_factory(
     settings: ApplicationSettings,
+    integration_event_publisher: IntegrationEventPublisher,
     tenant_document_database: TenantDocumentDatabase | None = None,
 ) -> DomainEventSubscriptionsFactory:
     """Without `tenant_document_database` (the processes that submit no complaint) the form answers are not stored."""
@@ -141,6 +159,7 @@ def domain_event_subscriptions_factory(
             audit_log_recorder=AuditLogRecorder(SqlAlchemyAuditLogRepository(session)),
             tenant_file_storage=tenant_file_storage_for(settings, tenant),
             complaint_form_answers_writer=answers_writer,
+            integration_event_publisher=integration_event_publisher,
         )
 
     return build_domain_event_subscriptions
@@ -149,6 +168,7 @@ def domain_event_subscriptions_factory(
 def create_app(
     settings: ApplicationSettings | None = None,
     *,
+    integration_event_publisher: IntegrationEventPublisher | None = None,
     tenant_document_database: TenantDocumentDatabase | None = None,
 ) -> FastAPI:
     """`tenant_document_database` replaces the MongoDB of DOCUMENT_DATABASE_URL (the tests give an in-memory one)."""
@@ -178,7 +198,9 @@ def create_app(
     state.directory_session_factory = sessionmaker(directory_engine, expire_on_commit=False)
     state.connection_pooler = connection_pooler
     state.tenant_document_database = document_database
-    state.build_domain_event_subscriptions = domain_event_subscriptions_factory(settings, document_database)
+    state.build_domain_event_subscriptions = domain_event_subscriptions_factory(
+        settings, integration_event_publisher or integration_event_publisher_for(settings), document_database
+    )
     state.build_unit_dispatcher = unit_dispatcher_factory(state.build_domain_event_subscriptions)
 
     include_api_routers(application)

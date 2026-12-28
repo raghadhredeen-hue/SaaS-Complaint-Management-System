@@ -11,6 +11,9 @@ from core_service.complaint_lifecycle.complaint_lifecycle_dependencies import co
 from core_service.dynamic_form_engine.complaint_form_answer_reading import ComplaintFormAnswerReading
 from core_service.dynamic_form_engine.complaint_form_publishing import ComplaintFormPublishing
 from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventDispatcher
+from core_service.event_publisher_consumer.event_publisher_consumer_dependencies import (
+    complaint_analysis_request_builder_for,
+)
 from core_service.repositories.complaint_api.complaint_attachment_repository import (
     SqlAlchemyComplaintAttachmentRepository,
 )
@@ -53,6 +56,7 @@ def get_complaint_submission(
         complaint_status_transition_recorder=complaint_status_transition_recorder_for(
             tenant_database_session, domain_event_dispatcher
         ),
+        complaint_analysis_request_builder=complaint_analysis_request_builder_for(tenant_database_session),
         domain_event_dispatcher=domain_event_dispatcher,
         subscription_limit_enforcement=subscription_limit_enforcement_for(tenant_database_session),
         complaint_form_version_reader=form_versions,

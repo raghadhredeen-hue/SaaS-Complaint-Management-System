@@ -33,7 +33,9 @@ def _management_of_a_real_unit_of_work(session):
 
     settings = ApplicationSettings("unused", "unused/{database_name}", "unused-signing-key-of-32-characters!")
     tenant = ResolvedTenant(uuid4(), "test-tenant", "unused", "Name in the directory")
-    dispatcher = DomainEventDispatcher(domain_event_subscriptions_factory(settings)(session, tenant))
+    from message_broker import DisabledIntegrationEventPublisher
+
+    dispatcher = DomainEventDispatcher(domain_event_subscriptions_factory(settings, DisabledIntegrationEventPublisher())(session, tenant))
     accounts = SqlAlchemyUserAccountRepository(session)
     management = EmployeeAccountManagement(
         accounts, accounts, accounts, SqlAlchemyDepartmentRepository(session), SqlAlchemyRoleRepository(session),

@@ -1,1 +1,64 @@
-/* مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): نتائج التحليل الآلي وإعداداته (FR-11 إلى FR-14، FR-35، FR-36). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+/* The similar complaints (FR-35): one row each, reference and title, status, then the similarity. */
+.section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+}
+
+.none {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--card);
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.link:hover .itemTitle {
+  text-decoration: underline;
+}
+
+.reference {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+.itemTitle {
+  overflow-wrap: anywhere;
+}
+
+.similarity {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}

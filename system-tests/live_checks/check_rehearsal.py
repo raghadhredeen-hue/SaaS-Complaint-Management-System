@@ -1,9 +1,8 @@
 """The Sprint 1 demo video (scenes 0-16) on the running system, in Arabic, with Playwright, plus the field validation
-and the initial logo, and the Sprint 2 pages that open from it.
+and the initial logo, and the tenant-admin pages that open from it.
 
-Sprint 3 (complaint submission): the platform log (S7) returns with Sprint 6, and the tenant-admin pages of later
-sprints (levels, reports, complaints) with theirs; the customer area opens on their complaints again, the workspace
-on my profile until the staff's complaints page returns (Sprint 5). Saves screenshots in work/screenshots/rehearsal. Starts from fresh demo data
+Sprint 4 (automatic analysis): the platform log (S7) and the reports page return with Sprint 6. Saves screenshots in
+work/screenshots/rehearsal. Starts from fresh demo data
 (reset_demo_data.py): scene 0 sets up the platform administrator.
 
 Needs: web on http://localhost:5173 (proxying /api to the server), smtp_sink.py writing N.eml files.
@@ -279,7 +278,7 @@ with sync_playwright() as playwright:
     # ---- Part 2 ----
     def scene8():
         tenant_login(users, "north-telecom", "admin@north-telecom.test", "demo-password-1", "tenant_admin")
-        expect(users.get_by_role("heading", name="ملفي").first).to_be_visible(timeout=15000)
+        expect(users.get_by_role("heading", name="الشكاوى").first).to_be_visible(timeout=15000)
         users.get_by_role("link", name="الأدوار والصلاحيات").first.click()
         users.get_by_role("button", name="إضافة دور").click()
         field(users, "الاسم بالعربية").fill("موظف متابعة")
@@ -333,14 +332,16 @@ with sync_playwright() as playwright:
 
     def admin_pages():
         try:
-            for link, heading, name in (("الأقسام", "الأقسام", "16-departments"), ("أنواع الشكاوى", "أنواع الشكاوى", "17-complaint-types")):
+            for link, heading, name in (("الأقسام", "الأقسام", "16-departments"), ("أنواع الشكاوى", "أنواع الشكاوى", "17-complaint-types"),
+                                        ("مستويات الأولوية", "مستويات الأولوية", "18-priority-levels"),
+                                        ("الشكاوى", "الشكاوى", "20-complaints")):
                 users.get_by_role("link", name=link, exact=True).first.click()
                 users.wait_for_load_state("networkidle")
                 expect(users.get_by_role("heading", name=heading).first).to_be_visible(timeout=10000)
                 shot(users, name)
         finally:
             log_out(users)
-    check("Changed tenant-admin pages open (departments, types)", users, admin_pages)
+    check("Changed tenant-admin pages open (departments, types, levels, complaints)", users, admin_pages)
 
     # ---- Part 3 ----
     def scene12():
