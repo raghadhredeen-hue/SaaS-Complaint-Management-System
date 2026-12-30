@@ -2,8 +2,7 @@
 
 Routes and other contexts ask for the interfaces through these FastAPI dependencies.
 
-Sprint 2 (platform administration and tenant setup): the priority level editor and the AI analysis settings
-(Sprint 4), and the tenant's today and time zone for the complaints (Sprints 5 and 6), return with their sprints.
+Sprint 4 (automatic analysis): the tenant's today and time zone for the complaints return with Sprints 5 and 6.
 """
 
 from fastapi import Depends
@@ -13,6 +12,10 @@ from core_service.repositories.tenant_database_session import (
     PathTenantDatabaseSession,
     TenantDatabaseSession,
     get_domain_event_dispatcher,
+)
+from core_service.repositories.tenant_setup.ai_analysis_settings_repository import (
+    AiAnalysisSettingsReader,
+    SqlAlchemyAiAnalysisSettingsRepository,
 )
 from core_service.repositories.tenant_setup.complaint_type_repository import SqlAlchemyComplaintTypeRepository
 from core_service.repositories.tenant_setup.complaint_type_repository_protocols import ComplaintTypeReader
@@ -29,15 +32,25 @@ from core_service.tenant_file_storage.tenant_file_storage_dependencies import (
     get_tenant_file_storage,
 )
 from core_service.tenant_file_storage.tenant_file_storage_protocol import TenantFileStorage
+from core_service.tenant_setup.ai_analysis_settings_editing import AiAnalysisSettingsEditor
 from core_service.tenant_setup.complaint_type_editing import ComplaintTypeEditor
 from core_service.tenant_setup.complaint_type_selection import ComplaintTypeSelection
 from core_service.tenant_setup.department_editing import DepartmentEditor
+from core_service.tenant_setup.priority_level_editing import PriorityLevelEditor
+from core_service.tenant_setup.priority_level_set_validation import PriorityLevelSetValidator
 from core_service.tenant_setup.tenant_branding_management import TenantBrandingManagement, TenantLogoReading
 from core_service.tenant_setup.tenant_profile_editing import TenantProfileEditor
 
 
 def get_priority_level_reader(tenant_database_session: TenantDatabaseSession) -> PriorityLevelReader:
     return SqlAlchemyPriorityLevelRepository(tenant_database_session)
+
+
+def get_priority_level_editor(tenant_database_session: TenantDatabaseSession) -> PriorityLevelEditor:
+    return PriorityLevelEditor(
+        priority_level_writer=SqlAlchemyPriorityLevelRepository(tenant_database_session),
+        priority_level_set_validator=PriorityLevelSetValidator(),
+    )
 
 
 def get_department_reader(tenant_database_session: TenantDatabaseSession) -> DepartmentReader:
@@ -99,3 +112,11 @@ def get_tenant_logo_reading(
 ) -> TenantLogoReading:
     """For the logo's public address: the tenant is the one its path names."""
     return TenantLogoReading(SqlAlchemyTenantBrandingRepository(path_tenant_database_session), tenant_file_storage)
+
+
+def get_ai_analysis_settings_reader(tenant_database_session: TenantDatabaseSession) -> AiAnalysisSettingsReader:
+    return SqlAlchemyAiAnalysisSettingsRepository(tenant_database_session)
+
+
+def get_ai_analysis_settings_editor(tenant_database_session: TenantDatabaseSession) -> AiAnalysisSettingsEditor:
+    return AiAnalysisSettingsEditor(SqlAlchemyAiAnalysisSettingsRepository(tenant_database_session))

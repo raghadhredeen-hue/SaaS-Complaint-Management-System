@@ -24,12 +24,12 @@ export function RequirePlatformSession({ children }: { children: ReactNode }) {
 
 export function RequirePermission({ permissionCode, children }: { permissionCode: PermissionCode; children: ReactNode }) {
   const permissions = useAccountPermissions();
-  return permissions.has(permissionCode) ? <>{children}</> : <Navigate to="/workspace/profile" replace />;
+  return permissions.has(permissionCode) ? <>{children}</> : <Navigate to="/workspace/complaints" replace />;
 }
 
-/** `/`: each account type has its own home. Sprint 3 (complaint submission): the customer's complaints; the staff's my profile, until their complaints page returns (Sprint 5). */
+/** `/`: each account type has its own home. */
 export function HomeForAuthenticatedAccount() {
   const authentication = useStoredAuthentication();
   if (!authentication) return <Navigate to={lastLoginPageAddress()} replace />;
-  return <Navigate to={authentication.account.account_type === AccountType.CUSTOMER ? "/my-complaints" : "/workspace/profile"} replace />;
+  return <Navigate to={authentication.account.account_type === AccountType.CUSTOMER ? "/my-complaints" : "/workspace/complaints"} replace />;
 }

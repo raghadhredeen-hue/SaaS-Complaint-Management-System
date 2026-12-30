@@ -1,1 +1,56 @@
-/* مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): مستويات الأولوية (FR-13). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+.fallbackMark {
+  margin-inline-start: var(--space-2);
+  font-size: var(--font-size-small);
+  color: var(--muted-foreground);
+}
+
+/* The priority levels on phones: one card each (the level and the actions, then rank, minimum score and keywords). */
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cardActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+/* Each value under its small label, as in the complaint panel. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  overflow-wrap: anywhere;
+}
+
+.factLabel {
+  display: block;
+  font-size: var(--font-size-small);
+  color: var(--muted-foreground);
+}
+
+/* A deactivated level reads quieter, as its row does in the table. */
+.inactiveCard {
+  color: var(--muted-foreground);
+}

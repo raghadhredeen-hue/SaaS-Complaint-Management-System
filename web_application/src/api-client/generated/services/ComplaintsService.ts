@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { ComplaintForCustomerResponse } from '../models/ComplaintForCustomerResponse';
+import type { ComplaintForStaffResponse } from '../models/ComplaintForStaffResponse';
 import type { ComplaintListingOrder } from '../models/ComplaintListingOrder';
 import type { ComplaintListingPageResponse } from '../models/ComplaintListingPageResponse';
 import type { ComplaintSubmissionRequest } from '../models/ComplaintSubmissionRequest';
@@ -60,14 +61,14 @@ export class ComplaintsService {
     }
     /**
      * Get Complaint
-     * @returns ComplaintForCustomerResponse Successful Response
+     * @returns any Successful Response
      * @throws ApiError
      */
     public static getComplaint({
         complaintId,
     }: {
         complaintId: string,
-    }): CancelablePromise<ComplaintForCustomerResponse> {
+    }): CancelablePromise<(ComplaintForStaffResponse | ComplaintForCustomerResponse)> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/v1/complaints/{complaint_id}',

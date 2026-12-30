@@ -1,2 +1,7 @@
-// مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): نوع مولَّد من OpenAPI يخص تحديد أولوية الشكوى (FR-13، FR-14). لا منطق فيه في Sprint 3 (تقديم الشكوى).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export const $PriorityAssignmentState = {
+    type: 'Enum',
+} as const;

@@ -8,12 +8,18 @@ a row lock until the transaction ends, so two writers of the same column on the
 same complaint run one after the other.
 """
 
+from datetime import datetime
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Protocol
 from uuid import UUID
 
+from core_service.complaint_lifecycle.complaint_enums import (
+    DepartmentRoutingState,
+    PriorityAssignmentState,
+)
 from core_service.complaint_lifecycle.complaint_listing_criteria import ComplaintListingCriteria, ComplaintListingPage
 from core_service.complaint_lifecycle.complaint_summary import (
+    ComplaintExtractedDetail,
     ComplaintFormAnswers,
     ComplaintSummary,
     NewComplaint,
@@ -21,6 +27,19 @@ from core_service.complaint_lifecycle.complaint_summary import (
 
 if TYPE_CHECKING:
     from core_service.authentication.complaint_visibility_scope import ComplaintVisibilityScope
+
+
+class ComplaintPriorityAssignmentWriter(Protocol):
+    def lock_priority_assignment_state(self, complaint_id: UUID) -> PriorityAssignmentState:
+        """Raises `ComplaintNotFound` when the complaint does not exist."""
+        ...
+
+    def assign_priority_level(
+        self,
+        complaint_id: UUID,
+        priority_level_id: UUID,
+        priority_assignment_state: PriorityAssignmentState,
+    ) -> None: ...
 
 
 class ComplaintRegistrationWriter(Protocol):
@@ -49,6 +68,24 @@ class ComplaintFormAnswersWriter(Protocol):
         ...
 
 
+class ComplaintDepartmentRoutingWriter(Protocol):
+    """Used only by `ComplaintDepartmentRouting`, the only writer of a complaint's department."""
+
+    def lock_department_routing_state(self, complaint_id: UUID) -> DepartmentRoutingState:
+        """Raises `ComplaintNotFound` when the complaint does not exist."""
+        ...
+
+    def route_to_department(
+        self, complaint_id: UUID, department_id: UUID | None, department_routing_state: DepartmentRoutingState
+    ) -> None: ...
+
+
+class ComplaintExtractedDetailsWriter(Protocol):
+    """Used only by `AiAnalysisResultApplication` (FR-40): replaces the details, so a re-delivered result changes nothing."""
+
+    def record_extracted_complaint_details(self, complaint_id: UUID, details: tuple[ComplaintExtractedDetail, ...]) -> None: ...
+
+
 class UnclosedAssignedComplaintCounter(Protocol):
     def count_unclosed_complaints_assigned_to(self, employee_account_id: UUID) -> int:
         """Its assigned complaints that are new, in progress or resolved (an employee's deactivation, FR-06)."""
@@ -63,3 +100,9 @@ class ComplaintSummaryReader(Protocol):
         ...
 
     def find_complaint_summary(self, complaint_id: UUID) -> ComplaintSummary | None: ...
+
+
+class ComplaintAwaitingAnalysisReader(Protocol):
+    def list_complaint_ids_awaiting_analysis(self, submitted_before: datetime) -> list[UUID]:
+        """Complaints still waiting for their priority from the analysis, oldest first."""
+        ...

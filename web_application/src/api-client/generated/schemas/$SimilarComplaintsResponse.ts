@@ -1,2 +1,19 @@
-// مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): نوع مولَّد من OpenAPI يخص الشكاوى المتشابهة (FR-35). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export const $SimilarComplaintsResponse = {
+    properties: {
+        is_embedding_available: {
+            type: 'boolean',
+            isRequired: true,
+        },
+        similar_complaints: {
+            type: 'array',
+            contains: {
+                type: 'SimilarComplaintResponse',
+            },
+            isRequired: true,
+        },
+    },
+} as const;

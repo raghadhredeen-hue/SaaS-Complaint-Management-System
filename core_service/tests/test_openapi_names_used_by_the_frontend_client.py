@@ -2,8 +2,8 @@
 
 Renaming one breaks the frontend, so this test fails first.
 
-Sprint 3 (complaint submission): the routes of Sprints 1 to 3 only. The other routes, and the two shapes of a
-status transition, return with their sprints (4 to 6).
+Sprint 4 (automatic analysis): the routes of Sprints 1 to 4 only. The other routes, and the two shapes of a
+status transition, return with their sprints (5 and 6).
 """
 
 from core_service.tests.http_test_application import AuthenticatedAccountHolder, http_test_application
@@ -39,7 +39,14 @@ EXPECTED_OPERATIONS = {
     ("patch", "/api/v1/platform/subscription-plans/{subscription_plan_id}"): ("subscription-plans", "revise_subscription_plan"),
     ("delete", "/api/v1/platform/subscription-plans/{subscription_plan_id}"): ("subscription-plans", "delete_subscription_plan"),
     ("post", "/api/v1/tenant-registrations"): ("tenant-registrations", "register_tenant"),
+    ("get", "/api/v1/permission-delegations"): ("permission-delegations", "list_permission_delegations"),
+    ("post", "/api/v1/permission-delegations"): ("permission-delegations", "grant_delegated_permission"),
+    ("delete", "/api/v1/permission-delegations/{permission_delegation_id}"): (
+        "permission-delegations", "revoke_delegated_permission",
+    ),
     ("get", "/api/v1/priority-levels"): ("priority-levels", "list_priority_levels"),
+    ("post", "/api/v1/priority-levels"): ("priority-levels", "define_priority_level"),
+    ("patch", "/api/v1/priority-levels/{priority_level_id}"): ("priority-levels", "revise_priority_level"),
     ("get", "/api/v1/departments"): ("departments", "list_departments"),
     ("post", "/api/v1/departments"): ("departments", "define_department"),
     ("patch", "/api/v1/departments/{department_id}"): ("departments", "revise_department"),
@@ -48,6 +55,7 @@ EXPECTED_OPERATIONS = {
     ("patch", "/api/v1/complaint-types/{complaint_type_id}"): ("complaint-types", "revise_complaint_type"),
     ("get", "/api/v1/complaints"): ("complaints", "list_complaints"),
     ("post", "/api/v1/complaints"): ("complaints", "submit_complaint"),
+    ("get", "/api/v1/complaints/{complaint_id}/similar-complaints"): ("similar-complaints", "list_similar_complaints"),
     ("get", "/api/v1/complaint-form"): ("complaint-form", "get_complaint_form"),
     ("put", "/api/v1/complaint-form"): ("complaint-form", "publish_complaint_form"),
     ("get", "/api/v1/complaints/{complaint_id}/form-answers"): ("complaint-form", "list_complaint_form_answers"),
@@ -68,6 +76,14 @@ EXPECTED_OPERATIONS = {
     ("get", "/api/v1/complaints/{complaint_id}/status-transitions"): (
         "complaint-status-transitions", "list_complaint_status_transitions",
     ),
+    ("put", "/api/v1/complaints/{complaint_id}/department"): (
+        "complaint-department-routing", "route_complaint_to_department",
+    ),
+    ("put", "/api/v1/complaints/{complaint_id}/priority-level"): (
+        "complaint-priority-assignment", "assign_complaint_priority_level",
+    ),
+    ("get", "/api/v1/ai-analysis-settings"): ("ai-analysis-settings", "get_ai_analysis_settings"),
+    ("put", "/api/v1/ai-analysis-settings"): ("ai-analysis-settings", "revise_ai_analysis_settings"),
     ("get", "/api/v1/tenant/profile"): ("tenant-profile", "get_tenant_profile"),
     ("put", "/api/v1/tenant/profile"): ("tenant-profile", "revise_tenant_profile"),
     ("get", "/api/v1/public/tenant-branding"): ("tenant-branding", "get_public_tenant_branding"),

@@ -2,17 +2,20 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronUp } from "lucide-react";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ComplaintListingOrder, type ComplaintForCustomerResponse } from "../../../api-client/generated";
+import { ComplaintListingOrder, type ComplaintForCustomerResponse, type ComplaintForStaffResponse } from "../../../api-client/generated";
 import tableStyles from "../../../design-system/DataTable.module.css";
 import { IconButton } from "../../../design-system/IconButton";
 import { TableContainer } from "../../../design-system/TableContainer";
 import { useDateFormatting } from "../../../localization/useDateFormatting";
+import { ComplaintClassificationSummary } from "../../complaint-lifecycle/components/ComplaintClassificationSummary";
+import { PossibleDuplicateBadge } from "../../complaint-analysis/components/PossibleDuplicate";
 import { ComplaintStatusBadge } from "../../complaint-lifecycle/components/ComplaintStatusBadge";
 import { ComplaintTimelinePanel } from "../../complaint-lifecycle/components/ComplaintTimelinePanel";
+import { isStaffComplaint } from "../../complaint-lifecycle/isStaffComplaint";
 import { useOpenComplaint } from "../hooks/useOpenComplaint";
 
 interface ComplaintListingTableProps {
-  complaints: ComplaintForCustomerResponse[];
+  complaints: Array<ComplaintForStaffResponse | ComplaintForCustomerResponse>;
   order: ComplaintListingOrder;
   onOrderChange: (order: ComplaintListingOrder) => void;
 }
@@ -22,14 +25,15 @@ interface ComplaintListingTableProps {
  * (`useOpenComplaint`). The submission date header switches the order (newest or oldest first).
  * Staff rows also show the department and priority; customer rows never receive them.
  *
- * Sprint 3 (complaint submission): the customer's rows (FR-37). The staff's columns and badges (classification,
- * overdue, possible duplicate) return with Sprints 4 and 5.
+ * Sprint 4 (automatic analysis): the staff's classification column and the possible duplicate badge. The overdue
+ * badge returns with the due dates (Sprint 5).
  */
 export function ComplaintListingTable({ complaints, order, onOrderChange }: ComplaintListingTableProps) {
   const { t } = useTranslation();
   const { formatDateTime } = useDateFormatting();
   const { openComplaintId, toggle } = useOpenComplaint();
-  const columnCount = 5;
+  const showsClassification = complaints.some(isStaffComplaint);
+  const columnCount = showsClassification ? 6 : 5;
   const newestFirst = order === ComplaintListingOrder.NEWEST_FIRST;
 
   return (
@@ -40,6 +44,7 @@ export function ComplaintListingTable({ complaints, order, onOrderChange }: Comp
           <th>{t("complaints.referenceNumber")}</th>
           <th>{t("complaints.complaintTitle")}</th>
           <th>{t("complaints.status")}</th>
+          {showsClassification && <th>{t("complaints.classification")}</th>}
           <th aria-sort={newestFirst ? "descending" : "ascending"}>
             <button
               type="button"
@@ -69,8 +74,12 @@ export function ComplaintListingTable({ complaints, order, onOrderChange }: Comp
                 <td>
                   <span className={tableStyles.badges}>
                     <ComplaintStatusBadge status={complaint.status} />
+                    {isStaffComplaint(complaint) && complaint.possible_duplicate_of && <PossibleDuplicateBadge />}
                   </span>
                 </td>
+                {showsClassification && (
+                  <td>{isStaffComplaint(complaint) && <ComplaintClassificationSummary complaint={complaint} />}</td>
+                )}
                 <td>{formatDateTime(complaint.submitted_at)}</td>
                 <td className={tableStyles.rowActions}>
                   <IconButton

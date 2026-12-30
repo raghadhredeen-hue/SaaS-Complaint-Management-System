@@ -14,9 +14,6 @@ This file is also the only definition of:
 - the default set every new tenant starts with (seeded at provisioning);
 - how trigger keywords are cleaned before they are stored;
 - the maximum name length, used by the DTOs and the table.
-
-Sprint 2 (platform administration and tenant setup): the default set is seeded and read, for the complaint
-types' levels (FR-31); editing the levels (`priority_level_editing.py`) returns with Sprint 4.
 """
 
 from collections.abc import Iterable

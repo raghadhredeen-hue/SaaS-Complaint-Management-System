@@ -14,6 +14,7 @@ pytestmark = pytest.mark.requires_tenant_database
 
 def _editor_of_a_real_unit_of_work(session):
     """The same reactions as a request: audit log, email outbox and (here disabled) publishing."""
+    from message_broker import DisabledIntegrationEventPublisher
 
     from core_service.application_factory import domain_event_subscriptions_factory
     from core_service.application_settings import ApplicationSettings
@@ -23,7 +24,7 @@ def _editor_of_a_real_unit_of_work(session):
     from core_service.repositories.tenant_setup.tenant_profile_repository import SqlAlchemyTenantProfileRepository
 
     settings = ApplicationSettings("unused", "unused/{database_name}", "unused-signing-key-of-32-characters!")
-    build = domain_event_subscriptions_factory(settings)
+    build = domain_event_subscriptions_factory(settings, DisabledIntegrationEventPublisher())
     dispatcher = DomainEventDispatcher(build(session, ResolvedTenant(uuid4(), "test-tenant", "unused", "Test Tenant")))
     return TenantProfileEditor(SqlAlchemyTenantProfileRepository(session), dispatcher)
 

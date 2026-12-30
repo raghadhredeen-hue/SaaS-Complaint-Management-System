@@ -4,10 +4,13 @@ In one transaction it:
 1. stores the complaint as `new`, with department and priority awaiting the analysis;
 2. records the first status transition (`null → new`, changed by the customer);
 3. dispatches `ComplaintSubmitted`: the customer's confirmation and the tenant
-   admins' "new complaint" emails are queued in the outbox, in this transaction (FR-22).
+   admins' "new complaint" emails are queued in the outbox, in this transaction (FR-22);
+4. builds `ComplaintCreated` with the tenant policy snapshot and dispatches
+   `ComplaintAnalysisRequested`, so it is published after the commit.
 
 The customer may choose one of the tenant's complaint types (D17): it must be selectable
-(`ComplaintTypeSelection`), and it is stored on the complaint.
+(`ComplaintTypeSelection`), it is stored on the complaint, and its priority level travels in the
+snapshot, where it comes after the tenant keywords and before the urgency score.
 
 When the tenant has published a complaint form (FR-09), the answers are checked
 first against the published version, which the customer must have filled
@@ -19,11 +22,6 @@ stays the title and the description. The plan's monthly complaint limit
 (D11, R3) is enforced first, under the tenant's lock: past it the complaint is refused
 (`TenantMonthlyComplaintLimitReached`); the complaint that reaches it dispatches
 `MonthlyComplaintLimitReached`, once a month.
-
-Sprint 3 (complaint submission): the complaint waits for its department and priority level. Building
-`ComplaintCreated` with the policy snapshot, with the chosen type's priority level in it, and dispatching
-`ComplaintAnalysisRequested` return with the automatic analysis (Sprint 4); the emails of `ComplaintSubmitted`
-and `MonthlyComplaintLimitReached` with the notifications (Sprint 6).
 """
 
 from collections.abc import Mapping
@@ -31,12 +29,14 @@ from uuid import UUID, uuid4
 
 from core_service.complaint_api.complaint_api_domain_errors import ComplaintFormVersionOutdated
 from core_service.complaint_lifecycle.complaint_domain_events import (
+    ComplaintAnalysisRequested,
     ComplaintFormAnswersSubmitted,
     ComplaintSubmitted,
 )
 from core_service.complaint_lifecycle.complaint_status_transition_recording import ComplaintStatusTransitionRecorder
 from core_service.complaint_lifecycle.complaint_summary import ComplaintFormAnswers, NewComplaint
 from core_service.dynamic_form_engine.form_answer_validation import FormAnswer, validated_form_answers
+from core_service.event_publisher_consumer.analysis_request_building import ComplaintAnalysisRequestBuilder
 from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventDispatcher
 from core_service.repositories.complaint_lifecycle.complaint_record_repository_protocols import (
     ComplaintRegistrationWriter,
@@ -59,6 +59,7 @@ class ComplaintSubmission:
         self,
         complaint_registration_writer: ComplaintRegistrationWriter,
         complaint_status_transition_recorder: ComplaintStatusTransitionRecorder,
+        complaint_analysis_request_builder: ComplaintAnalysisRequestBuilder,
         domain_event_dispatcher: DomainEventDispatcher,
         *,
         subscription_limit_enforcement: SubscriptionLimitEnforcement | None = None,
@@ -73,6 +74,7 @@ class ComplaintSubmission:
         self._complaint_form_version_reader = complaint_form_version_reader
         self._complaint_registration_writer = complaint_registration_writer
         self._complaint_status_transition_recorder = complaint_status_transition_recorder
+        self._complaint_analysis_request_builder = complaint_analysis_request_builder
         self._domain_event_dispatcher = domain_event_dispatcher
 
     def submit_complaint(
@@ -111,6 +113,13 @@ class ComplaintSubmission:
         self._domain_event_dispatcher.dispatch(
             ComplaintSubmitted(
                 new_complaint.complaint_id, new_complaint.reference_number, new_complaint.complaint_title, customer_account_id
+            )
+        )
+        self._domain_event_dispatcher.dispatch(
+            ComplaintAnalysisRequested(
+                self._complaint_analysis_request_builder.build_complaint_created(
+                    tenant, new_complaint, chosen_type.priority_level_id if chosen_type else None
+                )
             )
         )
         limit_reached = (

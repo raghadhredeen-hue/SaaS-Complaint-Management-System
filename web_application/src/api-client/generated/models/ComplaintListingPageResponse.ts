@@ -3,8 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { ComplaintForCustomerResponse } from './ComplaintForCustomerResponse';
+import type { ComplaintForStaffResponse } from './ComplaintForStaffResponse';
 export type ComplaintListingPageResponse = {
-    complaints: Array<ComplaintForCustomerResponse>;
+    complaints: (Array<ComplaintForStaffResponse> | Array<ComplaintForCustomerResponse>);
     total_count: number;
     page_number: number;
     page_size: number;

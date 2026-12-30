@@ -8,9 +8,12 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from uuid import UUID
 
+from message_broker import ComplaintCreated
 
 from core_service.complaint_lifecycle.complaint_enums import (
     ComplaintStatus,
+    DepartmentRoutingState,
+    PriorityAssignmentState,
 )
 from core_service.complaint_lifecycle.complaint_summary import ComplaintFormAnswers
 
@@ -44,6 +47,37 @@ class ComplaintStatusTransitionRecorded:
     new_status: ComplaintStatus
     changed_by_account_id: UUID
     changed_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class ComplaintRoutedToDepartment:
+    """The complaint's department was set (FR-12, FR-14). `department_id` is None when it goes to manual review."""
+
+    complaint_id: UUID
+    department_id: UUID | None
+    department_routing_state: DepartmentRoutingState
+    routed_by_account_id: UUID | None
+
+
+@dataclass(frozen=True, slots=True)
+class ComplaintPriorityLevelAssigned:
+    """The complaint's priority level was set (FR-13, FR-14), by the AI result, the fallback or a person."""
+
+    complaint_id: UUID
+    priority_level_id: UUID
+    priority_assignment_state: PriorityAssignmentState
+    assigned_by_account_id: UUID | None
+
+
+@dataclass(frozen=True, slots=True)
+class ComplaintAnalysisRequested:
+    """A complaint was submitted; `complaint_created` is published to the AI Microservice after the commit.
+
+    The snapshot is built inside the submission transaction, so it shows the
+    tenant's departments, priority levels and settings at that moment (ADR-009).
+    """
+
+    complaint_created: ComplaintCreated
 
 
 @dataclass(frozen=True, slots=True)

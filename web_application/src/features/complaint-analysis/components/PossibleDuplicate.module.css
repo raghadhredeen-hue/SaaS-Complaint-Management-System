@@ -1,1 +1,11 @@
-/* مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): نتائج التحليل الآلي وإعداداته (FR-11 إلى FR-14، FR-35، FR-36). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+/* The possible duplicate in the staff's panel: the badge, then the earlier complaint's reference number. */
+.duplicate {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.link {
+  font-weight: var(--font-weight-label);
+}

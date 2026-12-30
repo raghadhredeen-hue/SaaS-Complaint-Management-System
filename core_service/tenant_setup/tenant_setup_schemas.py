@@ -5,9 +5,6 @@ The urgency rank is never sent by the client: it follows from `minimum_urgency_s
 (see `priority_level.ranked_by_urgency`). Responses include it so the frontend
 does not compute it again. Length limits come from the record modules, so the
 DTOs, the tables and the published OpenAPI schema all use the same values.
-
-Sprint 2 (platform administration and tenant setup): the priority levels are read only (the default set, for a
-complaint type's level); defining and revising them, and the AI analysis settings, return with Sprint 4.
 """
 
 from collections.abc import Iterable
@@ -16,8 +13,9 @@ from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer, StringConstraints
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer, StringConstraints
 
+from core_service.tenant_setup.ai_analysis_settings import AiAnalysisSettings
 from core_service.tenant_setup.complaint_type import (
     MAXIMUM_COMPLAINT_TYPE_NAME_LENGTH,
     ComplaintType,
@@ -30,7 +28,11 @@ from core_service.tenant_setup.department import (
     DepartmentChanges,
 )
 from core_service.tenant_setup.priority_level import (
+    MAXIMUM_DUE_WITHIN_DAYS,
+    MAXIMUM_PRIORITY_LEVEL_NAME_LENGTH,
     PriorityLevel,
+    PriorityLevelChanges,
+    cleaned_trigger_keywords,
     order_for_display,
     ranked_by_urgency,
 )
@@ -45,7 +47,19 @@ from core_service.tenant_setup.tenant_profile import (
     TenantProfile,
 )
 
+MAXIMUM_TRIGGER_KEYWORDS_PER_LEVEL = 30
+
+
+PriorityLevelName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAXIMUM_PRIORITY_LEVEL_NAME_LENGTH)
+]
+UrgencyScoreInput = Annotated[Decimal, Field(ge=0, le=1, max_digits=3, decimal_places=2)]
 UrgencyScoreOutput = Annotated[Decimal, PlainSerializer(float, return_type=float, when_used="json")]
+TriggerKeywords = Annotated[
+    list[Annotated[str, StringConstraints(max_length=40)]],
+    Field(max_length=MAXIMUM_TRIGGER_KEYWORDS_PER_LEVEL),
+    AfterValidator(lambda keywords: list(cleaned_trigger_keywords(keywords))),
+]
 DepartmentName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAXIMUM_DEPARTMENT_NAME_LENGTH)
 ]
@@ -63,7 +77,35 @@ class _PartialRevisionRequest(BaseModel):
         return self.model_dump(exclude_unset=True, exclude_none=True)
 
 
+DueWithinDaysInput = Annotated[int, Field(ge=1, le=MAXIMUM_DUE_WITHIN_DAYS)]
 """FR-34: the days from submission to the default due date of a complaint at this level."""
+
+
+class PriorityLevelDefinitionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name_ar: PriorityLevelName
+    name_en: PriorityLevelName
+    minimum_urgency_score: UrgencyScoreInput
+    trigger_keywords: TriggerKeywords = []
+    is_fallback_when_assessment_fails: bool = False
+    due_within_days: DueWithinDaysInput | None = None
+
+
+class PriorityLevelRevisionRequest(_PartialRevisionRequest):
+    name_ar: PriorityLevelName | None = None
+    name_en: PriorityLevelName | None = None
+    minimum_urgency_score: UrgencyScoreInput | None = None
+    trigger_keywords: TriggerKeywords | None = None
+    is_fallback_when_assessment_fails: bool | None = None
+    is_active: bool | None = None
+    due_within_days: DueWithinDaysInput | None = None  # sent as null: the level sets no due date any more
+
+    def sent_changes(self) -> PriorityLevelChanges:
+        changes = PriorityLevelChanges(**super().sent_changes())
+        if "due_within_days" in self.model_fields_set:
+            changes["due_within_days"] = self.due_within_days
+        return changes
 
 
 class PriorityLevelResponse(BaseModel):
@@ -282,3 +324,19 @@ class TenantProfileResponse(BaseModel):
             time_zone=profile.time_zone,
             revised_at=stored.revised_at,
         )
+
+
+class AiAnalysisSettingsRevisionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    classification_confidence_threshold: Annotated[Decimal, Field(ge=0, le=1, max_digits=3, decimal_places=2)]
+
+
+class AiAnalysisSettingsResponse(BaseModel):
+    classification_confidence_threshold: Annotated[
+        Decimal, PlainSerializer(float, return_type=float, when_used="json")
+    ]
+
+    @classmethod
+    def from_settings(cls, settings: AiAnalysisSettings) -> "AiAnalysisSettingsResponse":
+        return cls(classification_confidence_threshold=settings.classification_confidence_threshold)

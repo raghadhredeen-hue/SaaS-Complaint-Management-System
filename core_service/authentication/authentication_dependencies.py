@@ -1,5 +1,6 @@
 """Wiring of identity and access (DIP): the only place that picks the SQLAlchemy implementations."""
 
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import Depends, Request
@@ -12,6 +13,9 @@ from core_service.authentication.login_attempt_limit import LoginAttemptLimit
 from core_service.authentication.password_change import PasswordChange
 from core_service.authentication.password_reset import PasswordReset
 from core_service.authentication.password_reset_token_issuance import PasswordResetTokenIssuance
+from core_service.authentication.permission_delegations.permission_delegation_editing import (
+    PermissionDelegationEditor,
+)
 from core_service.authentication.registration_limit import RegistrationLimit
 from core_service.authentication.roles_and_permissions.role_management import RoleManagement
 from core_service.authentication.user_account_login import UserAccountLogin
@@ -28,6 +32,9 @@ from core_service.repositories.authentication.password_reset_request_repository 
 )
 from core_service.repositories.authentication.permission_delegation_repository import (
     SqlAlchemyPermissionDelegationRepository,
+)
+from core_service.repositories.authentication.permission_delegation_repository_protocols import (
+    PermissionDelegationReader,
 )
 from core_service.repositories.authentication.role_repository import SqlAlchemyRoleRepository
 from core_service.repositories.authentication.role_repository_protocols import RoleReader
@@ -71,6 +78,17 @@ def get_role_reader(tenant_database_session: TenantDatabaseSession) -> RoleReade
 
 def get_role_management(tenant_database_session: TenantDatabaseSession) -> RoleManagement:
     return RoleManagement(SqlAlchemyRoleRepository(tenant_database_session))
+
+
+def get_permission_delegation_reader(tenant_database_session: TenantDatabaseSession) -> PermissionDelegationReader:
+    return SqlAlchemyPermissionDelegationRepository(tenant_database_session)
+
+
+def get_permission_delegation_editor(tenant_database_session: TenantDatabaseSession) -> PermissionDelegationEditor:
+    repository = SqlAlchemyPermissionDelegationRepository(tenant_database_session)
+    return PermissionDelegationEditor(
+        repository, repository, active_tenant_employee_check_for(tenant_database_session), lambda: datetime.now(UTC)
+    )
 
 
 def get_account_display_name_reader(tenant_database_session: TenantDatabaseSession) -> AccountDisplayNameReader:

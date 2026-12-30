@@ -4,7 +4,7 @@ Usage: python check_employee_activation.py
 
 Changes the plan's limit for one check and puts it back.
 
-Sprint 3 (complaint submission): complaints exist but none is assigned before Sprint 5, so deactivation counts none
+Sprint 4 (automatic analysis): complaints exist but none is assigned before Sprint 5, so deactivation counts none
 and goes through. The cases that need assigned complaints (refused while one is hers, the assignment picker, her closed
 complaint, reopening it) and the one that reads the organization audit log (Sprint 6) return with their sprints.
 """
@@ -78,7 +78,7 @@ with sync_playwright() as playwright:
         listed = [item["display_name"] for item in call("GET", "/api/v1/employees", token=admin)[1]]
         assert LAILA not in listed, listed
         ui_login(admin_tab, "admin@north-telecom.test", "demo-password-1", portal="tenant_admin")
-        expect(admin_tab.get_by_role("heading", name="ملفي").first).to_be_visible(timeout=15000)
+        expect(admin_tab.get_by_role("heading", name="الشكاوى").first).to_be_visible(timeout=15000)
     results.run("4 the list of active employees does not list her", active_list_hides_her, screenshot_of_failure)
 
     def employees_page_shows_her_inactive():
@@ -133,7 +133,7 @@ with sync_playwright() as playwright:
         admin_tab.get_by_role("row").filter(has_text=LAILA).get_by_role("button", name="إعادة التفعيل").click()
         expect(admin_tab.get_by_text(f"أُعيد تفعيل حساب {LAILA}.").first).to_be_visible(timeout=10000)
         ui_login(laila_tab, LAILA_EMAIL, LAILA_PASSWORD, portal="employees")
-        expect(laila_tab.get_by_role("heading", name="ملفي").first).to_be_visible(timeout=15000)
+        expect(laila_tab.get_by_role("heading", name="الشكاوى").first).to_be_visible(timeout=15000)
     results.run("7 reactivated from the page; she logs in with her old password", reactivated_and_logs_in,
                 screenshot_of_failure)
 

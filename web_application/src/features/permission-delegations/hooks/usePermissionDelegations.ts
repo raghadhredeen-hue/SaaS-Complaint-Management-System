@@ -1,6 +1,29 @@
-/**
- * Sprint 1 (account management): only the delegations' query key, which an employee's deactivation refreshes (it
- * removes the employee's delegations, FR-06). Listing, granting and revoking a delegation return with the
- * delegations page (FR-14, Sprint 4).
- */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { PermissionCode, PermissionDelegationsService } from "../../../api-client/generated";
+
 export const permissionDelegationsKey = ["permission-delegations"];
+
+/** Data only (SRP): who the tenant admin delegated priority setting to; grant and revoke. */
+export function usePermissionDelegations() {
+  return useQuery({ queryKey: permissionDelegationsKey, queryFn: () => PermissionDelegationsService.listPermissionDelegations() });
+}
+
+export function useGrantPriorityDelegation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (delegateAccountId: string) =>
+      PermissionDelegationsService.grantDelegatedPermission({
+        requestBody: { delegate_account_id: delegateAccountId, permission_code: PermissionCode.COMPLAINT_PRIORITY_LEVEL_ASSIGN },
+      }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: permissionDelegationsKey }),
+  });
+}
+
+export function useRevokeDelegation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (permissionDelegationId: string) => PermissionDelegationsService.revokeDelegatedPermission({ permissionDelegationId }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: permissionDelegationsKey }),
+  });
+}

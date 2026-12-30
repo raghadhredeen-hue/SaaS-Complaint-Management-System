@@ -1,11 +1,8 @@
-"""`BackgroundProcessRuntime`: the shared objects of the processes without HTTP (email relay, CLI tools).
+"""`BackgroundProcessRuntime`: the shared objects of the processes without HTTP (consumer, recovery job, email relay, CLI tools).
 
 They open tenant units of work exactly like HTTP requests do (same Connection
 Pooler, same domain event reactions), so a status change or a routing made by
 a background process behaves the same as one made through the API.
-
-Sprint 1: the reactions are built without a message broker (Sprint 4 adds it, with the AI consumer and the
-recovery job).
 """
 
 from collections.abc import Iterator
@@ -18,7 +15,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from connection_pooler import ConnectionPooler
 
-from core_service.application_factory import domain_event_subscriptions_factory
+from core_service.application_factory import domain_event_subscriptions_factory, integration_event_publisher_for
 from core_service.application_settings import ApplicationSettings
 from core_service.repositories.directory_db.tenant_directory_repository import SqlAlchemyTenantDirectoryRepository
 from core_service.tenant_resolver.tenant_directory_entry import TenantAccessStatus
@@ -44,7 +41,9 @@ class BackgroundProcessRuntime:
             settings=settings,
             directory_session_factory=sessionmaker(create_engine(settings.directory_database_url), expire_on_commit=False),
             connection_pooler=ConnectionPooler(settings.tenant_database_url_template, settings.maximum_open_tenant_engines),
-            build_domain_event_subscriptions=domain_event_subscriptions_factory(settings),
+            build_domain_event_subscriptions=domain_event_subscriptions_factory(
+                settings, integration_event_publisher_for(settings)
+            ),
         )
 
     def active_tenants(self) -> list[ResolvedTenant]:

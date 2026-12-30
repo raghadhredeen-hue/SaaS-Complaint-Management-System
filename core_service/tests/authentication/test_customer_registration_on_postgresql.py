@@ -42,6 +42,7 @@ def test_a_second_account_with_the_same_email_is_refused_and_the_session_goes_on
 def test_registration_queues_the_welcome_email_in_its_transaction(tenant_database_session) -> None:
     from datetime import timedelta
 
+    from message_broker import DisabledIntegrationEventPublisher
     from sqlalchemy import text
 
     from core_service.application_factory import domain_event_subscriptions_factory
@@ -59,7 +60,7 @@ def test_registration_queues_the_welcome_email_in_its_transaction(tenant_databas
     session = tenant_database_session
     settings = ApplicationSettings("unused", "unused/{database_name}", "unused-signing-key-of-32-characters!")
     tenant = ResolvedTenant(uuid4(), "test-tenant", "unused", "Name in the directory")
-    dispatcher = DomainEventDispatcher(domain_event_subscriptions_factory(settings)(session, tenant))
+    dispatcher = DomainEventDispatcher(domain_event_subscriptions_factory(settings, DisabledIntegrationEventPublisher())(session, tenant))
     accounts = SqlAlchemyUserAccountRepository(session)
     registration = CustomerRegistration(
         accounts, accounts, AccessTokenIssuance(settings.access_token_signing_key, timedelta(hours=1)), dispatcher

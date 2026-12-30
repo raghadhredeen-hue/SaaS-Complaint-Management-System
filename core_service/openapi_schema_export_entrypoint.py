@@ -7,6 +7,8 @@ because the schema depends only on the routes and DTOs.
 import json
 import sys
 
+from message_broker import DisabledIntegrationEventPublisher
+
 from core_service.application_factory import create_app
 from core_service.application_settings import ApplicationSettings
 
@@ -19,7 +21,7 @@ PLACEHOLDER_SETTINGS = ApplicationSettings(
 
 
 def openapi_schema() -> dict:
-    return create_app(PLACEHOLDER_SETTINGS).openapi()
+    return create_app(PLACEHOLDER_SETTINGS, integration_event_publisher=DisabledIntegrationEventPublisher()).openapi()
 
 
 if __name__ == "__main__":

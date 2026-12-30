@@ -1,1 +1,1 @@
-# مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): خدمة التحليل الآلي (FR-11 إلى FR-13، FR-35). لا منطق فيه في Sprint 1 (إدارة الحسابات).
+"""AI Microservice (ADR-008): one service, one `AIAnalysisCompleted` per complaint, no database."""

@@ -27,12 +27,13 @@ def _settings():
 
 def _dispatcher_of_a_real_unit_of_work(session, settings):
     """The same reactions as a request: audit log, email outbox and (here disabled) publishing."""
+    from message_broker import DisabledIntegrationEventPublisher
 
     from core_service.application_factory import domain_event_subscriptions_factory
     from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventDispatcher
     from core_service.tenant_resolver.resolved_tenant import ResolvedTenant
 
-    build = domain_event_subscriptions_factory(settings)
+    build = domain_event_subscriptions_factory(settings, DisabledIntegrationEventPublisher())
     return DomainEventDispatcher(build(session, ResolvedTenant(uuid4(), "north-telecom", "unused", "North Telecom")))
 
 

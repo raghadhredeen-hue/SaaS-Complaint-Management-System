@@ -5,10 +5,18 @@
 export const $ComplaintListingPageResponse = {
     properties: {
         complaints: {
-            type: 'array',
-            contains: {
-                type: 'ComplaintForCustomerResponse',
-            },
+            type: 'any-of',
+            contains: [{
+                type: 'array',
+                contains: {
+                    type: 'ComplaintForStaffResponse',
+                },
+            }, {
+                type: 'array',
+                contains: {
+                    type: 'ComplaintForCustomerResponse',
+                },
+            }],
             isRequired: true,
         },
         total_count: {

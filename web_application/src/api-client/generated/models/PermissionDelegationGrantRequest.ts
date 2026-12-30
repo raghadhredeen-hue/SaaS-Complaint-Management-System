@@ -1,2 +1,10 @@
-// مؤجل إلى Sprint 4 (التحليل الآلي للشكوى): نوع مولَّد من OpenAPI يخص تفويض تحديد الأولوية (FR-14). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { PermissionCode } from './PermissionCode';
+export type PermissionDelegationGrantRequest = {
+    delegate_account_id: string;
+    permission_code: PermissionCode;
+};
+

@@ -2,16 +2,15 @@
 
 1. Checks what the run needs (environment, Node, Playwright, free ports).
 2. Resets the demo data after you type RESET (reset_demo_data.py).
-3. Starts the mail sink, the Core Service, the email delivery and the web server.
+3. Starts the mail sink, the Core Service (AI in the same process), the email delivery and the web server.
 4. Runs the checks in order: rehearsal, search, initial logo, employee activation, the organization's login pages,
-   all pages, workspace flows (the settings, the plans and a customer's complaint).
+   all pages, workspace flows; then the RabbitMQ check when MESSAGE_BROKER_URL is set and RabbitMQ answers.
 5. Stops everything it started and prints a summary. Logs and screenshots stay in work/.
 
 Usage: python run_live_checks.py        (from run_live_checks.bat, which loads local_env.bat first)
 
-Sprint 3 (complaint submission): the checks of the Sprint 1 to 3 pages. The staff's part of the workspace flows and
-the RabbitMQ check return with their sprints (4 to 6, and 4); the Core Service needs no RabbitMQ, and keeps the forms'
-MongoDB in memory (mongomock).
+Sprint 4 (automatic analysis): the checks of the Sprint 1 to 4 pages, with the analysis in the Core Service's process,
+and the RabbitMQ check. The staff's handling of a complaint up to closing returns with Sprints 5 and 6.
 """
 
 import importlib.util
@@ -44,7 +43,7 @@ CHECKS = (
     ("employee activation (FR-06)", "check_employee_activation.py"),
     ("organization login pages", "check_tenant_login_pages.py"),
     ("all pages (Arabic, dark, English, phone)", "check_all_pages.py"),
-    ("workspace flows (the settings, the plans and a customer's complaint)", "check_workspace_flows.py"),
+    ("workspace flows (the settings, the plans and a complaint from submission to its analysis)", "check_workspace_flows.py"),
 )
 REQUIRED_ENVIRONMENT = ("DIRECTORY_DATABASE_URL", "TENANT_DATABASE_URL_TEMPLATE", "POSTGRESQL_ADMIN_URL",
                         "ACCESS_TOKEN_SIGNING_KEY")
@@ -137,8 +136,8 @@ def core_service_answers() -> bool:
         return False
 
 
-def start_core_service(services: Services) -> None:
-    services.start("core_service", [sys.executable, str(LIVE_CHECKS_DIRECTORY / "launch_core_service.py")],
+def start_core_service(services: Services, mode: str) -> None:
+    services.start("core_service", [sys.executable, str(LIVE_CHECKS_DIRECTORY / "launch_core_service.py"), mode],
                    PROJECT_ROOT)
     wait_until(lambda: port_is_open(CORE_PORT), 90, "Core Service")
 
@@ -160,6 +159,18 @@ def run_check(services: Services, title: str, script: str) -> tuple[str, str, st
     return title, "PASS" if process.returncode == 0 else "FAIL", result_line or f"no RESULT line (exit {process.returncode})"
 
 
+def broker_is_available() -> tuple[bool, str]:
+    url = os.environ.get("MESSAGE_BROKER_URL")
+    if not url:
+        return False, "MESSAGE_BROKER_URL غير مضبوط"
+    from urllib.parse import urlparse
+
+    parsed = urlparse(url)
+    if not port_is_open(parsed.port or 5672, parsed.hostname or "localhost"):
+        return False, f"RabbitMQ لا يجيب على {parsed.hostname}:{parsed.port or 5672}"
+    return True, ""
+
+
 def main() -> int:
     print("الفحوص الحية — Complaint System\n", flush=True)
     problems = problems_before_starting()
@@ -175,7 +186,7 @@ def main() -> int:
     try:
         print("\nتشغيل الخدمات:", flush=True)
         services.start("smtp_sink", [sys.executable, str(LIVE_CHECKS_DIRECTORY / "smtp_sink.py")], LIVE_CHECKS_DIRECTORY)
-        start_core_service(services)
+        start_core_service(services, "in-process")
         services.start("email_delivery", [sys.executable, "-m", "core_service.email_notification_delivery_entrypoint",
                                           "--repeat-every-seconds", "2"], PROJECT_ROOT)
         services.start("web_application", [shutil.which("node"), str(VITE), "--port", str(WEB_PORT), "--strictPort"],
@@ -188,6 +199,20 @@ def main() -> int:
             if services.exited_early():
                 raise SystemExit(f"توقفت خدمة قبل الأوان: {services.exited_early()}؛ راجع {LOG_DIRECTORY}")
             summary.append(run_check(services, title, script))
+
+        available, reason = broker_is_available()
+        if available:
+            print("\nتشغيل وضع RabbitMQ:", flush=True)
+            services.stop("core_service")
+            start_core_service(services, "broker")
+            services.start("ai_microservice", [sys.executable, "-m", "ai_microservice.microservice_entrypoint"],
+                           PROJECT_ROOT)
+            services.start("ai_result_consumer",
+                           [sys.executable, "-m", "core_service.ai_analysis_result_consumer_entrypoint"], PROJECT_ROOT)
+            time.sleep(5)  # the two consumers connect to RabbitMQ
+            summary.append(run_check(services, "message broker (RabbitMQ)", "check_message_broker.py"))
+        else:
+            summary.append(("message broker (RabbitMQ)", "SKIP", reason))
     finally:
         print("\nإيقاف الخدمات:", flush=True)
         services.stop_all()

@@ -1,7 +1,6 @@
 # Initial CI (step 4): every test of every app on each push and pull request (`make test-all`),
 # with a PostgreSQL service so the database tests run instead of being skipped.
 # The one broker test needs RabbitMQ and stays skipped here.
-# Sprint 1 (account management): ai_microservice and its tests return with Sprint 4 (see the Makefile).
 
 name: continuous integration
 
@@ -42,7 +41,8 @@ jobs:
 
       - name: Install the Python packages
         run: |
-          pip install -e message_broker -e connection_pooler -e database_middleware -e "core_service[test]"
+          pip install -e message_broker -e connection_pooler -e database_middleware \
+                      -e "core_service[test]" -e "ai_microservice[test]"
 
       - name: Install the web application packages
         run: npm ci --no-audit --no-fund
