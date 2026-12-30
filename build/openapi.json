@@ -2016,6 +2016,31 @@
         }
       }
     },
+    "/api/v1/complaint-status-transition-rules": {
+      "get": {
+        "tags": [
+          "complaint-status-transitions"
+        ],
+        "summary": "List Complaint Status Transition Rules",
+        "operationId": "list_complaint_status_transition_rules",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ComplaintStatusTransitionRuleResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Complaint Status Transition Rules"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/complaints/{complaint_id}/status-transitions": {
       "get": {
         "tags": [
@@ -2041,11 +2066,520 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ComplaintStatusTransitionForStaffResponse"
+                      }
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ComplaintStatusTransitionForCustomerResponse"
+                      }
+                    }
+                  ],
+                  "title": "Response List Complaint Status Transitions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "complaint-status-transitions"
+        ],
+        "summary": "Record Complaint Status Transition",
+        "operationId": "record_complaint_status_transition",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintStatusTransitionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintStatusTransitionForStaffResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/resolution": {
+      "post": {
+        "tags": [
+          "complaint-resolution"
+        ],
+        "summary": "Resolve Complaint",
+        "operationId": "resolve_complaint",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintResolutionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintStatusTransitionForStaffResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/assignment": {
+      "put": {
+        "tags": [
+          "complaint-assignment"
+        ],
+        "summary": "Assign Complaint",
+        "operationId": "assign_complaint",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintAssignmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/internal-comments": {
+      "get": {
+        "tags": [
+          "internal-comments"
+        ],
+        "summary": "List Internal Comments",
+        "operationId": "list_internal_comments",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ComplaintStatusTransitionForCustomerResponse"
+                    "$ref": "#/components/schemas/InternalCommentResponse"
                   },
-                  "title": "Response List Complaint Status Transitions"
+                  "title": "Response List Internal Comments"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "internal-comments"
+        ],
+        "summary": "Post Internal Comment",
+        "operationId": "post_internal_comment",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InternalCommentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalCommentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/internal-comments/{internal_comment_id}": {
+      "put": {
+        "tags": [
+          "internal-comments"
+        ],
+        "summary": "Revise Internal Comment",
+        "operationId": "revise_internal_comment",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          },
+          {
+            "name": "internal_comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Internal Comment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InternalCommentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalCommentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "internal-comments"
+        ],
+        "summary": "Delete Internal Comment",
+        "operationId": "delete_internal_comment",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          },
+          {
+            "name": "internal_comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Internal Comment Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/due-date": {
+      "put": {
+        "tags": [
+          "complaint-due-date"
+        ],
+        "summary": "Set Complaint Due Date",
+        "operationId": "set_complaint_due_date",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintDueDateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/complaints/{complaint_id}/escalations": {
+      "get": {
+        "tags": [
+          "complaint-escalations"
+        ],
+        "summary": "List Complaint Escalations",
+        "operationId": "list_complaint_escalations",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComplaintEscalationResponse"
+                  },
+                  "title": "Response List Complaint Escalations"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "complaint-escalations"
+        ],
+        "summary": "Escalate Complaint",
+        "operationId": "escalate_complaint",
+        "parameters": [
+          {
+            "name": "complaint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Complaint Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplaintEscalationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplaintEscalationResponse"
                 }
               }
             }
@@ -2838,6 +3372,21 @@
         ],
         "title": "Body_replace_tenant_logo"
       },
+      "ComplaintAssignmentRequest": {
+        "properties": {
+          "assigned_employee_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Assigned Employee Account Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assigned_employee_account_id"
+        ],
+        "title": "ComplaintAssignmentRequest"
+      },
       "ComplaintAttachmentFileType": {
         "type": "string",
         "enum": [
@@ -2947,6 +3496,80 @@
         ],
         "title": "ComplaintDepartmentRoutingRequest",
         "description": "The tenant admin routes the complaint to an active department by hand (FR-14)."
+      },
+      "ComplaintDueDateRequest": {
+        "properties": {
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "due_date"
+        ],
+        "title": "ComplaintDueDateRequest"
+      },
+      "ComplaintEscalationRequest": {
+        "properties": {
+          "escalation_reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Escalation Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "escalation_reason"
+        ],
+        "title": "ComplaintEscalationRequest"
+      },
+      "ComplaintEscalationResponse": {
+        "properties": {
+          "complaint_escalation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Complaint Escalation Id"
+          },
+          "escalated_by_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Escalated By Account Id"
+          },
+          "escalated_by_display_name": {
+            "type": "string",
+            "title": "Escalated By Display Name"
+          },
+          "escalation_reason": {
+            "type": "string",
+            "title": "Escalation Reason"
+          },
+          "escalated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Escalated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_escalation_id",
+          "escalated_by_account_id",
+          "escalated_by_display_name",
+          "escalation_reason",
+          "escalated_at"
+        ],
+        "title": "ComplaintEscalationResponse"
       },
       "ComplaintForCustomerResponse": {
         "properties": {
@@ -3072,6 +3695,35 @@
             ],
             "title": "Priority Level Id"
           },
+          "assigned_employee_account_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Employee Account Id"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "is_overdue": {
+            "type": "boolean",
+            "title": "Is Overdue",
+            "default": false
+          },
           "extracted_complaint_details": {
             "anyOf": [
               {
@@ -3122,7 +3774,9 @@
           "department_routing_state",
           "department_id",
           "priority_assignment_state",
-          "priority_level_id"
+          "priority_level_id",
+          "assigned_employee_account_id",
+          "due_date"
         ],
         "title": "ComplaintForStaffResponse"
       },
@@ -3396,6 +4050,22 @@
         "title": "ComplaintPriorityLevelAssignmentRequest",
         "description": "The tenant admin, or an employee they delegated, sets the complaint's priority level by hand (FR-13, FR-14)."
       },
+      "ComplaintResolutionRequest": {
+        "properties": {
+          "resolution_summary": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Resolution Summary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resolution_summary"
+        ],
+        "title": "ComplaintResolutionRequest"
+      },
       "ComplaintStatus": {
         "type": "string",
         "enum": [
@@ -3440,6 +4110,120 @@
           "changed_at"
         ],
         "title": "ComplaintStatusTransitionForCustomerResponse"
+      },
+      "ComplaintStatusTransitionForStaffResponse": {
+        "properties": {
+          "complaint_status_transition_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Complaint Status Transition Id"
+          },
+          "previous_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComplaintStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "new_status": {
+            "$ref": "#/components/schemas/ComplaintStatus"
+          },
+          "changed_by_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Changed By Account Id"
+          },
+          "changed_by_display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By Display Name"
+          },
+          "changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Changed At"
+          },
+          "transition_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transition Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complaint_status_transition_id",
+          "previous_status",
+          "new_status",
+          "changed_by_account_id",
+          "changed_by_display_name",
+          "changed_at",
+          "transition_reason"
+        ],
+        "title": "ComplaintStatusTransitionForStaffResponse"
+      },
+      "ComplaintStatusTransitionRequest": {
+        "properties": {
+          "new_status": {
+            "$ref": "#/components/schemas/ComplaintStatus"
+          },
+          "transition_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transition Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "new_status"
+        ],
+        "title": "ComplaintStatusTransitionRequest"
+      },
+      "ComplaintStatusTransitionRuleResponse": {
+        "properties": {
+          "previous_status": {
+            "$ref": "#/components/schemas/ComplaintStatus"
+          },
+          "new_status": {
+            "$ref": "#/components/schemas/ComplaintStatus"
+          },
+          "required_inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Inputs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "previous_status",
+          "new_status",
+          "required_inputs"
+        ],
+        "title": "ComplaintStatusTransitionRuleResponse"
       },
       "ComplaintSubmissionRequest": {
         "properties": {
@@ -4029,6 +4813,77 @@
           "en"
         ],
         "title": "InterfaceLanguage"
+      },
+      "InternalCommentRequest": {
+        "properties": {
+          "comment_text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Comment Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "comment_text"
+        ],
+        "title": "InternalCommentRequest"
+      },
+      "InternalCommentResponse": {
+        "properties": {
+          "internal_comment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Internal Comment Id"
+          },
+          "comment_text": {
+            "type": "string",
+            "title": "Comment Text"
+          },
+          "written_by_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Written By Account Id"
+          },
+          "written_by_display_name": {
+            "type": "string",
+            "title": "Written By Display Name"
+          },
+          "written_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Written At"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "change_window_ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Change Window Ends At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "internal_comment_id",
+          "comment_text",
+          "written_by_account_id",
+          "written_by_display_name",
+          "written_at",
+          "edited_at",
+          "change_window_ends_at"
+        ],
+        "title": "InternalCommentResponse"
       },
       "LoginPortal": {
         "type": "string",

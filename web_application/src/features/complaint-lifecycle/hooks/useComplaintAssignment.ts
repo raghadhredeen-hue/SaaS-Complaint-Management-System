@@ -1,2 +1,13 @@
-// مؤجل إلى Sprint 5 (معالجة الشكوى): معالجة الشكوى (FR-15 إلى FR-19، FR-34، FR-39). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { ComplaintAssignmentService } from "../../../api-client/generated";
+
+/** Data only (SRP): the tenant admin assigns a complaint to one employee (FR-17). */
+export function useComplaintAssignment(complaintId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (employeeAccountId: string) =>
+      ComplaintAssignmentService.assignComplaint({ complaintId, requestBody: { assigned_employee_account_id: employeeAccountId } }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["complaints"] }),
+  });
+}

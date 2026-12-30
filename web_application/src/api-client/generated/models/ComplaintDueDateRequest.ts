@@ -1,2 +1,8 @@
-// مؤجل إلى Sprint 5 (معالجة الشكوى): نوع مولَّد من OpenAPI يخص المواعيد النهائية (FR-34). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export type ComplaintDueDateRequest = {
+    due_date: (string | null);
+};
+

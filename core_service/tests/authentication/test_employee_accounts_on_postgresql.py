@@ -5,9 +5,6 @@ With the same reactions as a request (audit log, email outbox):
   saved together, in the transaction of the creation;
 - an edit is saved with its audit entry;
 - only an employee account is locked for editing.
-
-Sprint 1 (account management): the count of an employee's unclosed assigned complaints and their unassignment
-are tested on PostgreSQL with complaint processing (Sprint 5); until then deactivation counts none.
 """
 
 from uuid import uuid4
@@ -18,6 +15,8 @@ pytestmark = pytest.mark.requires_tenant_database
 
 
 def _management_of_a_real_unit_of_work(session):
+    from message_broker import DisabledIntegrationEventPublisher
+
     from core_service.application_factory import domain_event_subscriptions_factory
     from core_service.application_settings import ApplicationSettings
     from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventDispatcher
@@ -33,8 +32,6 @@ def _management_of_a_real_unit_of_work(session):
 
     settings = ApplicationSettings("unused", "unused/{database_name}", "unused-signing-key-of-32-characters!")
     tenant = ResolvedTenant(uuid4(), "test-tenant", "unused", "Name in the directory")
-    from message_broker import DisabledIntegrationEventPublisher
-
     dispatcher = DomainEventDispatcher(domain_event_subscriptions_factory(settings, DisabledIntegrationEventPublisher())(session, tenant))
     accounts = SqlAlchemyUserAccountRepository(session)
     management = EmployeeAccountManagement(
@@ -180,6 +177,29 @@ def test_inactive_employees_are_listed_only_when_asked(tenant_database_session) 
     assert accounts.find_active_user_account(inactive.user_account_id) is not None
 
 
+def test_unclosed_assigned_complaints_are_counted(tenant_database_session) -> None:
+    from sqlalchemy import text
+
+    from core_service.authentication.account_type import AccountType
+    from core_service.repositories.complaint_lifecycle.complaint_record_repository import SqlAlchemyComplaintRecordRepository
+    from core_service.tests.database_fixtures.tenant_test_data import add_test_account, add_test_complaint
+
+    session = tenant_database_session
+    complaints = SqlAlchemyComplaintRecordRepository(session)
+    employee = add_test_account(session, AccountType.TENANT_EMPLOYEE, "ليلى")
+    other = add_test_account(session, AccountType.TENANT_EMPLOYEE, "خالد")
+    for status in ("new", "in_progress", "resolved", "closed"):
+        complaint_id, _ = add_test_complaint(session)
+        complaints.assign_employee(complaint_id, employee.user_account_id)
+        session.execute(text("UPDATE complaints SET status = CAST(:status AS complaint_status) WHERE complaint_id = :id"),
+                        {"status": status, "id": complaint_id})
+    other_complaint_id, _ = add_test_complaint(session)
+    complaints.assign_employee(other_complaint_id, other.user_account_id)
+
+    assert complaints.count_unclosed_complaints_assigned_to(employee.user_account_id) == 3
+    assert complaints.count_unclosed_complaints_assigned_to(uuid4()) == 0
+
+
 def test_delegations_of_an_account_are_removed_and_returned(tenant_database_session) -> None:
     from datetime import UTC, datetime
 
@@ -207,3 +227,19 @@ def test_delegations_of_an_account_are_removed_and_returned(tenant_database_sess
     assert delegations.delegated_permission_codes_of(employee.user_account_id) == frozenset()
     assert delegations.delegated_permission_codes_of(other.user_account_id) == {PermissionCode.COMPLAINT_PRIORITY_LEVEL_ASSIGN}
     assert delegations.remove_permission_delegations_of(employee.user_account_id) == []
+
+
+def test_unassigning_clears_the_employee(tenant_database_session) -> None:
+    from core_service.authentication.account_type import AccountType
+    from core_service.repositories.complaint_lifecycle.complaint_record_repository import SqlAlchemyComplaintRecordRepository
+    from core_service.tests.database_fixtures.tenant_test_data import add_test_account, add_test_complaint
+
+    session = tenant_database_session
+    complaints = SqlAlchemyComplaintRecordRepository(session)
+    employee = add_test_account(session, AccountType.TENANT_EMPLOYEE, "ليلى")
+    complaint_id, _ = add_test_complaint(session)
+    complaints.assign_employee(complaint_id, employee.user_account_id)
+
+    complaints.unassign_employee(complaint_id)
+
+    assert complaints.find_complaint_visibility_facts(complaint_id).assigned_employee_account_id is None

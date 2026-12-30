@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next";
 
-import type { ComplaintStatusTransitionForCustomerResponse } from "../../../api-client/generated";
+import type {
+  ComplaintStatusTransitionForCustomerResponse,
+  ComplaintStatusTransitionForStaffResponse,
+} from "../../../api-client/generated";
 import { EmptyState } from "../../../design-system/EmptyState";
 import { LoadingSkeleton } from "../../../design-system/LoadingSkeleton";
 import { useDateFormatting } from "../../../localization/useDateFormatting";
@@ -12,12 +15,15 @@ import styles from "./ComplaintStatusTransitionTimeline.module.css";
  * The complaint timeline: its status transitions, oldest first (FR-16, FR-37). Used on the
  * staff page and the customer page: the server decides which fields each one
  * receives (staff: who and why), and this component shows what is there.
- *
- * Sprint 3 (complaint submission): the customer's timeline. Who made each change and why, for the staff, return
- * with the complaint handling (Sprint 5).
  */
 interface ComplaintStatusTransitionTimelineProps {
   complaintId: string;
+}
+
+type VisibleTransition = ComplaintStatusTransitionForStaffResponse | ComplaintStatusTransitionForCustomerResponse;
+
+function isStaffView(transition: VisibleTransition): transition is ComplaintStatusTransitionForStaffResponse {
+  return "changed_by_account_id" in transition;
 }
 
 export function ComplaintStatusTransitionTimeline({ complaintId }: ComplaintStatusTransitionTimelineProps) {
@@ -33,7 +39,7 @@ export function ComplaintStatusTransitionTimeline({ complaintId }: ComplaintStat
     <section aria-labelledby="complaint-timeline-title">
       <h2 id="complaint-timeline-title">{t("statusTransitions.timelineTitle")}</h2>
       <ol className={styles.timeline}>
-        {transitions.data.map((transition: ComplaintStatusTransitionForCustomerResponse) => (
+        {transitions.data.map((transition: VisibleTransition) => (
           <li key={transition.complaint_status_transition_id} className={styles.entry}>
             <span className={styles.dot} aria-hidden="true" />
             <div>
@@ -47,7 +53,16 @@ export function ComplaintStatusTransitionTimeline({ complaintId }: ComplaintStat
               </p>
               <p className={styles.meta}>
                 <time dateTime={transition.changed_at}>{formatDateTime(transition.changed_at)}</time>
+                {isStaffView(transition) && transition.changed_by_display_name && (
+                  <> · {t("statusTransitions.changedBy", { name: transition.changed_by_display_name })}</>
+                )}
               </p>
+              {isStaffView(transition) && transition.transition_reason && (
+                <blockquote className={styles.reason}>
+                  <span className={styles.reasonLabel}>{t("statusTransitions.reason")}</span>
+                  {transition.transition_reason}
+                </blockquote>
+              )}
             </div>
           </li>
         ))}

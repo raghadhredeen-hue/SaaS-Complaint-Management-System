@@ -9,6 +9,7 @@ import { TableContainer } from "../../../design-system/TableContainer";
 import { useDateFormatting } from "../../../localization/useDateFormatting";
 import { ComplaintClassificationSummary } from "../../complaint-lifecycle/components/ComplaintClassificationSummary";
 import { PossibleDuplicateBadge } from "../../complaint-analysis/components/PossibleDuplicate";
+import { ComplaintOverdueBadge } from "../../complaint-lifecycle/components/ComplaintOverdueBadge";
 import { ComplaintStatusBadge } from "../../complaint-lifecycle/components/ComplaintStatusBadge";
 import { ComplaintTimelinePanel } from "../../complaint-lifecycle/components/ComplaintTimelinePanel";
 import { isStaffComplaint } from "../../complaint-lifecycle/isStaffComplaint";
@@ -24,9 +25,6 @@ interface ComplaintListingTableProps {
  * The complaints list on wide screens. A row opens in place to show the complaint's timeline and actions
  * (`useOpenComplaint`). The submission date header switches the order (newest or oldest first).
  * Staff rows also show the department and priority; customer rows never receive them.
- *
- * Sprint 4 (automatic analysis): the staff's classification column and the possible duplicate badge. The overdue
- * badge returns with the due dates (Sprint 5).
  */
 export function ComplaintListingTable({ complaints, order, onOrderChange }: ComplaintListingTableProps) {
   const { t } = useTranslation();
@@ -74,6 +72,7 @@ export function ComplaintListingTable({ complaints, order, onOrderChange }: Comp
                 <td>
                   <span className={tableStyles.badges}>
                     <ComplaintStatusBadge status={complaint.status} />
+                    {isStaffComplaint(complaint) && complaint.is_overdue && <ComplaintOverdueBadge />}
                     {isStaffComplaint(complaint) && complaint.possible_duplicate_of && <PossibleDuplicateBadge />}
                   </span>
                 </td>

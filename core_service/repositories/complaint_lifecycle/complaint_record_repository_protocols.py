@@ -8,12 +8,13 @@ a row lock until the transaction ends, so two writers of the same column on the
 same complaint run one after the other.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Protocol
 from uuid import UUID
 
 from core_service.complaint_lifecycle.complaint_enums import (
+    ComplaintStatus,
     DepartmentRoutingState,
     PriorityAssignmentState,
 )
@@ -21,6 +22,7 @@ from core_service.complaint_lifecycle.complaint_listing_criteria import Complain
 from core_service.complaint_lifecycle.complaint_summary import (
     ComplaintExtractedDetail,
     ComplaintFormAnswers,
+    ComplaintDueDateFacts,
     ComplaintSummary,
     NewComplaint,
 )
@@ -40,6 +42,20 @@ class ComplaintPriorityAssignmentWriter(Protocol):
         priority_level_id: UUID,
         priority_assignment_state: PriorityAssignmentState,
     ) -> None: ...
+
+
+class ComplaintCurrentStatusWriter(Protocol):
+    """Used only by `ComplaintStatusTransitionRecorder` (ADR-015)."""
+
+    def lock_current_status(self, complaint_id: UUID) -> ComplaintStatus:
+        """Raises `ComplaintNotFound` when the complaint does not exist."""
+        ...
+
+    def set_current_status(self, complaint_id: UUID, new_status: ComplaintStatus) -> None: ...
+
+
+class ComplaintResolutionSummaryWriter(Protocol):
+    def record_resolution_summary(self, complaint_id: UUID, resolution_summary: str) -> None: ...
 
 
 class ComplaintRegistrationWriter(Protocol):
@@ -86,6 +102,20 @@ class ComplaintExtractedDetailsWriter(Protocol):
     def record_extracted_complaint_details(self, complaint_id: UUID, details: tuple[ComplaintExtractedDetail, ...]) -> None: ...
 
 
+class ComplaintAssignmentWriter(Protocol):
+    """Used only by `ComplaintAssignment` (FR-17)."""
+
+    def assign_employee(self, complaint_id: UUID, employee_account_id: UUID) -> None:
+        """Raises `ComplaintNotFound` when the complaint does not exist."""
+        ...
+
+
+class ComplaintUnassignmentWriter(Protocol):
+    def unassign_employee(self, complaint_id: UUID) -> None:
+        """A reopened complaint whose employee is inactive loses its assignment (FR-06)."""
+        ...
+
+
 class UnclosedAssignedComplaintCounter(Protocol):
     def count_unclosed_complaints_assigned_to(self, employee_account_id: UUID) -> int:
         """Its assigned complaints that are new, in progress or resolved (an employee's deactivation, FR-06)."""
@@ -106,3 +136,11 @@ class ComplaintAwaitingAnalysisReader(Protocol):
     def list_complaint_ids_awaiting_analysis(self, submitted_before: datetime) -> list[UUID]:
         """Complaints still waiting for their priority from the analysis, oldest first."""
         ...
+
+
+class ComplaintDueDateWriter(Protocol):
+    def lock_complaint_due_date(self, complaint_id: UUID) -> ComplaintDueDateFacts:
+        """The complaint's due date facts, with the complaint locked until the transaction ends."""
+        ...
+
+    def write_complaint_due_date(self, complaint_id: UUID, due_date: date | None, set_manually: bool) -> None: ...

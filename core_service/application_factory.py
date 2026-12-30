@@ -9,9 +9,9 @@ Tests pass their own publisher instead of the configured one. The HTTP
 application never sends an email: it queues them in the outbox, and
 `email_notification_delivery_entrypoint.py` sends them.
 
-Sprint 4 (automatic analysis): the routers of Sprints 1 to 3 with the priority delegations, and the message broker
-that sends complaints to the AI Microservice. The complaints' emails (Sprint 6), due dates and reopening (Sprint 5)
-and the audit log page (Sprint 6) return with their sprints.
+Sprint 5 (complaint handling): the routers of Sprints 1 to 4 with handling a complaint (assignment, status, resolution,
+internal comments, due dates, escalation), and the message broker that sends complaints to the AI Microservice. The
+complaints' emails and the audit log page return with Sprint 6.
 """
 
 import logging
@@ -43,15 +43,23 @@ from core_service.authentication.permission_delegations.permission_delegation_ro
 from core_service.authentication.user_accounts.user_account_routes import user_account_router
 from core_service.complaint_api.complaint_api_routes import complaint_api_router
 from core_service.complaint_api.domain_error_http_mapping import register_domain_error_responses
+from core_service.complaint_lifecycle.complaint_due_date_management import ComplaintDueDateManagement
 from core_service.complaint_lifecycle.complaint_lifecycle_routes import complaint_lifecycle_router
+from core_service.complaint_lifecycle.reopened_complaint_unassignment import ReopenedComplaintUnassignment
 from core_service.complaint_search_and_reporting.complaint_search_and_reporting_routes import (
     complaint_search_and_reporting_router,
 )
 from core_service.email_delivery.email_template_rendering import EmailTemplateRendering
-from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventSubscriptions
+from core_service.event_publisher_consumer.domain_event_dispatcher import (
+    DomainEventSubscriptions,
+    FollowUpEventDispatch,
+)
 from core_service.event_publisher_consumer.domain_event_subscriptions import register_every_domain_event_subscriber
 from core_service.notifications_and_audit.audit_log_recording import AuditLogRecorder
 from core_service.repositories.authentication.user_account_repository import SqlAlchemyUserAccountRepository
+from core_service.repositories.complaint_lifecycle.complaint_record_repository import (
+    SqlAlchemyComplaintRecordRepository,
+)
 from core_service.repositories.dynamic_form_engine.complaint_form_answers_repository import (
     DocumentComplaintFormAnswersRepository,
 )
@@ -70,6 +78,7 @@ from core_service.repositories.notifications_and_audit.email_notification_delive
     SqlAlchemyEmailNotificationDeliveryRepository,
 )
 from core_service.repositories.tenant_database_session import DomainEventSubscriptionsFactory, unit_dispatcher_factory
+from core_service.repositories.tenant_setup.priority_level_repository import SqlAlchemyPriorityLevelRepository
 from core_service.repositories.tenant_setup.tenant_branding_repository import SqlAlchemyTenantBrandingRepository
 from core_service.repositories.tenant_setup.tenant_profile_repository import SqlAlchemyTenantProfileRepository
 from core_service.repositories.dynamic_form_engine.tenant_document_collections import (
@@ -137,13 +146,19 @@ def domain_event_subscriptions_factory(
             profile = SqlAlchemyTenantProfileRepository(session).get_tenant_profile().profile
             return public_tenant_branding_of(profile, tenant.display_name).organization_name_in(language)
 
+        complaint_records = SqlAlchemyComplaintRecordRepository(session)
+
+        def tenant_time_zone() -> str:
+            return SqlAlchemyTenantProfileRepository(session).get_tenant_profile().profile.time_zone
+
+        subscriptions = DomainEventSubscriptions()
         answers_writer = (
             DocumentComplaintFormAnswersRepository(tenant_document_database.collections_for(tenant.tenant_slug))
             if tenant_document_database is not None
             else None
         )
         return register_every_domain_event_subscriber(
-            DomainEventSubscriptions(),
+            subscriptions,
             password_reset_link_notifier=PasswordResetEmailNotifier(queuing),
             customer_registration_notifier=CustomerRegistrationEmailNotifier(
                 queuing, organization_name_in, settings.customer_portal_url(tenant.tenant_slug)
@@ -160,6 +175,14 @@ def domain_event_subscriptions_factory(
             tenant_file_storage=tenant_file_storage_for(settings, tenant),
             complaint_form_answers_writer=answers_writer,
             integration_event_publisher=integration_event_publisher,
+            complaint_due_date_management=ComplaintDueDateManagement(
+                complaint_records, SqlAlchemyPriorityLevelRepository(session), tenant_time_zone,
+                FollowUpEventDispatch(subscriptions),
+            ),
+            reopened_complaint_unassignment=ReopenedComplaintUnassignment(
+                complaint_records, SqlAlchemyUserAccountRepository(session), complaint_records,
+                FollowUpEventDispatch(subscriptions),
+            ),
         )
 
     return build_domain_event_subscriptions

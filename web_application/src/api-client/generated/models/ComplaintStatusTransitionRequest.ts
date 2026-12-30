@@ -1,2 +1,10 @@
-// مؤجل إلى Sprint 5 (معالجة الشكوى): نوع مولَّد من OpenAPI يخص تغيير حالة الشكوى (FR-19). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { ComplaintStatus } from './ComplaintStatus';
+export type ComplaintStatusTransitionRequest = {
+    new_status: ComplaintStatus;
+    transition_reason?: (string | null);
+};
+

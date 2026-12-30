@@ -20,6 +20,9 @@ export type ComplaintForStaffResponse = {
     department_id: (string | null);
     priority_assignment_state: PriorityAssignmentState;
     priority_level_id: (string | null);
+    assigned_employee_account_id: (string | null);
+    due_date: (string | null);
+    is_overdue?: boolean;
     extracted_complaint_details?: (Array<ExtractedComplaintDetailResponse> | null);
     possible_duplicate_of?: (PossibleDuplicateOfResponse | null);
     complaint_type_id?: (string | null);

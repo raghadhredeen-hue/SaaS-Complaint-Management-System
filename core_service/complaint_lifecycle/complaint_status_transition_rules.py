@@ -13,7 +13,9 @@ from core_service.complaint_lifecycle.complaint_domain_errors import ComplaintSt
 from core_service.complaint_lifecycle.complaint_enums import ComplaintStatus
 from core_service.complaint_lifecycle.complaint_status_transition_requirements import (
     ProposedStatusTransition,
+    ResolutionSummaryRequirement,
     StatusTransitionRequirement,
+    TransitionReasonRequirement,
 )
 
 
@@ -24,8 +26,17 @@ class ComplaintStatusTransitionRule:
     requirements: tuple[StatusTransitionRequirement, ...] = ()
 
 
+_REASON = TransitionReasonRequirement()
+_RESOLUTION_SUMMARY = ResolutionSummaryRequirement()
+
 ALLOWED_COMPLAINT_STATUS_TRANSITIONS: tuple[ComplaintStatusTransitionRule, ...] = (
     ComplaintStatusTransitionRule(None, ComplaintStatus.NEW),                                         # FR-10 registration
+    ComplaintStatusTransitionRule(ComplaintStatus.NEW, ComplaintStatus.IN_PROGRESS),
+    ComplaintStatusTransitionRule(ComplaintStatus.NEW, ComplaintStatus.CLOSED, (_REASON,)),            # duplicate / out of scope
+    ComplaintStatusTransitionRule(ComplaintStatus.IN_PROGRESS, ComplaintStatus.RESOLVED, (_RESOLUTION_SUMMARY,)),  # FR-19
+    ComplaintStatusTransitionRule(ComplaintStatus.RESOLVED, ComplaintStatus.CLOSED),
+    ComplaintStatusTransitionRule(ComplaintStatus.RESOLVED, ComplaintStatus.IN_PROGRESS, (_REASON,)),  # FR-29 reopen
+    ComplaintStatusTransitionRule(ComplaintStatus.CLOSED, ComplaintStatus.IN_PROGRESS, (_REASON,)),    # FR-29 reopen
 )
 
 
@@ -48,3 +59,7 @@ class ComplaintStatusTransitionPolicy:
             )
         for requirement in rule.requirements:
             requirement.ensure_satisfied(proposed_transition)
+
+    def transitions_open_to_staff(self) -> list[ComplaintStatusTransitionRule]:
+        """Every transition except registration, which only complaint submission records."""
+        return [rule for rule in self._allowed_transitions if rule.previous_status is not None]

@@ -1,2 +1,9 @@
-// مؤجل إلى Sprint 5 (معالجة الشكوى): معالجة الشكوى (FR-15 إلى FR-19، FR-34، FR-39). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+import { useTranslation } from "react-i18next";
+
+import styles from "./ComplaintStatusBadge.module.css";
+
+/** "Overdue" next to a complaint's status, for the staff (FR-34): the server says when (`is_overdue`). */
+export function ComplaintOverdueBadge() {
+  const { t } = useTranslation();
+  return <span className={`${styles.badge} ${styles.danger}`}>{t("complaints.overdue")}</span>;
+}

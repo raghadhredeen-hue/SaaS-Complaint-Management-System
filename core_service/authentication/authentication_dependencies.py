@@ -1,7 +1,6 @@
 """Wiring of identity and access (DIP): the only place that picks the SQLAlchemy implementations."""
 
 from datetime import UTC, datetime
-from uuid import UUID
 
 from fastapi import Depends, Request
 
@@ -194,15 +193,6 @@ def get_employee_account_management(
     )
 
 
-class NoUnclosedAssignedComplaintsUntilSprint5:
-    """Sprint 1 stub of `UnclosedAssignedComplaintCounter` (FR-06): complaints arrive in Sprint 3 and their
-    assignment in Sprint 5, so no employee has an unclosed assigned complaint yet. Sprint 5 puts back
-    `SqlAlchemyComplaintRecordRepository` here."""
-
-    def count_unclosed_complaints_assigned_to(self, employee_account_id: UUID) -> int:
-        return 0
-
-
 def get_employee_account_activation(
     tenant_database_session: TenantDatabaseSession,
     tenant: ResolvedTenant = Depends(resolve_request_tenant),
@@ -210,7 +200,7 @@ def get_employee_account_activation(
 ) -> EmployeeAccountActivation:
     return EmployeeAccountActivation(
         SqlAlchemyUserAccountRepository(tenant_database_session),
-        NoUnclosedAssignedComplaintsUntilSprint5(),
+        SqlAlchemyComplaintRecordRepository(tenant_database_session),
         SqlAlchemyPermissionDelegationRepository(tenant_database_session),
         domain_event_dispatcher,
         subscription_limit_enforcement=subscription_limit_enforcement_for(tenant_database_session),

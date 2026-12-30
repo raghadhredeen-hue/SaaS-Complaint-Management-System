@@ -7,11 +7,11 @@ note nor the staff file) and rates it, the staff close it and read its audit log
 reports and the organization audit log show the work, and the platform admin edits a subscription plan.
 Names carry a run suffix, so the check also runs again on the same data.
 
-Sprint 4 (automatic analysis): the organization's settings with the priority levels, the analysis threshold and
-delegation, the customer's empty and complete complaint (a type, the form's field and a photo) with its panel, the
-staff panel's form answer and photo, its routing to a department and its priority, and the platform admin's
-subscription plan. The assignment, due date, notes, staff files, status changes up to closing, the rating, the
-escalation, the reports and the organization audit log return with their sprints (5 and 6).
+Sprint 5 (complaint handling): the organization's settings, one complaint from the customer's form to its closing
+(routed, prioritised, assigned, dated, noted, given a staff file, started, resolved and closed; the customer sees the
+resolution, not the internal note nor the staff file), an employee's escalation, and the platform admin's
+subscription plan. The rating, the complaint's audit log, the reports and the organization audit log return with
+Sprint 6; until the list's search returns with it too, a complaint is found by its reference in the list's rows.
 """
 
 import base64
@@ -21,10 +21,12 @@ import time
 
 from playwright.sync_api import expect, sync_playwright
 
-from live_check_common import BASE, SHOT_DIRECTORY, WORK_DIRECTORY, CheckResults, ui_login
+from live_check_common import (BASE, SHOT_DIRECTORY, WORK_DIRECTORY, CheckResults, access_token, call,
+                               submit_complaint_by_api, ui_login)
 
 TENANT = "north-telecom"
 ADMIN = ("admin@north-telecom.test", "demo-password-1")
+EMPLOYEE = ("billing.employee@north-telecom.test", "demo-password-1")
 CUSTOMER = ("customer@north-telecom.test", "demo-password-1")
 PLATFORM = ("platform.admin@complaints.test", "Platform-Demo-2026")
 RUN = time.strftime("%H%M%S")
@@ -36,10 +38,11 @@ state: dict[str, str] = {}
 def files() -> dict[str, str]:
     WORK_DIRECTORY.mkdir(parents=True, exist_ok=True)
     customer_file = WORK_DIRECTORY / f"customer-photo-{RUN}.png"
+    staff_file = WORK_DIRECTORY / f"staff-scan-{RUN}.png"
     logo_file = WORK_DIRECTORY / f"logo-{RUN}.png"
-    for path in (customer_file, logo_file):
+    for path in (customer_file, staff_file, logo_file):
         path.write_bytes(PNG)
-    return {"customer": str(customer_file), "logo": str(logo_file)}
+    return {"customer": str(customer_file), "staff": str(staff_file), "logo": str(logo_file)}
 
 
 def dialog(page):
@@ -293,7 +296,7 @@ def main() -> None:
             expect(panel.get_by_text(f"customer-photo-{RUN}.png").first).to_be_visible()
         results.run("staff panel: the form's answer and the customer's photo are shown", staff_sees_submission, shot(admin))
 
-        def classify():
+        def classify_assign_date():
             panel = open_complaint(admin, "/workspace/complaints", state["reference"])
             panel.get_by_role("button", name="توجيه إلى قسم").click()
             dialog(admin).get_by_role("combobox").first.select_option(label="الدعم الفني")
@@ -301,9 +304,93 @@ def main() -> None:
             panel.get_by_role("button", name="تحديد الأولوية").click()
             dialog(admin).get_by_role("combobox").first.select_option(label="عالية")
             submit_dialog(admin)
+            panel.get_by_role("button", name="إسناد إلى موظف").click()
+            dialog(admin).get_by_role("combobox").first.select_option(label="Billing Employee")
+            submit_dialog(admin)
+            expect(panel.get_by_text("Billing Employee").first).to_be_visible(timeout=10000)
+            panel.get_by_role("button", name="تعديل موعد الاستحقاق").click()
+            box = dialog(admin)
+            box.get_by_label("اليوم المستحق", exact=True).fill(time.strftime("%Y-%m-%d", time.localtime(time.time() + 3 * 86400)))
+            box.get_by_role("button", name="احفظ الموعد").click()
+            toast(admin, "حُدّد موعد استحقاق الشكوى")
             expect(panel.get_by_text("الدعم الفني").first).to_be_visible()
             expect(panel.get_by_text("عالية").first).to_be_visible()
-        results.run("staff panel: routed to a department and given a priority", classify, shot(admin))
+        results.run("staff panel: routed to a department, given a priority, assigned and given a due date",
+                    classify_assign_date, shot(admin))
+
+        def note_and_file():
+            panel = open_complaint(admin, "/workspace/complaints", state["reference"])
+            panel.get_by_label("ملاحظة جديدة", exact=True).fill(f"ملاحظة داخلية للفريق {RUN}")
+            panel.get_by_role("button", name="أضف الملاحظة").click()
+            toast(admin, "أُضيفت الملاحظة.")
+            expect(panel.get_by_text(f"ملاحظة داخلية للفريق {RUN}")).to_be_visible()
+            panel.locator("input[type='file']").set_input_files(paths["staff"])
+            toast(admin, f"أُرفق «staff-scan-{RUN}.png»")
+        results.run("staff panel: an internal note and a staff file are added", note_and_file, shot(admin))
+
+        def start_and_resolve():
+            panel = open_complaint(admin, "/workspace/complaints", state["reference"])
+            panel.get_by_role("button", name="نقل إلى «قيد المعالجة»").click()
+            if admin.get_by_role("dialog").count():
+                box = dialog(admin)
+                reason = box.get_by_role("textbox")
+                if reason.count():
+                    reason.first.fill("بدأ الفريق الفني الفحص.")
+                box.get_by_role("button", name="تأكيد").click()
+            expect(panel.get_by_text(re.compile("«قيد المعالجة»")).first).to_be_visible(timeout=10000)
+            panel.get_by_role("button", name=re.compile(r"^نقل إلى «محلولة»$")).click()
+            box = dialog(admin)
+            box.get_by_label("الحل", exact=True).fill(f"أُعيد تشغيل خط الإنترنت وعاد الاتصال {RUN}.")
+            box.get_by_role("button", name="حفظ الحل وإغلاقها كمحلولة").click()
+            expect(panel.get_by_text(f"أُعيد تشغيل خط الإنترنت وعاد الاتصال {RUN}.").first).to_be_visible(timeout=10000)
+        results.run("staff panel: moved to «قيد المعالجة», then resolved with a summary", start_and_resolve, shot(admin))
+
+        def customer_sees_the_resolution():
+            panel = open_complaint(customer, "/my-complaints", state["reference"])
+            expect(panel.get_by_text(f"أُعيد تشغيل خط الإنترنت وعاد الاتصال {RUN}.").first).to_be_visible(timeout=10000)
+            expect(panel.get_by_text(f"ملاحظة داخلية للفريق {RUN}")).to_have_count(0)
+            expect(panel.get_by_text(f"staff-scan-{RUN}.png")).to_have_count(0)
+        results.run("customer: sees the resolution, not the internal note nor the staff file",
+                    customer_sees_the_resolution, shot(customer))
+
+        def staff_closes():
+            panel = open_complaint(admin, "/workspace/complaints", state["reference"])
+            panel.get_by_role("button", name="نقل إلى «مغلقة»").click()
+            if admin.get_by_role("dialog").count():
+                box = dialog(admin)
+                reason = box.get_by_role("textbox")
+                if reason.count():
+                    reason.first.fill("حُلّت وأكّدها الزبون.")
+                box.get_by_role("button", name="تأكيد").click()
+            expect(panel.get_by_text(re.compile("«مغلقة»")).first).to_be_visible(timeout=10000)
+        results.run("staff panel: the complaint is closed and its timeline shows it", staff_closes, shot(admin))
+
+        def employee_escalates():
+            admin_token = access_token(*ADMIN)
+            customer_token = access_token(*CUSTOMER)
+            employees = call("GET", "/api/v1/employees", token=admin_token)[1]
+            billing = next(item["account_id"] for item in employees if item["email"] == EMPLOYEE[0])
+            body = submit_complaint_by_api(customer_token, f"فاتورة مكررة {RUN}", "وصلتني الفاتورة نفسها مرتين هذا الشهر.")
+            reference = body["reference_number"]
+            status, answer = call("PUT", f"/api/v1/complaints/{body['complaint_id']}/assignment",
+                                  {"assigned_employee_account_id": billing}, token=admin_token)
+            assert status == 204, (status, answer)
+            context = browser.new_context(viewport={"width": 1366, "height": 900})
+            page = context.new_page()
+            try:
+                ui_login(page, *EMPLOYEE, TENANT, "employees")
+                page.wait_for_url(re.compile("/workspace"), timeout=15000)
+                panel = open_complaint(page, "/workspace/complaints", reference)
+                panel.get_by_role("button", name="صعّد إلى مدير الجهة").click()
+                box = dialog(page)
+                box.get_by_label("سبب التصعيد", exact=True).fill("الزبون يطلب استرداد المبلغ، وهذا خارج صلاحياتي.")
+                box.get_by_role("button", name="صعّد الشكوى").click()
+                toast(page, f"صُعّدت الشكوى {reference} إلى مدير الجهة")
+            finally:
+                context.close()
+            panel = open_complaint(admin, "/workspace/complaints", reference)
+            expect(panel.get_by_text("صعّد Billing Employee الشكوى إلى مدير الجهة")).to_be_visible(timeout=10000)
+        results.run("employee: escalates his complaint to the tenant admin, who sees it in the panel", employee_escalates, shot(admin))
 
         def subscription_plan():
             context = browser.new_context(viewport={"width": 1366, "height": 900})

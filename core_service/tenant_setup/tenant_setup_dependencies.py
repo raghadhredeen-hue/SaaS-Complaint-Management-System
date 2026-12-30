@@ -1,9 +1,9 @@
 """Wiring of tenant setup (DIP): the only place that picks the SQLAlchemy implementations.
 
 Routes and other contexts ask for the interfaces through these FastAPI dependencies.
-
-Sprint 4 (automatic analysis): the tenant's today and time zone for the complaints return with Sprints 5 and 6.
 """
+
+from datetime import UTC, date, datetime
 
 from fastapi import Depends
 
@@ -40,6 +40,7 @@ from core_service.tenant_setup.priority_level_editing import PriorityLevelEditor
 from core_service.tenant_setup.priority_level_set_validation import PriorityLevelSetValidator
 from core_service.tenant_setup.tenant_branding_management import TenantBrandingManagement, TenantLogoReading
 from core_service.tenant_setup.tenant_profile_editing import TenantProfileEditor
+from core_service.tenant_setup.tenant_time_zone import tenant_today
 
 
 def get_priority_level_reader(tenant_database_session: TenantDatabaseSession) -> PriorityLevelReader:
@@ -89,6 +90,15 @@ def get_tenant_profile_editor(
     domain_event_dispatcher: DomainEventDispatcher = Depends(get_domain_event_dispatcher),
 ) -> TenantProfileEditor:
     return TenantProfileEditor(SqlAlchemyTenantProfileRepository(tenant_database_session), domain_event_dispatcher)
+
+
+def get_tenant_today(tenant_profile_reader: TenantProfileReader = Depends(get_tenant_profile_reader)) -> date:
+    """Today in the tenant's calendar (FR-34: what is overdue)."""
+    return tenant_today(tenant_profile_reader.get_tenant_profile().profile.time_zone, datetime.now(UTC))
+
+
+def get_tenant_time_zone(tenant_profile_reader: TenantProfileReader = Depends(get_tenant_profile_reader)) -> str:
+    return tenant_profile_reader.get_tenant_profile().profile.time_zone
 
 
 

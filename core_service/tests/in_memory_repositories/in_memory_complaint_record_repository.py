@@ -4,9 +4,9 @@ Search here is a plain case-insensitive "contains" on the reference number, the
 title and the description: the Arabic normalization is a PostgreSQL function, so
 its behaviour is tested on PostgreSQL (`test_complaint_search_on_postgresql.py`).
 
-Sprint 4 (automatic analysis): what submission, analysis results, manual routing and priority, the visibility check
-and the lists read and write, and the assignment and count that an employee's deactivation tests use (FR-06).
-Search and filters, status, resolution, due dates, export and notification contacts return with Sprints 5 and 6.
+Sprint 5 (complaint handling): what submission, analysis results, manual routing and priority, the visibility check,
+the lists, status, resolution, assignment and due dates read and write. Search and filters, export and notification
+contacts return with Sprint 6.
 """
 
 from dataclasses import dataclass, field
@@ -27,6 +27,7 @@ from core_service.complaint_lifecycle.complaint_listing_criteria import (
 )
 from core_service.complaint_lifecycle.complaint_reference_number import format_reference_number
 from core_service.complaint_lifecycle.complaint_summary import (
+    ComplaintDueDateFacts,
     ComplaintExtractedDetail,
     ComplaintSummary,
     ComplaintVisibilityFacts,
@@ -114,6 +115,21 @@ class InMemoryComplaintRecordRepository:
         complaint.department_id = department_id
         complaint.department_routing_state = department_routing_state
 
+    def lock_current_status(self, complaint_id: UUID) -> ComplaintStatus:
+        self.row_lock_count += 1
+        self.calls.append("lock_current_status")
+        return self._stored(complaint_id).status
+
+    def set_current_status(self, complaint_id: UUID, new_status: ComplaintStatus) -> None:
+        self.calls.append("set_current_status")
+        self._stored(complaint_id).status = new_status
+
+    def record_resolution_summary(self, complaint_id: UUID, resolution_summary: str) -> None:
+        self._stored(complaint_id).resolution_summary = resolution_summary
+
+    def unassign_employee(self, complaint_id: UUID) -> None:
+        self._stored(complaint_id).assigned_employee_account_id = None
+
     def assign_employee(self, complaint_id: UUID, employee_account_id: UUID) -> None:
         self._stored(complaint_id).assigned_employee_account_id = employee_account_id
 
@@ -125,6 +141,16 @@ class InMemoryComplaintRecordRepository:
 
     def record_extracted_complaint_details(self, complaint_id: UUID, details: tuple[ComplaintExtractedDetail, ...]) -> None:
         self._stored(complaint_id).extracted_complaint_details = tuple(details)
+
+    def lock_complaint_due_date(self, complaint_id: UUID) -> ComplaintDueDateFacts:
+        self.row_lock_count += 1
+        complaint = self._stored(complaint_id)
+        return ComplaintDueDateFacts(complaint.due_date, complaint.due_date_set_manually, complaint.submitted_at)
+
+    def write_complaint_due_date(self, complaint_id: UUID, due_date: date | None, set_manually: bool) -> None:
+        complaint = self._stored(complaint_id)
+        complaint.due_date = due_date
+        complaint.due_date_set_manually = set_manually
 
     def find_complaint_visibility_facts(self, complaint_id: UUID) -> ComplaintVisibilityFacts | None:
         complaint = self.complaints.get(complaint_id)

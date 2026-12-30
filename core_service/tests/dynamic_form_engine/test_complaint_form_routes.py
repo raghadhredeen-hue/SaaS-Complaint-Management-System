@@ -1,9 +1,5 @@
 """FR-09 over HTTP: the tenant admin publishes the form; the customer fills the published version when submitting;
-every party reads the answers with the labels of the version filled. Errors in the one error format.
-
-Sprint 4 (automatic analysis): the status transition recorder takes no complaint status writer until the status
-changes return (Sprint 5).
-"""
+every party reads the answers with the labels of the version filled. Errors in the one error format."""
 
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -70,7 +66,7 @@ class Setting:
         self.submission = ComplaintSubmission(
             self.complaints,
             ComplaintStatusTransitionRecorder(
-                InMemoryComplaintStatusTransitionRepository(), ComplaintStatusTransitionPolicy(),
+                self.complaints, InMemoryComplaintStatusTransitionRepository(), ComplaintStatusTransitionPolicy(),
                 dispatcher, lambda: datetime.now(UTC),
             ),
             ComplaintAnalysisRequestBuilder(

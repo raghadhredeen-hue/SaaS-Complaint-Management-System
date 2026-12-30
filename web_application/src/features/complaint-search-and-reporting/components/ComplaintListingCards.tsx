@@ -5,6 +5,7 @@ import type { ComplaintForCustomerResponse, ComplaintForStaffResponse } from "..
 import { useDateFormatting } from "../../../localization/useDateFormatting";
 import { ComplaintClassificationSummary } from "../../complaint-lifecycle/components/ComplaintClassificationSummary";
 import { PossibleDuplicateBadge } from "../../complaint-analysis/components/PossibleDuplicate";
+import { ComplaintOverdueBadge } from "../../complaint-lifecycle/components/ComplaintOverdueBadge";
 import { ComplaintStatusBadge } from "../../complaint-lifecycle/components/ComplaintStatusBadge";
 import { ComplaintTimelinePanel } from "../../complaint-lifecycle/components/ComplaintTimelinePanel";
 import { isStaffComplaint } from "../../complaint-lifecycle/isStaffComplaint";
@@ -14,9 +15,6 @@ import styles from "./ComplaintListing.module.css";
 /**
  * The complaints list on phones: one card per complaint (number, status, title, classification, day).
  * Pressing a card opens its timeline and actions under it, like a row of the table on wide screens.
- *
- * Sprint 4 (automatic analysis): the staff's classification and the possible duplicate badge. The overdue badge
- * returns with the due dates (Sprint 5).
  */
 export function ComplaintListingCards({ complaints }: { complaints: Array<ComplaintForStaffResponse | ComplaintForCustomerResponse> }) {
   const { t } = useTranslation();
@@ -41,6 +39,7 @@ export function ComplaintListingCards({ complaints }: { complaints: Array<Compla
               <span className={styles.cardTop}>
                 <span>{complaint.reference_number}</span>
                 <span className={styles.cardBadges}>
+                  {isStaffComplaint(complaint) && complaint.is_overdue && <ComplaintOverdueBadge />}
                   {isStaffComplaint(complaint) && complaint.possible_duplicate_of && <PossibleDuplicateBadge />}
                   <ComplaintStatusBadge status={complaint.status} />
                 </span>

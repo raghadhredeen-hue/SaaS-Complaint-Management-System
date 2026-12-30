@@ -72,6 +72,29 @@ export const $ComplaintForStaffResponse = {
             }],
             isRequired: true,
         },
+        assigned_employee_account_id: {
+            type: 'any-of',
+            contains: [{
+                type: 'string',
+                format: 'uuid',
+            }, {
+                type: 'null',
+            }],
+            isRequired: true,
+        },
+        due_date: {
+            type: 'any-of',
+            contains: [{
+                type: 'string',
+                format: 'date',
+            }, {
+                type: 'null',
+            }],
+            isRequired: true,
+        },
+        is_overdue: {
+            type: 'boolean',
+        },
         extracted_complaint_details: {
             type: 'any-of',
             contains: [{

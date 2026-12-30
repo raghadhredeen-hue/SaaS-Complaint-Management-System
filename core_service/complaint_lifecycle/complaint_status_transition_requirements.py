@@ -12,6 +12,10 @@ error or returns nothing (LSP).
 from dataclasses import dataclass
 from typing import Protocol
 
+from core_service.complaint_lifecycle.complaint_domain_errors import (
+    ComplaintResolutionRequiredForResolvedStatus,
+    ComplaintStatusTransitionReasonMissing,
+)
 from core_service.complaint_lifecycle.complaint_enums import ComplaintStatus
 
 
@@ -27,3 +31,21 @@ class StatusTransitionRequirement(Protocol):
     requirement_code: str
 
     def ensure_satisfied(self, proposed_transition: ProposedStatusTransition) -> None: ...
+
+
+class TransitionReasonRequirement:
+    requirement_code = "transition_reason"
+
+    def ensure_satisfied(self, proposed_transition: ProposedStatusTransition) -> None:
+        if not (proposed_transition.transition_reason or "").strip():
+            raise ComplaintStatusTransitionReasonMissing(
+                proposed_transition.previous_status, proposed_transition.new_status
+            )
+
+
+class ResolutionSummaryRequirement:
+    requirement_code = "resolution_summary"
+
+    def ensure_satisfied(self, proposed_transition: ProposedStatusTransition) -> None:
+        if not (proposed_transition.resolution_summary or "").strip():
+            raise ComplaintResolutionRequiredForResolvedStatus()

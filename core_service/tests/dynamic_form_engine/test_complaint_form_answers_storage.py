@@ -1,9 +1,5 @@
 """FR-09: the complaint first, then its answers. The answers go to the Document Database after the complaint's
-transaction commits; when that write fails the complaint stays saved, without its answers (the owner's decision).
-
-Sprint 4 (automatic analysis): the status transition recorder takes no complaint status writer until the status
-changes return (Sprint 5).
-"""
+transaction commits; when that write fails the complaint stays saved, without its answers (the owner's decision)."""
 
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -58,7 +54,7 @@ class Setting:
         self.submission = ComplaintSubmission(
             self.complaints,
             ComplaintStatusTransitionRecorder(
-                InMemoryComplaintStatusTransitionRepository(), ComplaintStatusTransitionPolicy(),
+                self.complaints, InMemoryComplaintStatusTransitionRepository(), ComplaintStatusTransitionPolicy(),
                 self.dispatcher, lambda: datetime.now(UTC),
             ),
             ComplaintAnalysisRequestBuilder(
