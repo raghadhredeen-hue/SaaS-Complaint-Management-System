@@ -1,10 +1,7 @@
-"""A dispatcher for tests that records every audited domain event in the order it was dispatched.
-
-Sprint 4 (automatic analysis): routing, priority and status transition events. The assignment's returns with the
-complaint handling (Sprint 5).
-"""
+"""A dispatcher for tests that records every audited domain event in the order it was dispatched."""
 
 from core_service.complaint_lifecycle.complaint_domain_events import (
+    ComplaintAssignedToEmployee,
     ComplaintPriorityLevelAssigned,
     ComplaintRoutedToDepartment,
     ComplaintStatusTransitionRecorded,
@@ -15,6 +12,7 @@ from core_service.event_publisher_consumer.domain_event_dispatcher import (
 )
 
 RECORDED_EVENT_TYPES = (
+    ComplaintAssignedToEmployee,
     ComplaintRoutedToDepartment,
     ComplaintPriorityLevelAssigned,
     ComplaintStatusTransitionRecorded,

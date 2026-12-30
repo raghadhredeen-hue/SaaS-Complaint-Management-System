@@ -1,9 +1,13 @@
 import {
+  $ComplaintEscalationRequest,
   $ComplaintFormFieldInput,
+  $ComplaintResolutionRequest,
+  $ComplaintStatusTransitionRequest,
   $ComplaintSubmissionRequest,
   $ComplaintTypeDefinitionRequest,
   $DepartmentDefinitionRequest,
   $EmployeeAccountCreationRequest,
+  $InternalCommentRequest,
   $NewPasswordRequest,
   $PriorityLevelDefinitionRequest,
   $RoleDefinitionRequest,
@@ -17,8 +21,8 @@ import {
  * Core Service defines each limit once; the UI never repeats the numbers, so a
  * changed limit reaches the forms with the next `npm run generate-api-client`.
  *
- * Sprint 4 (automatic analysis): the limits of the forms of Sprints 1 to 4. The status reason, resolution, comment,
- * escalation and rating limits return with their schemas (Sprints 5 and 6).
+ * Sprint 5 (complaint handling): the limits of the forms of Sprints 1 to 5. The rating comment's limit returns with
+ * its schema (Sprint 6).
  */
 type FieldSchema = {
   readonly maxLength?: number;
@@ -40,6 +44,10 @@ function maximumOf(field: FieldSchema): number | undefined {
 export const fieldLimits = {
   complaintTitle: maximumLengthOf($ComplaintSubmissionRequest.properties.complaint_title),
   complaintDescription: maximumLengthOf($ComplaintSubmissionRequest.properties.complaint_description),
+  transitionReason: maximumLengthOf($ComplaintStatusTransitionRequest.properties.transition_reason),
+  resolutionSummary: maximumLengthOf($ComplaintResolutionRequest.properties.resolution_summary),
+  internalComment: maximumLengthOf($InternalCommentRequest.properties.comment_text),
+  escalationReason: maximumLengthOf($ComplaintEscalationRequest.properties.escalation_reason),
   formFieldLabel: maximumLengthOf($ComplaintFormFieldInput.properties.label_ar),
   dueWithinDaysMaximum: maximumOf($PriorityLevelDefinitionRequest.properties.due_within_days),
   priorityLevelName: maximumLengthOf($PriorityLevelDefinitionRequest.properties.name_ar),

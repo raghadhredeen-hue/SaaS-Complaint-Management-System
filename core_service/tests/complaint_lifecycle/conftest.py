@@ -1,14 +1,10 @@
-"""Shared fixtures of the complaint lifecycle tests.
-
-Sprint 3 (complaint submission): the recorder of the registration row and what it writes to. The resolution's
-fixture returns with the complaint handling (Sprint 5).
-"""
-
 from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
 import pytest
 
 from core_service.complaint_lifecycle.complaint_domain_events import ComplaintStatusTransitionRecorded
+from core_service.complaint_lifecycle.complaint_resolution import ComplaintResolution
 from core_service.complaint_lifecycle.complaint_status_transition_recording import ComplaintStatusTransitionRecorder
 from core_service.complaint_lifecycle.complaint_status_transition_rules import ComplaintStatusTransitionPolicy
 from core_service.event_publisher_consumer.domain_event_dispatcher import (
@@ -51,7 +47,17 @@ def ticking_clock():
 
 
 @pytest.fixture
-def recorder(status_transition_repository, domain_event_dispatcher, ticking_clock) -> ComplaintStatusTransitionRecorder:
+def recorder(complaints, status_transition_repository, domain_event_dispatcher, ticking_clock) -> ComplaintStatusTransitionRecorder:
     return ComplaintStatusTransitionRecorder(
-        status_transition_repository, ComplaintStatusTransitionPolicy(), domain_event_dispatcher, ticking_clock
+        complaints, status_transition_repository, ComplaintStatusTransitionPolicy(), domain_event_dispatcher, ticking_clock
     )
+
+
+@pytest.fixture
+def resolution(complaints, recorder) -> ComplaintResolution:
+    return ComplaintResolution(complaints, recorder)
+
+
+@pytest.fixture
+def employee_id():
+    return uuid4()

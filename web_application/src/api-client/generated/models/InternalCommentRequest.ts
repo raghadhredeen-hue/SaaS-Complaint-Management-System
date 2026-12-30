@@ -1,2 +1,8 @@
-// مؤجل إلى Sprint 5 (معالجة الشكوى): نوع مولَّد من OpenAPI يخص التعليقات الداخلية (FR-18). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export type InternalCommentRequest = {
+    comment_text: string;
+};
+

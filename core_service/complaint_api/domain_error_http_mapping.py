@@ -5,9 +5,9 @@ handler looks up the most specific class in `DOMAIN_ERROR_HTTP_RESPONSES` and
 answers `{"error_code": ..., "details": {...}}`. Invalid bodies get the same
 shape with `request_invalid`, so the frontend reads one format.
 
-Sprint 4 (automatic analysis): the errors of the account, platform, tenant setup, complaint submission and analysis
-routes (priority levels, delegations, routing and priority by hand). The errors of the other complaint routes return
-with their sprints (5 and 6).
+Sprint 5 (complaint handling): the errors of the account, platform, tenant setup, complaint submission and analysis
+routes, and of handling a complaint (status, resolution, internal comments, due dates, escalation). The errors of
+ratings, search filters and reports return with Sprint 6.
 """
 
 from http import HTTPStatus
@@ -57,10 +57,18 @@ from core_service.complaint_api.complaint_api_domain_errors import (
     ComplaintFormVersionOutdated,
 )
 from core_service.complaint_lifecycle.complaint_domain_errors import (
+    ComplaintClosedForEscalation,
     ComplaintDepartmentNotAssignable,
+    ComplaintDueDateInPast,
+    ComplaintEscalationNotAllowed,
     ComplaintNotFound,
     ComplaintPriorityLevelNotAssignable,
+    ComplaintResolutionRequiredForResolvedStatus,
     ComplaintStatusTransitionNotAllowed,
+    ComplaintStatusTransitionReasonMissing,
+    InternalCommentChangeNotAllowed,
+    InternalCommentChangeWindowClosed,
+    InternalCommentNotFound,
 )
 from core_service.domain_rule_violation import DomainRuleViolation
 from core_service.platform_administration.platform_administration_domain_errors import (
@@ -194,6 +202,20 @@ DOMAIN_ERROR_HTTP_RESPONSES: dict[type[DomainRuleViolation], tuple[HTTPStatus, A
     DefaultRoleCannotBeDeleted: (HTTPStatus.CONFLICT, ApiErrorCode.DEFAULT_ROLE_CANNOT_BE_DELETED),
     RoleHasEmployees: (HTTPStatus.CONFLICT, ApiErrorCode.ROLE_HAS_EMPLOYEES),
     ComplaintStatusTransitionNotAllowed: (HTTPStatus.CONFLICT, ApiErrorCode.COMPLAINT_STATUS_TRANSITION_NOT_ALLOWED),
+    InternalCommentNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.INTERNAL_COMMENT_NOT_FOUND),
+    InternalCommentChangeNotAllowed: (HTTPStatus.FORBIDDEN, ApiErrorCode.INTERNAL_COMMENT_CHANGE_NOT_ALLOWED),
+    InternalCommentChangeWindowClosed: (HTTPStatus.CONFLICT, ApiErrorCode.INTERNAL_COMMENT_CHANGE_WINDOW_CLOSED),
+    ComplaintDueDateInPast: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.COMPLAINT_DUE_DATE_IN_PAST),
+    ComplaintEscalationNotAllowed: (HTTPStatus.FORBIDDEN, ApiErrorCode.COMPLAINT_ESCALATION_NOT_ALLOWED),
+    ComplaintClosedForEscalation: (HTTPStatus.CONFLICT, ApiErrorCode.COMPLAINT_CLOSED_FOR_ESCALATION),
+    ComplaintStatusTransitionReasonMissing: (
+        HTTPStatus.UNPROCESSABLE_ENTITY,
+        ApiErrorCode.COMPLAINT_STATUS_TRANSITION_REASON_MISSING,
+    ),
+    ComplaintResolutionRequiredForResolvedStatus: (
+        HTTPStatus.CONFLICT,
+        ApiErrorCode.COMPLAINT_RESOLUTION_REQUIRED_FOR_RESOLVED_STATUS,
+    ),
 }
 
 

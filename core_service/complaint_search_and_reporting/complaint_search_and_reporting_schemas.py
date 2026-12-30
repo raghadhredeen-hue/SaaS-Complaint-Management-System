@@ -5,13 +5,13 @@ details (FR-40) or the possible duplicate: those fields do not exist in `Complai
 `complaint_listing_criteria_from_query` reads search, filters, order and page from the query string;
 the CSV export (FR-33) reads the same search, filters and order with `complaint_filter_criteria_from_query`.
 
-Sprint 4 (automatic analysis): the customer's and the staff's responses and lists, with their order and page; the
+Sprint 5 (complaint handling): the customer's and the staff's responses and lists, with their order and page; the
 staff's response carries the department, the priority level and their states (FR-12 to FR-14), the extracted
-details (FR-40) and the possible duplicate. The assignee, the due date and being overdue return with Sprint 5;
-search, filters, the performance report and the CSV export with Sprint 6.
+details (FR-40), the possible duplicate, the assignee (FR-17), the due date and being overdue (FR-34). Search,
+filters, the performance report and the CSV export return with Sprint 6.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from fastapi import Query
@@ -57,6 +57,9 @@ class ComplaintForStaffResponse(ComplaintForCustomerResponse):
     department_id: UUID | None
     priority_assignment_state: PriorityAssignmentState
     priority_level_id: UUID | None
+    assigned_employee_account_id: UUID | None
+    due_date: date | None  # FR-34: the staff only
+    is_overdue: bool = False  # past its due date in the tenant's calendar, and not resolved or closed
     # FR-40: null until an analysis with the extraction step arrives; empty when it found nothing.
     extracted_complaint_details: list[ExtractedComplaintDetailResponse] | None = None
     possible_duplicate_of: PossibleDuplicateOfResponse | None = None  # an earlier, similar complaint of the same customer
@@ -64,11 +67,12 @@ class ComplaintForStaffResponse(ComplaintForCustomerResponse):
 
 
 def complaint_response_for(
-    account: AuthenticatedAccount, summary: ComplaintSummary
+    account: AuthenticatedAccount, summary: ComplaintSummary, tenant_today: date
 ) -> ComplaintForStaffResponse | ComplaintForCustomerResponse:
     if account.is_customer:
         return ComplaintForCustomerResponse.model_validate(summary, from_attributes=True)
-    return ComplaintForStaffResponse.model_validate(summary, from_attributes=True)
+    response = ComplaintForStaffResponse.model_validate(summary, from_attributes=True)
+    return response.model_copy(update={"is_overdue": summary.is_overdue_on(tenant_today)})
 
 
 class ComplaintListingPageResponse(BaseModel):
@@ -79,10 +83,10 @@ class ComplaintListingPageResponse(BaseModel):
 
 
 def complaint_listing_page_response_for(
-    account: AuthenticatedAccount, page: ComplaintListingPage
+    account: AuthenticatedAccount, page: ComplaintListingPage, tenant_today: date
 ) -> ComplaintListingPageResponse:
     return ComplaintListingPageResponse(
-        complaints=[complaint_response_for(account, summary) for summary in page.complaints],
+        complaints=[complaint_response_for(account, summary, tenant_today) for summary in page.complaints],
         total_count=page.total_count,
         page_number=page.page_number,
         page_size=page.page_size,

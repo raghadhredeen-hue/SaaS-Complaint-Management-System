@@ -9,8 +9,9 @@
 
 Usage: python run_live_checks.py        (from run_live_checks.bat, which loads local_env.bat first)
 
-Sprint 4 (automatic analysis): the checks of the Sprint 1 to 4 pages, with the analysis in the Core Service's process,
-and the RabbitMQ check. The staff's handling of a complaint up to closing returns with Sprints 5 and 6.
+Sprint 5 (complaint handling): the checks of the Sprint 1 to 5 pages, with the analysis in the Core Service's process,
+the staff's handling of a complaint up to closing, and the RabbitMQ check. The rating, the reports and the audit logs
+return with Sprint 6.
 """
 
 import importlib.util
@@ -43,7 +44,7 @@ CHECKS = (
     ("employee activation (FR-06)", "check_employee_activation.py"),
     ("organization login pages", "check_tenant_login_pages.py"),
     ("all pages (Arabic, dark, English, phone)", "check_all_pages.py"),
-    ("workspace flows (the settings, the plans and a complaint from submission to its analysis)", "check_workspace_flows.py"),
+    ("workspace flows (settings, a complaint from submission to closing)", "check_workspace_flows.py"),
 )
 REQUIRED_ENVIRONMENT = ("DIRECTORY_DATABASE_URL", "TENANT_DATABASE_URL_TEMPLATE", "POSTGRESQL_ADMIN_URL",
                         "ACCESS_TOKEN_SIGNING_KEY")

@@ -2,8 +2,8 @@
 
 Renaming one breaks the frontend, so this test fails first.
 
-Sprint 4 (automatic analysis): the routes of Sprints 1 to 4 only. The other routes, and the two shapes of a
-status transition, return with their sprints (5 and 6).
+Sprint 5 (complaint handling): the routes of Sprints 1 to 5 only. The routes of ratings, reports, export and the
+audit log return with Sprint 6.
 """
 
 from core_service.tests.http_test_application import AuthenticatedAccountHolder, http_test_application
@@ -73,9 +73,28 @@ EXPECTED_OPERATIONS = {
         "complaint-attachments", "remove_complaint_attachment",
     ),
     ("get", "/api/v1/complaints/{complaint_id}"): ("complaints", "get_complaint"),
+    ("get", "/api/v1/complaint-status-transition-rules"): (
+        "complaint-status-transitions", "list_complaint_status_transition_rules",
+    ),
     ("get", "/api/v1/complaints/{complaint_id}/status-transitions"): (
         "complaint-status-transitions", "list_complaint_status_transitions",
     ),
+    ("post", "/api/v1/complaints/{complaint_id}/status-transitions"): (
+        "complaint-status-transitions", "record_complaint_status_transition",
+    ),
+    ("post", "/api/v1/complaints/{complaint_id}/resolution"): ("complaint-resolution", "resolve_complaint"),
+    ("get", "/api/v1/complaints/{complaint_id}/internal-comments"): ("internal-comments", "list_internal_comments"),
+    ("post", "/api/v1/complaints/{complaint_id}/internal-comments"): ("internal-comments", "post_internal_comment"),
+    ("put", "/api/v1/complaints/{complaint_id}/internal-comments/{internal_comment_id}"): (
+        "internal-comments", "revise_internal_comment",
+    ),
+    ("delete", "/api/v1/complaints/{complaint_id}/internal-comments/{internal_comment_id}"): (
+        "internal-comments", "delete_internal_comment",
+    ),
+    ("put", "/api/v1/complaints/{complaint_id}/due-date"): ("complaint-due-date", "set_complaint_due_date"),
+    ("get", "/api/v1/complaints/{complaint_id}/escalations"): ("complaint-escalations", "list_complaint_escalations"),
+    ("post", "/api/v1/complaints/{complaint_id}/escalations"): ("complaint-escalations", "escalate_complaint"),
+    ("put", "/api/v1/complaints/{complaint_id}/assignment"): ("complaint-assignment", "assign_complaint"),
     ("put", "/api/v1/complaints/{complaint_id}/department"): (
         "complaint-department-routing", "route_complaint_to_department",
     ),
@@ -99,3 +118,14 @@ def test_every_route_keeps_the_tag_and_operation_id_the_frontend_uses() -> None:
         for method, operation in operations.items()
     }
     assert found == EXPECTED_OPERATIONS
+
+
+def test_customer_and_staff_transition_shapes_are_published_as_two_schemas() -> None:
+    schemas = http_test_application(AuthenticatedAccountHolder(), {}).openapi()["components"]["schemas"]
+
+    assert set(schemas["ComplaintStatusTransitionForCustomerResponse"]["properties"]) == {
+        "complaint_status_transition_id", "previous_status", "new_status", "changed_at",
+    }
+    assert {"transition_reason", "changed_by_account_id", "changed_by_display_name"} <= set(
+        schemas["ComplaintStatusTransitionForStaffResponse"]["properties"]
+    )

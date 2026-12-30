@@ -326,7 +326,7 @@
   },
   "complaints": {
     "staffTitle": "Complaints",
-    "staffIntro": "Employees see only the complaints assigned to them; the tenant admin sees every complaint. Open a complaint with the arrow at the end of its row to see its details and classification.",
+    "staffIntro": "Employees see only the complaints assigned to them; the tenant admin sees every complaint and assigns them. Open a complaint with the arrow at the end of its row to see its timeline.",
     "customerTitle": "My complaints",
     "empty": "No complaints.",
     "customerEmpty": "You have not submitted a complaint yet.",

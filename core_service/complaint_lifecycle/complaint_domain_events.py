@@ -50,6 +50,24 @@ class ComplaintStatusTransitionRecorded:
 
 
 @dataclass(frozen=True, slots=True)
+class ComplaintAssignedToEmployee:
+    """The tenant admin assigned the complaint to an employee, or to another one (FR-17)."""
+
+    complaint_id: UUID
+    assigned_employee_account_id: UUID
+    assigned_by_account_id: UUID
+
+
+@dataclass(frozen=True, slots=True)
+class ComplaintUnassignedFromInactiveEmployee:
+    """A closed complaint was reopened while its employee was inactive, so it lost its assignment (FR-06)."""
+
+    complaint_id: UUID
+    previous_employee_account_id: UUID
+    changed_by_account_id: UUID
+
+
+@dataclass(frozen=True, slots=True)
 class ComplaintRoutedToDepartment:
     """The complaint's department was set (FR-12, FR-14). `department_id` is None when it goes to manual review."""
 
@@ -110,3 +128,52 @@ class ComplaintAttachmentRemoved:
     complaint_attachment_id: UUID
     file_name: str
     removed_by_account_id: UUID
+
+
+@dataclass(frozen=True, slots=True)
+class InternalCommentPosted:
+    """A member of the staff wrote an internal comment on the complaint (FR-18); the customer never sees it."""
+
+    complaint_id: UUID
+    internal_comment_id: UUID
+    written_by_account_id: UUID
+
+
+@dataclass(frozen=True, slots=True)
+class InternalCommentRevised:
+    """Its author changed the comment within the change window (FR-18); the audit log keeps the text before."""
+
+    complaint_id: UUID
+    internal_comment_id: UUID
+    revised_by_account_id: UUID
+    previous_comment_text: str
+
+
+@dataclass(frozen=True, slots=True)
+class InternalCommentDeleted:
+    """Its author deleted the comment within the change window (FR-18); the audit log keeps its text."""
+
+    complaint_id: UUID
+    internal_comment_id: UUID
+    deleted_by_account_id: UUID
+    previous_comment_text: str
+
+
+@dataclass(frozen=True, slots=True)
+class ComplaintDueDateSet:
+    """The complaint's due date changed (FR-34): by a person, or from its priority level's days (no account)."""
+
+    complaint_id: UUID
+    due_date: date | None
+    previous_due_date: date | None
+    set_by_account_id: UUID | None
+
+
+@dataclass(frozen=True, slots=True)
+class ComplaintEscalatedToTenantAdmin:
+    """The assigned employee escalated the complaint to the tenant admins (FR-39); its status does not change."""
+
+    complaint_id: UUID
+    complaint_escalation_id: UUID
+    escalated_by_account_id: UUID
+    escalation_reason: str

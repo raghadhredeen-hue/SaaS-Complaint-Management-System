@@ -23,6 +23,9 @@ from core_service.complaint_lifecycle.complaint_status_transition import Complai
 from core_service.complaint_lifecycle.complaint_status_transition_requirements import ProposedStatusTransition
 from core_service.complaint_lifecycle.complaint_status_transition_rules import ComplaintStatusTransitionPolicy
 from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventDispatcher
+from core_service.repositories.complaint_lifecycle.complaint_record_repository_protocols import (
+    ComplaintCurrentStatusWriter,
+)
 from core_service.repositories.complaint_lifecycle.complaint_status_transition_repository_protocols import (
     ComplaintStatusTransitionAppender,
 )
@@ -35,15 +38,34 @@ def _utc_now() -> datetime:
 class ComplaintStatusTransitionRecorder:
     def __init__(
         self,
+        complaint_current_status_writer: ComplaintCurrentStatusWriter,
         complaint_status_transition_appender: ComplaintStatusTransitionAppender,
         complaint_status_transition_policy: ComplaintStatusTransitionPolicy,
         domain_event_dispatcher: DomainEventDispatcher,
         current_time: Callable[[], datetime] = _utc_now,
     ) -> None:
+        self._complaint_current_status_writer = complaint_current_status_writer
         self._complaint_status_transition_appender = complaint_status_transition_appender
         self._complaint_status_transition_policy = complaint_status_transition_policy
         self._domain_event_dispatcher = domain_event_dispatcher
         self._current_time = current_time
+
+    def record_transition(
+        self,
+        complaint_id: UUID,
+        new_status: ComplaintStatus,
+        changed_by_account_id: UUID,
+        transition_reason: str | None = None,
+        resolution_summary: str | None = None,
+    ) -> ComplaintStatusTransition:
+        previous_status = self._complaint_current_status_writer.lock_current_status(complaint_id)
+        transition = self._append_allowed_transition(
+            ProposedStatusTransition(previous_status, new_status, _cleaned(transition_reason), resolution_summary),
+            complaint_id,
+            changed_by_account_id,
+        )
+        self._complaint_current_status_writer.set_current_status(complaint_id, new_status)
+        return transition
 
     def record_registration(self, complaint_id: UUID, customer_account_id: UUID) -> ComplaintStatusTransition:
         """The first status transition. Complaint submission has just saved the complaint as `new`.
@@ -79,3 +101,9 @@ class ComplaintStatusTransitionRecorder:
             )
         )
         return transition
+
+
+def _cleaned(transition_reason: str | None) -> str | None:
+    if transition_reason is None:
+        return None
+    return transition_reason.strip() or None

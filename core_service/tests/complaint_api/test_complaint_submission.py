@@ -1,9 +1,5 @@
 """Complaint submission (FR-10): the customer's complaint is registered as `new`, the first row of
-its first status transition names the customer, and the tenant's analysis request leaves only after the commit.
-
-Sprint 4 (automatic analysis): the status transition recorder takes no complaint status writer until the status
-changes return (Sprint 5).
-"""
+its first status transition names the customer, and the tenant's analysis request leaves only after the commit."""
 
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -69,7 +65,7 @@ def world(seeded_priority_levels, submitted_events):
     submission = ComplaintSubmission(
         complaints,
         ComplaintStatusTransitionRecorder(
-            transitions, ComplaintStatusTransitionPolicy(), dispatcher, lambda: datetime.now(UTC)
+            complaints, transitions, ComplaintStatusTransitionPolicy(), dispatcher, lambda: datetime.now(UTC)
         ),
         ComplaintAnalysisRequestBuilder(
             InMemoryDepartmentRepository([BILLING]),

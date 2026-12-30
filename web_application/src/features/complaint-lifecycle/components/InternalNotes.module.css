@@ -1,1 +1,102 @@
-/* مؤجل إلى Sprint 5 (معالجة الشكوى): معالجة الشكوى (FR-15 إلى FR-19، FR-34، FR-39). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+/* The staff's notes on a complaint (FR-18) and its escalations (FR-39), in the complaint panel. */
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.title {
+  margin: 0;
+}
+
+.hint,
+.none,
+.window {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--card);
+}
+
+/* An escalation reads as an event, not a note: the warning tone along its start edge. */
+.escalation {
+  border-inline-start: 3px solid var(--warning-foreground);
+}
+
+.noteHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 2rem;
+}
+
+.meta {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.author {
+  color: var(--card-foreground);
+  font-weight: 600;
+}
+
+.noteActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+/* The text keeps the line breaks it was written with; a long word without spaces still wraps. */
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.escalationTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: 600;
+  color: var(--warning-foreground);
+}
+
+.reasonLabel {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-small);
+}
+
+.editor,
+.composer {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.composerActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.confirmText {
+  margin: 0;
+}

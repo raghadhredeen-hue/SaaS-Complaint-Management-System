@@ -1,2 +1,8 @@
-// مؤجل إلى Sprint 5 (معالجة الشكوى): نوع مولَّد من OpenAPI يخص التصعيد (FR-39). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export type ComplaintEscalationRequest = {
+    escalation_reason: string;
+};
+

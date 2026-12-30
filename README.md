@@ -1,7 +1,7 @@
-# Complaint System — Sprint 4: التحليل الآلي للشكوى
+# Complaint System — Sprint 5: معالجة الشكوى
 
-هذا الفرع (`sprint-4-automatic-analysis`) مبني فوق فرع Sprint 3 (`sprint-3-complaint-submission`)، ويحمل كود
-Sprint 1 إلى Sprint 4 من المشروع الكامل. المعمارية كما هي: كل مجلد وكل ملف باقٍ في مكانه، وما يخص الـ Sprints التالية بقي
+هذا الفرع (`complaint-handling`) مبني فوق فرع Sprint 4 (`automatic-analysis`)، ويحمل كود
+Sprint 1 إلى Sprint 5 من المشروع الكامل. المعمارية كما هي: كل مجلد وكل ملف باقٍ في مكانه، وما يخص الـ Sprints التالية بقي
 ملفًا يحمل سطرًا واحدًا يذكر الـ Sprint الذي يعود فيه، بلا منطق. مخطط قاعدة البيانات كامل (كل الـ migrations وكل ملفات
 `*_tables.py`).
 
@@ -11,6 +11,16 @@ Sprint 1 إلى Sprint 4 من المشروع الكامل. المعمارية ك
 
 | المتطلب | ما يعمل |
 |---|---|
+| **Sprint 5** | |
+| FR-15 | المسار الزمني للطاقم: كل انتقال بمن نفّذه وسببه (`GET /complaints/{complaint_id}/status-transitions`) |
+| FR-16 | تتبع الحالة: جديدة ← قيد المعالجة ← محلولة ← مغلقة، بالانتقالات المسموحة وحدها، وسبب مكتوب حيث تشترطه القواعد |
+| FR-17 | الإسناد: يسند مدير الجهة الشكوى إلى موظف نشط، فتظهر في قائمة ذلك الموظف وحده |
+| FR-18 | التعليقات الداخلية للطاقم: الكتابة والتعديل والحذف خلال مهلة التعديل، ولا يراها العميل |
+| FR-19 | توثيق الحل: لا تصبح الشكوى «محلولة» دون نص الحل، ويراه العميل |
+| FR-29 | إعادة الفتح: شكوى مغلقة تعود إلى «قيد المعالجة» بسبب مكتوب؛ وإن كان موظفها معطّلًا عادت بلا إسناد |
+| FR-34 | موعد الاستحقاق: من أيام مستوى الأولوية بتقويم الجهة، أو يحدّده الطاقم يدويًا؛ وشارة «متأخرة» في القائمة واللوحة |
+| FR-39 | التصعيد: يصعّد الموظف شكواه إلى مدير الجهة بسبب مكتوب، ويظهر في لوحة الشكوى |
+| FR-06 | تعطيل الموظف يُرفض ما دامت له شكوى مسندة غير مغلقة، ويذكر عددها؛ ولوحة الشكوى المغلقة تبقى تسمّيه |
 | **Sprint 4** | |
 | FR-11 | التحليل الآلي: تذهب كل شكوى جديدة عبر RabbitMQ إلى `ai_microservice`، فيصنّفها على أقسام جهتها وحدها، وتعود النتيجة إلى Core Service |
 | FR-12 | التوجيه إلى القسم: آليًا إذا بلغت ثقة التصنيف حدّ الجهة، وإلا بقيت للمراجعة اليدوية؛ ويوجّهها مدير الجهة بيده من لوحة الشكوى |
@@ -45,26 +55,21 @@ Sprint 1 إلى Sprint 4 من المشروع الكامل. المعمارية ك
 | FR-07 | الأدوار والصلاحيات |
 | FR-01 | حسابات الجهات لدى مدير المنصة: التهيئة الأولى، والإنشاء، والموافقة على طلبات التسجيل ورفضها، والتعليق وإعادة التفعيل |
 
-ما يحتاجه الفرع من الـ Sprints التالية بقي بالقدر الذي يستعمله فقط: أول سطر في المسار الزمني لكل شكوى (`null → new`) من
-تتبع الحالة (Sprint 5)، وقراءة العميل لهذا المسار؛ وصندوق البريد الصادر ومُرحِّله؛ وتسجيل أحداث حسابات الموظفين وملف الجهة
-وهويتها ومرفقات الشكاوى وتوجيهها وأولويتها في سجل التدقيق وسجل المنصة (صفحتا السجلين في Sprint 6).
+ما يحتاجه الفرع من Sprint 6 بقي بالقدر الذي يستعمله فقط: صندوق البريد الصادر ومُرحِّله؛ وتسجيل أحداث حسابات الموظفين وملف
+الجهة وهويتها ومرفقات الشكاوى وتوجيهها وأولويتها في سجل التدقيق وسجل المنصة (صفحتا السجلين في Sprint 6).
 
 ## ما أُجّل
 
 | Sprint | المحور |
 |---|---|
-| 5 | معالجة الشكوى: بقية لوحة الطاقم (المسار الزمني للطاقم، الإسناد وتغيير الحالة والحل، التعليقات الداخلية، المواعيد النهائية وشارة التأخر، التصعيد) |
-| 6 | الإشعارات والتقييم والتقارير: بريد الشكاوى (التأكيد للعميل، وشكوى جديدة لمدير الجهة، وبلوغ الحد الشهري)، تقييم الحل، البحث والتصفية، التقارير، التصدير، صفحتا سجل التدقيق وسجل المنصة |
+| 6 | الإشعارات والتقييم والتقارير: بريد الشكاوى (التأكيد للعميل، وشكوى جديدة لمدير الجهة، وبلوغ الحد الشهري، وتغيير الحالة، والإسناد، والتصعيد)، تقييم الحل، البحث والتصفية ومنها «المتأخرة فقط»، التقارير، التصدير، سجل تدقيق الشكوى وصفحتا سجل التدقيق وسجل المنصة |
 
-حتى Sprint 5 تبقى الشكوى «جديدة». يقرأ الطاقم الشكاوى في هذا الفرع (`GET /complaints` و`GET /complaints/{complaint_id}`)
-بنطاق كل حساب: مدير الجهة يرى كل الشكاوى، والموظف يرى المسندة إليه فقط. لا شكوى مسندة إلى موظف قبل Sprint 5، فقائمة
-الموظف فارغة، والموظف المفوَّض بالأولوية لا يحدّدها إلا لشكوى مسندة إليه. استجابة الطاقم بلا الموظف المكلّف وموعد
-الاستحقاق والتأخر (Sprint 5)، والقائمة بالترتيب والصفحات دون بحث أو تصفية (Sprint 6). المسار الزمني
-(`GET /complaints/{complaint_id}/status-transitions`) ما زال للعميل وحده، والطاقم يتلقى 403 عليه حتى يعود مع معالجة
-الشكوى في Sprint 5. تعطيل الموظف يعدّ صفرًا من الشكاوى المسندة إليه غير المغلقة
-(`NoUnclosedAssignedComplaintsUntilSprint5` في `core_service/authentication/authentication_dependencies.py`)، والقاعدة
-نفسها ورفضها باقيان ومختبَران. مزوّد تحليل المشاعر الخارجي نقطة توسعة اختيارية (`SENTIMENT_PROVIDER_API_KEY`)؛ دونه
-تأتي الأولوية من كلمات الاستعجال وحدها. `tenant_specific_services` نقطة توسعة مستقبلية.
+يقرأ الطاقم الشكاوى (`GET /complaints` و`GET /complaints/{complaint_id}`) بنطاق كل حساب: مدير الجهة يرى كل الشكاوى
+ويسندها، والموظف يرى المسندة إليه فقط. استجابة الطاقم فيها الموظف المكلّف وموعد الاستحقاق والتأخر بتقويم الجهة، والقائمة
+بالترتيب والصفحات دون بحث أو تصفية (Sprint 6). أحداث معالجة الشكوى (الإسناد، والتعليقات، والموعد، والتصعيد، وإلغاء
+الإسناد عند إعادة الفتح) تُطلق في هذا الفرع، ويسجّلها سجل التدقيق ويرسل بريدها حين يعودان في Sprint 6.
+مزوّد تحليل المشاعر الخارجي نقطة توسعة اختيارية (`SENTIMENT_PROVIDER_API_KEY`)؛ دونه تأتي الأولوية من كلمات الاستعجال
+وحدها. `tenant_specific_services` نقطة توسعة مستقبلية.
 
 ## التشغيل محليًا
 
@@ -156,7 +161,14 @@ SMTP_HOST=localhost SMTP_PORT=1025 python -m core_service.email_notification_del
 | `GET` | `/complaint-attachment-rules` | complaint-attachments |
 | `GET` `POST` | `/complaints/{complaint_id}/attachments` | complaint-attachments |
 | `GET` `DELETE` | `/complaints/{complaint_id}/attachments/{complaint_attachment_id}` | complaint-attachments |
-| `GET` | `/complaints/{complaint_id}/status-transitions` | complaint-status-transitions |
+| `GET` | `/complaint-status-transition-rules` | complaint-status-transitions |
+| `GET` `POST` | `/complaints/{complaint_id}/status-transitions` | complaint-status-transitions |
+| `POST` | `/complaints/{complaint_id}/resolution` | complaint-resolution |
+| `PUT` | `/complaints/{complaint_id}/assignment` | complaint-assignment |
+| `GET` `POST` | `/complaints/{complaint_id}/internal-comments` | internal-comments |
+| `PUT` `DELETE` | `/complaints/{complaint_id}/internal-comments/{internal_comment_id}` | internal-comments |
+| `PUT` | `/complaints/{complaint_id}/due-date` | complaint-due-date |
+| `GET` `POST` | `/complaints/{complaint_id}/escalations` | complaint-escalations |
 | `PUT` | `/complaints/{complaint_id}/department` | complaint-department-routing |
 | `PUT` | `/complaints/{complaint_id}/priority-level` | complaint-priority-assignment |
 | `GET` | `/complaints/{complaint_id}/similar-complaints` | similar-complaints |

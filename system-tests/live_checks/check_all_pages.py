@@ -5,9 +5,8 @@ navigation offers, and the complaint panel. A page fails when the browser report
 a text key shows instead of its text, the page is wider than a 375px phone, or (dark) a large surface stays white.
 Runs on the data the other checks leave (run_live_checks.py runs it after them).
 
-Sprint 4 (automatic analysis): the pages of Sprints 1 to 4, and the complaint panel of the customer and the tenant
-admin. The employee sees only the complaints assigned to him, so his panel (and the complaint given to him so it
-opens) returns with the assignment (Sprint 5).
+Sprint 5 (complaint handling): the pages of Sprints 1 to 5, and the complaint panel of every role. The reports and the
+audit log pages return with Sprint 6.
 """
 
 import json
@@ -16,7 +15,7 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
-from live_check_common import BASE, PROJECT_ROOT, SHOT_DIRECTORY, CheckResults, access_token, submit_complaint_by_api
+from live_check_common import BASE, PROJECT_ROOT, SHOT_DIRECTORY, CheckResults, access_token, call, submit_complaint_by_api
 
 TENANT = "north-telecom"
 ACCOUNTS = {
@@ -141,16 +140,22 @@ def switch_language_in_account_menu(page, to_language: str) -> None:
     page.wait_for_load_state("networkidle")
 
 
-def complaint_for_the_panels() -> None:
-    """The customer's and the tenant admin's panels open on one of the customer's complaints: make sure there is one."""
+def complaint_for_the_employee() -> None:
+    """The billing employee sees only the complaints assigned to him: give him one, so his panel can open."""
+    admin = access_token("admin@north-telecom.test", "demo-password-1")
     customer = access_token("customer@north-telecom.test", "demo-password-1")
-    submit_complaint_by_api(customer, "فحص كل الصفحات", "شكوى لفتح لوحة العميل ولوحة مدير الجهة في فحص كل الصفحات.")
+    employees = call("GET", "/api/v1/employees", token=admin)[1]
+    billing = next(item["account_id"] for item in employees if item["email"] == ACCOUNTS["employee"][0])
+    body = submit_complaint_by_api(customer, "فحص كل الصفحات", "شكوى لفتح لوحة الموظف في فحص كل الصفحات.")
+    status, body = call("PUT", f"/api/v1/complaints/{body['complaint_id']}/assignment",
+                        {"assigned_employee_account_id": billing}, token=admin)
+    assert status == 204, (status, body)
 
 
 def main() -> None:
     results = CheckResults("all pages")
     SHOT_DIRECTORY.mkdir(parents=True, exist_ok=True)
-    results.run("a complaint is submitted by the customer (data for the panels)", complaint_for_the_panels)
+    results.run("a complaint is assigned to the billing employee (data for his panel)", complaint_for_the_employee)
     addresses_of: dict[str, list[str]] = {}
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -250,9 +255,8 @@ def main() -> None:
                         visit_all(page, watcher, mode, addresses_of[role], role)
                         if width < 600:
                             phone_menu_lists(page, len([a for a in addresses_of[role] if a not in ("/my-complaints/new", "/my-profile", "/workspace/profile")]))
-                        if role != "employee":
-                            open_first_complaint(page, watcher, mode,
-                                                 "/my-complaints" if role == "customer" else "/workspace/complaints", role)
+                        open_first_complaint(page, watcher, mode,
+                                             "/my-complaints" if role == "customer" else "/workspace/complaints", role)
                     finally:
                         if switched:
                             try:
@@ -260,7 +264,7 @@ def main() -> None:
                             except Exception as error:  # noqa: BLE001
                                 print(f"    ! could not switch {role} back to Arabic: {error}", flush=True)
                         context.close()
-                results.run(f"{role} pages{'' if role == 'employee' else ' and complaint panel'} — {mode}", role_pages)
+                results.run(f"{role} pages and complaint panel — {mode}", role_pages)
 
         browser.close()
     results.finish()

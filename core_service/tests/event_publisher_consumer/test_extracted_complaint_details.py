@@ -1,9 +1,6 @@
-"""FR-40: the details the analysis extracted are kept with the complaint, and only the staff see them.
+"""FR-40: the details the analysis extracted are kept with the complaint, and only the staff see them."""
 
-Sprint 4 (automatic analysis): the staff's response has no due date or overdue flag until Sprint 5, so it is built
-without the tenant's today.
-"""
-
+from datetime import date
 from uuid import uuid4
 
 from message_broker import AIAnalysisCompleted, ExtractedComplaintDetail
@@ -81,8 +78,8 @@ def test_the_staff_see_the_details_and_the_possible_duplicate_and_the_customer_s
     )
     summary = complaints.find_complaint_summary(complaint.complaint_id)
 
-    staff = complaint_response_for(account_with(AccountType.TENANT_ADMIN), summary)
-    customer = complaint_response_for(account_with(AccountType.CUSTOMER), summary)
+    staff = complaint_response_for(account_with(AccountType.TENANT_ADMIN), summary, date(2026, 12, 9))
+    customer = complaint_response_for(account_with(AccountType.CUSTOMER), summary, date(2026, 12, 9))
 
     assert isinstance(staff, ComplaintForStaffResponse)
     assert [(item.detail_kind, item.detail_text) for item in staff.extracted_complaint_details] == [("amount", "25 دولار")]
@@ -97,6 +94,6 @@ def test_the_staff_see_the_details_and_the_possible_duplicate_and_the_customer_s
 def test_a_complaint_without_details_or_duplicate_shows_none_to_the_staff(complaints) -> None:
     summary = _summary_of(complaints.add_complaint())
 
-    staff = complaint_response_for(account_with(AccountType.TENANT_ADMIN), summary)
+    staff = complaint_response_for(account_with(AccountType.TENANT_ADMIN), summary, date(2026, 12, 9))
 
     assert (staff.extracted_complaint_details, staff.possible_duplicate_of) == (None, None)

@@ -1,6 +1,6 @@
 """`SqlAlchemyComplaintRecordRepository`: implements the interfaces in `complaint_record_repository_protocols.py`."""
 
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy import func, select, text, update
@@ -20,6 +20,7 @@ from core_service.complaint_lifecycle.complaint_listing_criteria import (
 )
 from core_service.complaint_lifecycle.complaint_reference_number import format_reference_number
 from core_service.complaint_lifecycle.complaint_summary import (
+    ComplaintDueDateFacts,
     ComplaintExtractedDetail,
     ComplaintSummary,
     ComplaintVisibilityFacts,
@@ -88,6 +89,30 @@ class SqlAlchemyComplaintRecordRepository:
             complaint_id, department_id=department_id, department_routing_state=department_routing_state
         )
 
+    def lock_current_status(self, complaint_id: UUID) -> ComplaintStatus:
+        return self._locked_column_value(ComplaintRow.status, complaint_id)
+
+    def set_current_status(self, complaint_id: UUID, new_status: ComplaintStatus) -> None:
+        self._update_columns(complaint_id, status=new_status)
+
+    def record_resolution_summary(self, complaint_id: UUID, resolution_summary: str) -> None:
+        self._update_columns(complaint_id, resolution_summary=resolution_summary)
+
+    def assign_employee(self, complaint_id: UUID, employee_account_id: UUID) -> None:
+        self._locked_column_value(ComplaintRow.complaint_id, complaint_id)  # ComplaintNotFound when missing
+        self._update_columns(complaint_id, assigned_employee_account_id=employee_account_id)
+
+    def unassign_employee(self, complaint_id: UUID) -> None:
+        self._update_columns(complaint_id, assigned_employee_account_id=None)
+
+    def count_unclosed_complaints_assigned_to(self, employee_account_id: UUID) -> int:
+        return self._session.scalar(
+            select(func.count()).select_from(ComplaintRow).where(
+                ComplaintRow.assigned_employee_account_id == employee_account_id,
+                ComplaintRow.status != ComplaintStatus.CLOSED,
+            )
+        )
+
     def find_complaint_visibility_facts(self, complaint_id: UUID) -> ComplaintVisibilityFacts | None:
         row = self._session.execute(
             select(ComplaintRow.customer_account_id, ComplaintRow.assigned_employee_account_id).where(
@@ -112,6 +137,21 @@ class SqlAlchemyComplaintRecordRepository:
             _listing_query(conditions, criteria).offset(criteria.first_row_index).limit(COMPLAINT_LISTING_PAGE_SIZE)
         )
         return ComplaintListingPage(self._summaries_of(self._session.scalars(page_query)), total_count, criteria.page_number)
+
+    def lock_complaint_due_date(self, complaint_id: UUID) -> ComplaintDueDateFacts:
+        due_date, set_manually, submitted_at = self._session.execute(
+            select(ComplaintRow.due_date, ComplaintRow.due_date_set_manually, ComplaintRow.submitted_at)
+            .where(ComplaintRow.complaint_id == complaint_id)
+            .with_for_update()
+        ).one()
+        return ComplaintDueDateFacts(due_date, set_manually, submitted_at)
+
+    def write_complaint_due_date(self, complaint_id: UUID, due_date: date | None, set_manually: bool) -> None:
+        self._session.execute(
+            update(ComplaintRow)
+            .where(ComplaintRow.complaint_id == complaint_id)
+            .values(due_date=due_date, due_date_set_manually=set_manually)
+        )
 
     def find_complaint_summary(self, complaint_id: UUID) -> ComplaintSummary | None:
         row = self._session.get(ComplaintRow, complaint_id)
