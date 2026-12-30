@@ -1,9 +1,9 @@
 """The Sprint 1 demo video (scenes 0-16) on the running system, in Arabic, with Playwright, plus the field validation
 and the initial logo, and the Sprint 2 pages that open from it.
 
-Sprint 2 (platform administration and tenant setup): the platform log (S7) returns with Sprint 6, and the tenant-admin
-pages of later sprints (levels, reports, complaints) with theirs; the workspace and the customer area open on my
-profile until the complaints pages return (Sprints 3 and 5). Saves screenshots in work/screenshots/rehearsal. Starts from fresh demo data
+Sprint 3 (complaint submission): the platform log (S7) returns with Sprint 6, and the tenant-admin pages of later
+sprints (levels, reports, complaints) with theirs; the customer area opens on their complaints again, the workspace
+on my profile until the staff's complaints page returns (Sprint 5). Saves screenshots in work/screenshots/rehearsal. Starts from fresh demo data
 (reset_demo_data.py): scene 0 sets up the platform administrator.
 
 Needs: web on http://localhost:5173 (proxying /api to the server), smtp_sink.py writing N.eml files.
@@ -356,7 +356,7 @@ with sync_playwright() as playwright:
         field(users, "كلمة المرور").fill("Ahmad-Demo-2026")
         field(users, "تأكيد كلمة المرور").fill("Ahmad-Demo-2026")
         users.get_by_role("button", name="إنشاء الحساب").click()
-        expect(users.get_by_role("heading", name="ملفي").first).to_be_visible(timeout=15000)
+        expect(users.get_by_role("heading", name="شكاواي").first).to_be_visible(timeout=15000)
         expect(users.get_by_text("أحمد خليل").first).to_be_visible()
     check("S12 customer registers and is logged in", users, scene12)
 
@@ -381,7 +381,7 @@ with sync_playwright() as playwright:
         expect(users.get_by_text("البريد الإلكتروني أو كلمة المرور غير صحيحة.").first).to_be_visible(timeout=10000)
         field(users, "كلمة المرور").fill("Ahmad-New-2026")
         users.get_by_role("button", name="دخول", exact=True).click()
-        expect(users.get_by_role("heading", name="ملفي").first).to_be_visible(timeout=15000)
+        expect(users.get_by_role("heading", name="شكاواي").first).to_be_visible(timeout=15000)
         log_out(users)
     check("S14 change password, the old one is refused", users, scene14)
 

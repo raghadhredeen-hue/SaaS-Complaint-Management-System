@@ -2,8 +2,8 @@
 
 Renaming one breaks the frontend, so this test fails first.
 
-Sprint 2 (platform administration and tenant setup): the routes of Sprints 1 and 2 only. The other routes, and the
-two shapes of a status transition, return with their sprints (3 to 6).
+Sprint 3 (complaint submission): the routes of Sprints 1 to 3 only. The other routes, and the two shapes of a
+status transition, return with their sprints (4 to 6).
 """
 
 from core_service.tests.http_test_application import AuthenticatedAccountHolder, http_test_application
@@ -46,10 +46,28 @@ EXPECTED_OPERATIONS = {
     ("get", "/api/v1/complaint-types"): ("complaint-types", "list_complaint_types"),
     ("post", "/api/v1/complaint-types"): ("complaint-types", "define_complaint_type"),
     ("patch", "/api/v1/complaint-types/{complaint_type_id}"): ("complaint-types", "revise_complaint_type"),
+    ("get", "/api/v1/complaints"): ("complaints", "list_complaints"),
+    ("post", "/api/v1/complaints"): ("complaints", "submit_complaint"),
+    ("get", "/api/v1/complaint-form"): ("complaint-form", "get_complaint_form"),
+    ("put", "/api/v1/complaint-form"): ("complaint-form", "publish_complaint_form"),
+    ("get", "/api/v1/complaints/{complaint_id}/form-answers"): ("complaint-form", "list_complaint_form_answers"),
     ("put", "/api/v1/tenant/branding"): ("tenant-branding", "set_tenant_brand_color"),
     ("post", "/api/v1/tenant/branding/logo"): ("tenant-branding", "replace_tenant_logo"),
     ("delete", "/api/v1/tenant/branding/logo"): ("tenant-branding", "remove_tenant_logo"),
     ("get", "/api/v1/public/tenants/{tenant_slug}/logos/{logo_id}"): ("tenant-branding", "get_public_tenant_logo"),
+    ("get", "/api/v1/complaint-attachment-rules"): ("complaint-attachments", "get_complaint_attachment_rules"),
+    ("post", "/api/v1/complaints/{complaint_id}/attachments"): ("complaint-attachments", "add_complaint_attachment"),
+    ("get", "/api/v1/complaints/{complaint_id}/attachments"): ("complaint-attachments", "list_complaint_attachments"),
+    ("get", "/api/v1/complaints/{complaint_id}/attachments/{complaint_attachment_id}"): (
+        "complaint-attachments", "download_complaint_attachment",
+    ),
+    ("delete", "/api/v1/complaints/{complaint_id}/attachments/{complaint_attachment_id}"): (
+        "complaint-attachments", "remove_complaint_attachment",
+    ),
+    ("get", "/api/v1/complaints/{complaint_id}"): ("complaints", "get_complaint"),
+    ("get", "/api/v1/complaints/{complaint_id}/status-transitions"): (
+        "complaint-status-transitions", "list_complaint_status_transitions",
+    ),
     ("get", "/api/v1/tenant/profile"): ("tenant-profile", "get_tenant_profile"),
     ("put", "/api/v1/tenant/profile"): ("tenant-profile", "revise_tenant_profile"),
     ("get", "/api/v1/public/tenant-branding"): ("tenant-branding", "get_public_tenant_branding"),

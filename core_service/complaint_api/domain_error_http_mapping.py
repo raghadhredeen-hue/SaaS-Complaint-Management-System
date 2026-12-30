@@ -5,8 +5,9 @@ handler looks up the most specific class in `DOMAIN_ERROR_HTTP_RESPONSES` and
 answers `{"error_code": ..., "details": {...}}`. Invalid bodies get the same
 shape with `request_invalid`, so the frontend reads one format.
 
-Sprint 2 (platform administration and tenant setup): the errors of the account, platform and tenant setup routes,
-the complaint types' included. The errors of the complaint routes return with their sprints (3 to 6).
+Sprint 3 (complaint submission): the errors of the account, platform, tenant setup and complaint submission routes
+(complaint types, form, attachments, the monthly limit and reading a complaint). The errors of the other complaint
+routes return with their sprints (4 to 6).
 """
 
 from http import HTTPStatus
@@ -41,6 +42,21 @@ from core_service.authentication.authentication_domain_errors import (
     RolePermissionCodeNotAssignable,
 )
 from core_service.complaint_api.api_error_codes import ApiErrorCode
+from core_service.complaint_api.complaint_api_domain_errors import (
+    ComplaintAttachmentLimitReached,
+    ComplaintAttachmentNotFound,
+    ComplaintAttachmentRemovalNotAllowed,
+    ComplaintAttachmentTooLarge,
+    ComplaintAttachmentTypeNotAllowed,
+    ComplaintClosedForAttachments,
+    ComplaintFormAnswersInvalid,
+    ComplaintFormDefinitionInvalid,
+    ComplaintFormVersionOutdated,
+)
+from core_service.complaint_lifecycle.complaint_domain_errors import (
+    ComplaintNotFound,
+    ComplaintStatusTransitionNotAllowed,
+)
 from core_service.domain_rule_violation import DomainRuleViolation
 from core_service.platform_administration.platform_administration_domain_errors import (
     PlatformAlreadySetUp,
@@ -53,6 +69,7 @@ from core_service.platform_administration.platform_administration_domain_errors 
     DefaultSubscriptionPlanCannotBeDeleted,
     SubscriptionPlanInUse,
     ActiveEmployeeAccountLimitReached,
+    TenantMonthlyComplaintLimitReached,
     RejectionReasonInvalid,
 )
 from core_service.tenant_resolver.tenant_resolver_domain_errors import (
@@ -73,6 +90,7 @@ from core_service.tenant_setup.tenant_setup_domain_errors import (
     ComplaintTypeDepartmentNotAssignable,
     ComplaintTypeNameTaken,
     ComplaintTypeNotFound,
+    ComplaintTypeNotSelectable,
     ComplaintTypePriorityLevelNotAssignable,
     DepartmentNameTaken,
     DepartmentNotFound,
@@ -107,6 +125,7 @@ DOMAIN_ERROR_HTTP_RESPONSES: dict[type[DomainRuleViolation], tuple[HTTPStatus, A
     DefaultSubscriptionPlanCannotBeDeleted: (HTTPStatus.CONFLICT, ApiErrorCode.DEFAULT_SUBSCRIPTION_PLAN_CANNOT_BE_DELETED),
     SubscriptionPlanInUse: (HTTPStatus.CONFLICT, ApiErrorCode.SUBSCRIPTION_PLAN_IN_USE),
     ActiveEmployeeAccountLimitReached: (HTTPStatus.CONFLICT, ApiErrorCode.ACTIVE_EMPLOYEE_ACCOUNT_LIMIT_REACHED),
+    TenantMonthlyComplaintLimitReached: (HTTPStatus.CONFLICT, ApiErrorCode.TENANT_MONTHLY_COMPLAINT_LIMIT_REACHED),
     TenantTimeZoneUnknown: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.TENANT_TIME_ZONE_UNKNOWN),
     TenantBrandColorInvalid: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.TENANT_BRAND_COLOR_INVALID),
     TenantBrandColorTooLight: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.TENANT_BRAND_COLOR_TOO_LIGHT),
@@ -126,6 +145,21 @@ DOMAIN_ERROR_HTTP_RESPONSES: dict[type[DomainRuleViolation], tuple[HTTPStatus, A
         HTTPStatus.UNPROCESSABLE_ENTITY,
         ApiErrorCode.COMPLAINT_TYPE_PRIORITY_LEVEL_NOT_ASSIGNABLE,
     ),
+    ComplaintTypeNotSelectable: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.COMPLAINT_TYPE_NOT_SELECTABLE),
+    ComplaintNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.COMPLAINT_NOT_FOUND),
+    ComplaintAttachmentNotFound: (HTTPStatus.NOT_FOUND, ApiErrorCode.COMPLAINT_ATTACHMENT_NOT_FOUND),
+    ComplaintAttachmentTypeNotAllowed: (
+        HTTPStatus.UNSUPPORTED_MEDIA_TYPE, ApiErrorCode.COMPLAINT_ATTACHMENT_TYPE_NOT_ALLOWED
+    ),
+    ComplaintAttachmentTooLarge: (HTTPStatus.REQUEST_ENTITY_TOO_LARGE, ApiErrorCode.COMPLAINT_ATTACHMENT_TOO_LARGE),
+    ComplaintAttachmentLimitReached: (HTTPStatus.CONFLICT, ApiErrorCode.COMPLAINT_ATTACHMENT_LIMIT_REACHED),
+    ComplaintClosedForAttachments: (HTTPStatus.CONFLICT, ApiErrorCode.COMPLAINT_CLOSED_FOR_ATTACHMENTS),
+    ComplaintAttachmentRemovalNotAllowed: (
+        HTTPStatus.FORBIDDEN, ApiErrorCode.COMPLAINT_ATTACHMENT_REMOVAL_NOT_ALLOWED
+    ),
+    ComplaintFormDefinitionInvalid: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.COMPLAINT_FORM_DEFINITION_INVALID),
+    ComplaintFormVersionOutdated: (HTTPStatus.CONFLICT, ApiErrorCode.COMPLAINT_FORM_VERSION_OUTDATED),
+    ComplaintFormAnswersInvalid: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.COMPLAINT_FORM_ANSWERS_INVALID),
     AccountIsNotAnActiveTenantEmployee: (
         HTTPStatus.UNPROCESSABLE_ENTITY,
         ApiErrorCode.ACCOUNT_IS_NOT_AN_ACTIVE_TENANT_EMPLOYEE,
@@ -139,6 +173,7 @@ DOMAIN_ERROR_HTTP_RESPONSES: dict[type[DomainRuleViolation], tuple[HTTPStatus, A
     RolePermissionCodeNotAssignable: (HTTPStatus.UNPROCESSABLE_ENTITY, ApiErrorCode.ROLE_PERMISSION_CODE_NOT_ASSIGNABLE),
     DefaultRoleCannotBeDeleted: (HTTPStatus.CONFLICT, ApiErrorCode.DEFAULT_ROLE_CANNOT_BE_DELETED),
     RoleHasEmployees: (HTTPStatus.CONFLICT, ApiErrorCode.ROLE_HAS_EMPLOYEES),
+    ComplaintStatusTransitionNotAllowed: (HTTPStatus.CONFLICT, ApiErrorCode.COMPLAINT_STATUS_TRANSITION_NOT_ALLOWED),
 }
 
 

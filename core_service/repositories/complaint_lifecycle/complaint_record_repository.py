@@ -1,1 +1,139 @@
-# مؤجل إلى Sprint 5 (معالجة الشكوى): الإسناد وتغيير الحالة والحل (FR-15 إلى FR-19). لا منطق فيه في Sprint 1 (إدارة الحسابات).
+"""`SqlAlchemyComplaintRecordRepository`: implements the interfaces in `complaint_record_repository_protocols.py`."""
+
+from uuid import UUID
+
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
+
+from core_service.complaint_lifecycle.complaint_enums import (
+    ComplaintStatus,
+    DepartmentRoutingState,
+    PriorityAssignmentState,
+)
+from core_service.complaint_lifecycle.complaint_listing_criteria import (
+    COMPLAINT_LISTING_PAGE_SIZE,
+    ComplaintListingCriteria,
+    ComplaintListingOrder,
+    ComplaintListingPage,
+)
+from core_service.complaint_lifecycle.complaint_reference_number import format_reference_number
+from core_service.complaint_lifecycle.complaint_summary import (
+    ComplaintExtractedDetail,
+    ComplaintSummary,
+    ComplaintVisibilityFacts,
+    NewComplaint,
+    PossibleDuplicateOf,
+)
+from core_service.repositories.complaint_lifecycle.complaint_tables import ComplaintRow
+
+
+class SqlAlchemyComplaintRecordRepository:
+    def __init__(self, tenant_database_session: Session) -> None:
+        self._session = tenant_database_session
+
+    def allocate_reference_number(self) -> str:
+        return format_reference_number(
+            self._session.execute(text("SELECT nextval('complaint_reference_number_sequence')")).scalar_one()
+        )
+
+    def add_new_complaint(self, new_complaint: NewComplaint) -> None:
+        self._session.add(
+            ComplaintRow(
+                complaint_id=new_complaint.complaint_id,
+                reference_number=new_complaint.reference_number,
+                customer_account_id=new_complaint.customer_account_id,
+                complaint_title=new_complaint.complaint_title,
+                complaint_description=new_complaint.complaint_description,
+                complaint_type_id=new_complaint.complaint_type_id,
+                status=ComplaintStatus.NEW,
+                department_routing_state=DepartmentRoutingState.AWAITING_ANALYSIS,
+                priority_assignment_state=PriorityAssignmentState.AWAITING_ANALYSIS,
+            )
+        )
+        self._session.flush()
+
+    def find_complaint_visibility_facts(self, complaint_id: UUID) -> ComplaintVisibilityFacts | None:
+        row = self._session.execute(
+            select(ComplaintRow.customer_account_id, ComplaintRow.assigned_employee_account_id).where(
+                ComplaintRow.complaint_id == complaint_id
+            )
+        ).first()
+        return (
+            ComplaintVisibilityFacts(complaint_id, row.customer_account_id, row.assigned_employee_account_id)
+            if row
+            else None
+        )
+
+    def list_complaint_summaries(self, visibility_scope, criteria: ComplaintListingCriteria) -> ComplaintListingPage:
+        """`visibility_scope` is a `ComplaintVisibilityScope`; its rule is translated here into SQL, field by field.
+
+        The count and the page come from the same conditions. Sprint 3: the criteria give the order and the page only;
+        search and filters narrow the conditions from Sprint 6 (FR-20, FR-21).
+        """
+        conditions = complaint_visibility_conditions(visibility_scope)
+        total_count = self._session.scalar(select(func.count()).select_from(ComplaintRow).where(*conditions))
+        page_query = (
+            _listing_query(conditions, criteria).offset(criteria.first_row_index).limit(COMPLAINT_LISTING_PAGE_SIZE)
+        )
+        return ComplaintListingPage(self._summaries_of(self._session.scalars(page_query)), total_count, criteria.page_number)
+
+    def find_complaint_summary(self, complaint_id: UUID) -> ComplaintSummary | None:
+        row = self._session.get(ComplaintRow, complaint_id)
+        return self._summaries_of([row])[0] if row is not None else None
+
+    def _summaries_of(self, rows) -> list[ComplaintSummary]:
+        """The rows as summaries, with the reference numbers of their possible duplicates read in one query."""
+        rows = list(rows)
+        original_ids = {row.possible_duplicate_of_complaint_id for row in rows} - {None}
+        reference_numbers = {
+            original_id: reference_number
+            for original_id, reference_number in self._session.execute(
+                select(ComplaintRow.complaint_id, ComplaintRow.reference_number).where(ComplaintRow.complaint_id.in_(original_ids))
+            )
+        } if original_ids else {}
+        return [_summary_from_row(row, reference_numbers) for row in rows]
+
+
+def _summary_from_row(row: ComplaintRow, reference_numbers: dict[UUID, str]) -> ComplaintSummary:
+    original_id = row.possible_duplicate_of_complaint_id
+    return ComplaintSummary(
+        complaint_id=row.complaint_id,
+        reference_number=row.reference_number,
+        customer_account_id=row.customer_account_id,
+        complaint_title=row.complaint_title,
+        complaint_description=row.complaint_description,
+        status=row.status,
+        department_routing_state=row.department_routing_state,
+        department_id=row.department_id,
+        priority_assignment_state=row.priority_assignment_state,
+        priority_level_id=row.priority_level_id,
+        resolution_summary=row.resolution_summary,
+        submitted_at=row.submitted_at,
+        assigned_employee_account_id=row.assigned_employee_account_id,
+        due_date=row.due_date,
+        extracted_complaint_details=None if row.extracted_complaint_details is None else tuple(
+            ComplaintExtractedDetail(item["detail_kind"], item["detail_text"]) for item in row.extracted_complaint_details
+        ),
+        possible_duplicate_of=(
+            PossibleDuplicateOf(original_id, reference_numbers[original_id]) if original_id in reference_numbers else None
+        ),
+        complaint_type_id=row.complaint_type_id,
+    )
+
+
+def _listing_query(conditions: list, criteria: ComplaintListingCriteria):
+    newest_first = criteria.order is ComplaintListingOrder.NEWEST_FIRST
+    return select(ComplaintRow).where(*conditions).order_by(
+        ComplaintRow.submitted_at.desc() if newest_first else ComplaintRow.submitted_at.asc(),
+        ComplaintRow.reference_number.desc() if newest_first else ComplaintRow.reference_number.asc(),
+    )
+
+
+def complaint_visibility_conditions(visibility_scope) -> list:
+    """The SQL form of a `ComplaintVisibilityScope`; also used by the similar-complaints search (FR-35)."""
+    conditions = []
+    if visibility_scope.customer_account_id is not None:
+        conditions.append(ComplaintRow.customer_account_id == visibility_scope.customer_account_id)
+    if visibility_scope.assigned_employee_account_id is not None:
+        conditions.append(ComplaintRow.assigned_employee_account_id == visibility_scope.assigned_employee_account_id)
+    return conditions

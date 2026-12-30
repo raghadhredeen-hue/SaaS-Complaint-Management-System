@@ -9,10 +9,8 @@
    sets their password.
 5. A provisioning that fails while adding the first accounts drops the new database again.
 
-Sprint 2 (platform administration and tenant setup): reading the platform log, which these tests also checked,
-returns with the logs (Sprint 6); its entries are still written. The dashboard's count of submitted complaints on
-real databases returns with complaint submission (Sprint 3); the dashboard is tested in memory
-(`test_platform_dashboard_query.py`).
+Sprint 3 (complaint submission): reading the platform log, which these tests also checked, returns with the logs
+(Sprint 6); its entries are still written.
 """
 
 from uuid import uuid4
@@ -39,7 +37,9 @@ def platform(postgresql_test_cluster):
         postgresql_admin_url=postgresql_test_cluster.admin_url,
     )
     suffix = uuid4().hex[:8]
-    application = create_app(settings)
+    from core_service.tests.database_fixtures.document_database import in_memory_document_database
+
+    application = create_app(settings, tenant_document_database=in_memory_document_database())
     with TestClient(application) as client:
         yield {"client": client, "runtime": BackgroundProcessRuntime.from_settings(settings), "suffix": suffix,
                "cluster": postgresql_test_cluster}
@@ -301,6 +301,49 @@ def test_a_rejected_registration_frees_its_address_and_database_and_its_email_is
     send_due_platform_email_notifications(platform["runtime"], RecordingSender())
     assert ("mona@rejected.test", "لم يُقبل طلب تسجيل عيادة جديدة") in sent
     assert client.post("/api/v1/tenant-registrations", json=body).status_code == 201  # the address is free again
+
+
+def test_the_dashboard_counts_complaints_in_each_active_tenant_database(platform) -> None:
+    """FR-03 on real databases: a new active tenant shows with its complaints; a pending one is registered, not active."""
+    client, suffix = platform["client"], platform["suffix"]
+    headers = _super_admin_headers(platform)
+    before = client.get("/api/v1/platform/dashboard", headers=headers).json()
+
+    slug = f"counted-{suffix}"
+    created = client.post("/api/v1/platform/tenants", headers=headers, json={
+        "display_name": "جهة معدودة", "tenant_slug": slug, "tenant_admin_display_name": "سلمى",
+        "tenant_admin_email": "salma@counted.test", "tenant_admin_preferred_language": "ar"})
+    _forget_database_at_the_end(platform, slug)
+    assert created.status_code == 201, created.text
+    pending_slug = f"waiting-{suffix}"
+    registered = client.post("/api/v1/tenant-registrations", json={
+        "display_name": "جهة منتظرة", "tenant_slug": pending_slug, "tenant_admin_display_name": "رامي",
+        "tenant_admin_email": "rami@waiting.test", "password": "waiting-pass-1", "tenant_admin_preferred_language": "ar"})
+    _forget_database_at_the_end(platform, pending_slug)
+    assert registered.status_code == 201, registered.text
+
+    tenant_headers = {"X-Tenant-Slug": slug}
+    customer = client.post("/api/v1/customer-registrations", headers=tenant_headers, json={
+        "display_name": "زبون", "email": "customer@counted.test", "password": "customer-pass-1", "preferred_language": "ar"})
+    assert customer.status_code == 201, customer.text
+    customer_headers = {**tenant_headers, "Authorization": f"Bearer {customer.json()['access_token']}"}
+    for title in ("انقطاع الخدمة", "فاتورة مكررة"):
+        submitted = client.post("/api/v1/complaints", headers=customer_headers,
+                                json={"complaint_title": title, "complaint_description": f"{title} منذ يومين."})
+        assert submitted.status_code == 201, submitted.text
+
+    after = client.get("/api/v1/platform/dashboard", headers=headers)
+
+    assert after.status_code == 200, after.text
+    body = after.json()
+    assert body["registered_tenant_count"] == before["registered_tenant_count"] + 2
+    assert body["active_tenant_count"] == before["active_tenant_count"] + 1
+    assert body["complaint_count"] == before["complaint_count"] + 2
+    row = next(item for item in body["active_tenants"] if item["tenant_slug"] == slug)
+    assert (row["display_name"], row["complaint_count"], row["subscription_plan_id"]) == (
+        "جهة معدودة", 2, created.json()["subscription_plan_id"])
+    assert all(item["tenant_slug"] != pending_slug for item in body["active_tenants"])
+    assert body["complaint_count"] == sum(item["complaint_count"] for item in body["active_tenants"])
 
 
 def test_a_third_organization_from_one_address_in_an_hour_is_refused(platform) -> None:

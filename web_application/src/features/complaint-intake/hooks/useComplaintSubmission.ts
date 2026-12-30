@@ -1,2 +1,12 @@
-// مؤجل إلى Sprint 3 (تقديم الشكوى): تقديم الشكوى ونموذجها ومرفقاتها (FR-09، FR-10، FR-30). لا منطق فيه في Sprint 1 (إدارة الحسابات).
-export {};
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { ComplaintsService, type ComplaintSubmissionRequest } from "../../../api-client/generated";
+
+/** Data only (SRP): the customer submits a complaint (FR-10). */
+export function useComplaintSubmission() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (requestBody: ComplaintSubmissionRequest) => ComplaintsService.submitComplaint({ requestBody }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["complaints"] }),
+  });
+}

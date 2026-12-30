@@ -261,7 +261,7 @@ def test_an_employee_past_the_plan_limit_is_refused_and_nothing_is_added() -> No
     bench.management = EmployeeAccountManagement(
         bench.accounts, bench.accounts, bench.accounts, bench.departments, bench.roles, bench.invitation_tokens,
         DomainEventDispatcher(DomainEventSubscriptions()), _set_password_url,
-        subscription_limit_enforcement=SubscriptionLimitEnforcement(CountingCounter(employees=3)),
+        subscription_limit_enforcement=SubscriptionLimitEnforcement(CountingCounter(employees=3), lambda: "Asia/Damascus"),
         plan_limit=SubscriptionPlanLimit(3, None),
     )
     accounts_before = len(bench.accounts.accounts)

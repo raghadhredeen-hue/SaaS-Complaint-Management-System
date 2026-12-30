@@ -1,1 +1,36 @@
-/* مؤجل إلى Sprint 5 (معالجة الشكوى): معالجة الشكوى (FR-15 إلى FR-19، FR-34، FR-39). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+/* One tone per status, from the semantic colors: new = info, in progress = warning, resolved = success, closed = neutral. */
+.badge {
+  display: inline-block;
+  padding-block: 2px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-label);
+  white-space: nowrap;
+}
+
+.info {
+  background-color: var(--info-background);
+  color: var(--info-foreground);
+}
+
+.warning {
+  background-color: var(--warning-background);
+  color: var(--warning-foreground);
+}
+
+.success {
+  background-color: var(--success-background);
+  color: var(--success-foreground);
+}
+
+.neutral {
+  background-color: var(--neutral-background);
+  color: var(--neutral-foreground);
+}
+
+/* Past its due date and still open (FR-34): the one badge in the danger tone. */
+.danger {
+  background-color: var(--danger-background);
+  color: var(--danger-foreground);
+}

@@ -1,7 +1,7 @@
-# Complaint System — Sprint 2: إدارة المنصة وإعداد الجهة
+# Complaint System — Sprint 3: تقديم الشكوى
 
-هذا الفرع (`sprint-2-platform-and-tenant-setup`) مبني فوق فرع Sprint 1 (`account-management`)، ويحمل كود
-Sprint 1 وSprint 2 من المشروع الكامل. المعمارية كما هي: كل مجلد وكل ملف باقٍ في مكانه، وما يخص الـ Sprints التالية بقي
+هذا الفرع (`sprint-3-complaint-submission`) مبني فوق فرع Sprint 2 (`sprint-2-platform-and-tenant-setup`)، ويحمل كود
+Sprint 1 وSprint 2 وSprint 3 من المشروع الكامل. المعمارية كما هي: كل مجلد وكل ملف باقٍ في مكانه، وما يخص الـ Sprints التالية بقي
 ملفًا يحمل سطرًا واحدًا يذكر الـ Sprint الذي يعود فيه، بلا منطق. مخطط قاعدة البيانات كامل (كل الـ migrations وكل ملفات
 `*_tables.py`).
 
@@ -11,6 +11,12 @@ Sprint 1 وSprint 2 من المشروع الكامل. المعمارية كما 
 
 | المتطلب | ما يعمل |
 |---|---|
+| **Sprint 3** | |
+| FR-09 | نموذج الشكوى الديناميكي: يضيف مدير الجهة الحقول (نص، رقم، تاريخ…) وينشرها، وتُحفظ نسخ النموذج والإجابات في MongoDB |
+| FR-10 | تقديم الشكوى: العنوان والتفاصيل والتصنيف الاختياري وحقول النموذج المنشور، ورقم مرجعي للعميل |
+| FR-30 | المرفقات: JPG وPNG وPDF وDOCX وXLSX، حتى 5 ملفات بحجم 10MB لكل منها، يحذفها رافعها وحده قبل الإغلاق |
+| FR-37 | شكاواي: قائمة العميل بالحالة وتاريخ التقديم، والشكوى في مكانها من القائمة بنصها وإجاباتها وملفاتها ومسارها الزمني |
+| FR-02 | حد الشكاوى الشهري في الخطة: تُرفض الشكوى بعده، بحسب شهر الجهة في منطقتها الزمنية |
 | **Sprint 2** | |
 | FR-03 | لوحة المنصة: عدد الجهات المسجلة والنشطة، وشكاوى كل جهة نشطة |
 | FR-02 | خطط الاشتراك: التعريف والتعديل والحذف والخطة الافتراضية، وحدّا الموظفين النشطين والشكاوى الشهرية (حد الشكاوى يُطبَّق من Sprint 3) |
@@ -28,27 +34,30 @@ Sprint 1 وSprint 2 من المشروع الكامل. المعمارية كما 
 | FR-07 | الأدوار والصلاحيات |
 | FR-01 | حسابات الجهات لدى مدير المنصة: التهيئة الأولى، والإنشاء، والموافقة على طلبات التسجيل ورفضها، والتعليق وإعادة التفعيل |
 
-ما يحتاجه الفرع من الـ Sprints التالية بقي بالقدر الذي يستعمله فقط: مستويات الأولوية الافتراضية (عالية، متوسطة، منخفضة)
-تُزرع عند إنشاء الجهة وتُقرأ في نموذج التصنيف، لأن كل تصنيف يحمل مستوى أولوية (صفحة إدارة المستويات في Sprint 4)؛
-وصندوق البريد الصادر ومُرحِّله؛ وتسجيل أحداث حسابات الموظفين وملف الجهة وهويتها في سجل التدقيق وسجل المنصة (صفحتا
-السجلين في Sprint 6).
+ما يحتاجه الفرع من الـ Sprints التالية بقي بالقدر الذي يستعمله فقط: أول سطر في المسار الزمني لكل شكوى (`null → new`) من
+تتبع الحالة (Sprint 5)، وقراءة العميل لهذا المسار؛ ومستويات الأولوية الافتراضية التي تُزرع عند إنشاء الجهة وتُقرأ في نموذج
+التصنيف (صفحة إدارة المستويات في Sprint 4)؛ وصندوق البريد الصادر ومُرحِّله؛ وتسجيل أحداث حسابات الموظفين وملف الجهة
+وهويتها ومرفقات الشكاوى في سجل التدقيق وسجل المنصة (صفحتا السجلين في Sprint 6).
 
 ## ما أُجّل
 
 | Sprint | المحور |
 |---|---|
-| 3 | تقديم الشكوى: النموذج الديناميكي (MongoDB)، المرفقات، متابعة الزبون لشكاواه، حد الشكاوى الشهري |
 | 4 | التحليل الآلي: `ai_microservice` و`message_broker` (RabbitMQ) و`department-classifier-training`، صفحة مستويات الأولوية وإعدادات التحليل، الأولوية والتوجيه الآليان، تفويض الأولوية، الشكاوى المتشابهة |
-| 5 | معالجة الشكوى: الإسناد وتغيير الحالة والحل، التعليقات الداخلية، المواعيد النهائية، التصعيد |
-| 6 | الإشعارات والتقييم والتقارير: بريد الشكاوى، تقييم الحل، البحث والتصفية، التقارير، التصدير، صفحتا سجل التدقيق وسجل المنصة |
+| 5 | معالجة الشكوى: صفحة شكاوى الطاقم ولوحتها، الإسناد وتغيير الحالة والحل، التعليقات الداخلية، المواعيد النهائية، التصعيد |
+| 6 | الإشعارات والتقييم والتقارير: بريد الشكاوى (التأكيد للعميل، وشكوى جديدة لمدير الجهة، وبلوغ الحد الشهري)، تقييم الحل، البحث والتصفية، التقارير، التصدير، صفحتا سجل التدقيق وسجل المنصة |
 
-لا توجد شكاوى قبل Sprint 3: لوحة المنصة تعرض صفرًا من الشكاوى، وتعطيل الموظف يعدّ صفرًا من الشكاوى المسندة إليه غير المغلقة
-(`NoUnclosedAssignedComplaintsUntilSprint5` في `core_service/authentication/authentication_dependencies.py`). القاعدة
-نفسها ورفضها باقيان ومختبَران. `tenant_specific_services` نقطة توسعة مستقبلية.
+حتى Sprint 4 تبقى الشكوى «جديدة» وقسمها وأولويتها «بانتظار التحليل». قراءة الشكاوى في Sprint 3 للعميل وحده
+(`GET /complaints` و`GET /complaints/{complaint_id}` و`GET /complaints/{complaint_id}/status-transitions`)، والطاقم
+يتلقى 403 عليها حتى تعود قراءته مع صفحة الشكاوى في Sprint 5. مسارات المرفقات وإجابات النموذج كما في المشروع الكامل: يصل
+إليها كل أطراف الشكوى (العميل صاحبها ومدير الجهة). لا شكوى مسندة إلى موظف قبل Sprint 5، فتعطيل الموظف يعدّ صفرًا من
+الشكاوى المسندة إليه غير المغلقة (`NoUnclosedAssignedComplaintsUntilSprint5` في
+`core_service/authentication/authentication_dependencies.py`)، والقاعدة نفسها ورفضها باقيان ومختبَران.
+`tenant_specific_services` نقطة توسعة مستقبلية.
 
 ## التشغيل محليًا
 
-يحتاج Python 3.12 أو أحدث، وNode 20 أو أحدث، وPostgreSQL. لا يحتاج الفرع إلى RabbitMQ ولا إلى MongoDB.
+يحتاج Python 3.12 أو أحدث، وNode 20 أو أحدث، وPostgreSQL، وMongoDB لنموذج الشكوى. لا يحتاج الفرع إلى RabbitMQ.
 
 ```bash
 pip install -e message_broker -e connection_pooler -e database_middleware -e "core_service[test]"
@@ -58,6 +67,7 @@ export DIRECTORY_DATABASE_URL="postgresql+psycopg://postgres@localhost/complaint
 export TENANT_DATABASE_URL_TEMPLATE="postgresql+psycopg://postgres@localhost/{database_name}"
 export POSTGRESQL_ADMIN_URL="postgresql+psycopg://postgres@localhost/postgres"
 export ACCESS_TOKEN_SIGNING_KEY="a-local-key-of-at-least-32-characters"
+export DOCUMENT_DATABASE_URL="mongodb://localhost:27017"   # نموذج الشكوى وإجاباته (FR-09)
 
 make migrate-all-tenant-databases   # قاعدة الدليل ثم كل قاعدة جهة
 make seed-demo-tenants              # جهات deployment/demo_tenants.yaml (يمكن إعادته بأمان)
@@ -116,6 +126,14 @@ SMTP_HOST=localhost SMTP_PORT=1025 python -m core_service.email_notification_del
 | `GET` `POST` | `/platform/subscription-plans` | subscription-plans |
 | `PATCH` `DELETE` | `/platform/subscription-plans/{subscription_plan_id}` | subscription-plans |
 | `POST` | `/tenant-registrations` | tenant-registrations |
+| `GET` `POST` | `/complaints` | complaints |
+| `GET` | `/complaints/{complaint_id}` | complaints |
+| `GET` `PUT` | `/complaint-form` | complaint-form |
+| `GET` | `/complaints/{complaint_id}/form-answers` | complaint-form |
+| `GET` | `/complaint-attachment-rules` | complaint-attachments |
+| `GET` `POST` | `/complaints/{complaint_id}/attachments` | complaint-attachments |
+| `GET` `DELETE` | `/complaints/{complaint_id}/attachments/{complaint_attachment_id}` | complaint-attachments |
+| `GET` | `/complaints/{complaint_id}/status-transitions` | complaint-status-transitions |
 
 ## الاختبارات
 

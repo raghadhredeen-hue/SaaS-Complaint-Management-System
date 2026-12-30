@@ -1,5 +1,8 @@
 """FastAPI dependencies that give routes the `AuthenticatedAccount` and check what it may do.
 
+`require_complaint_visible_to_account` applies `complaint_visibility_scope.py` to the
+`{complaint_id}` of the path, before any action on that complaint.
+
 `get_authenticated_account` verifies the bearer token, then reads the account
 from the tenant database the token names: an inactive account is refused, so is a
 token issued before the account's last password reset (FR-27), and
@@ -9,6 +12,7 @@ employee, those of their role (FR-07) plus the codes the tenant admin delegated 
 """
 
 from collections.abc import Callable
+from uuid import UUID
 
 from fastapi import Depends
 
@@ -19,11 +23,13 @@ from core_service.authentication.authenticated_account import AuthenticatedAccou
 from core_service.authentication.authentication_dependencies import (
     get_account_permission_codes,
     get_active_user_account_reader,
+    get_complaint_visibility_check,
 )
 from core_service.authentication.authentication_domain_errors import (
     AccountLacksPermission,
     AuthenticationRequired,
 )
+from core_service.authentication.complaint_visibility_scope import ComplaintVisibilityCheck
 from core_service.authentication.permission_catalog import PermissionCode
 from core_service.repositories.authentication.user_account_repository_protocols import ActiveUserAccountReader
 
@@ -71,3 +77,12 @@ def require_customer_account(
     if not account.is_customer:
         raise AccountLacksPermission()
     return account
+
+
+def require_complaint_visible_to_account(
+    complaint_id: UUID,
+    account: AuthenticatedAccount = Depends(get_authenticated_account),
+    complaint_visibility_check: ComplaintVisibilityCheck = Depends(get_complaint_visibility_check),
+) -> None:
+    """A complaint outside the account's scope answers 404, exactly like a complaint that does not exist."""
+    complaint_visibility_check.ensure_account_may_view_complaint(account, complaint_id)

@@ -120,7 +120,7 @@ def test_reactivating_is_refused_when_the_plan_is_full() -> None:
 
     bench = Bench(
         employee=replace(EMPLOYEE, is_active=False),
-        limit_enforcement=SubscriptionLimitEnforcement(CountingCounter(employees=3)),
+        limit_enforcement=SubscriptionLimitEnforcement(CountingCounter(employees=3), lambda: "Asia/Damascus"),
         plan_limit=SubscriptionPlanLimit(3, None),
     )
 

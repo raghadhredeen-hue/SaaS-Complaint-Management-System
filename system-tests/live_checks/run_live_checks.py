@@ -4,14 +4,14 @@
 2. Resets the demo data after you type RESET (reset_demo_data.py).
 3. Starts the mail sink, the Core Service, the email delivery and the web server.
 4. Runs the checks in order: rehearsal, search, initial logo, employee activation, the organization's login pages,
-   all pages, workspace flows (the settings and the plans).
+   all pages, workspace flows (the settings, the plans and a customer's complaint).
 5. Stops everything it started and prints a summary. Logs and screenshots stay in work/.
 
 Usage: python run_live_checks.py        (from run_live_checks.bat, which loads local_env.bat first)
 
-Sprint 2 (platform administration and tenant setup): the checks of the Sprint 1 and Sprint 2 pages. The complaint
-part of the workspace flows and the RabbitMQ check return with their sprints (3 to 6, and 4); the Core Service needs
-neither RabbitMQ nor MongoDB.
+Sprint 3 (complaint submission): the checks of the Sprint 1 to 3 pages. The staff's part of the workspace flows and
+the RabbitMQ check return with their sprints (4 to 6, and 4); the Core Service needs no RabbitMQ, and keeps the forms'
+MongoDB in memory (mongomock).
 """
 
 import importlib.util
@@ -44,7 +44,7 @@ CHECKS = (
     ("employee activation (FR-06)", "check_employee_activation.py"),
     ("organization login pages", "check_tenant_login_pages.py"),
     ("all pages (Arabic, dark, English, phone)", "check_all_pages.py"),
-    ("workspace flows (the settings and the plans)", "check_workspace_flows.py"),
+    ("workspace flows (the settings, the plans and a customer's complaint)", "check_workspace_flows.py"),
 )
 REQUIRED_ENVIRONMENT = ("DIRECTORY_DATABASE_URL", "TENANT_DATABASE_URL_TEMPLATE", "POSTGRESQL_ADMIN_URL",
                         "ACCESS_TOKEN_SIGNING_KEY")
@@ -64,7 +64,7 @@ def problems_before_starting() -> list[str]:
         problems.append("لم يُعثر على node (Node.js) في PATH")
     if not VITE.exists():
         problems.append(f"لم يُعثر على {VITE} (شغّل npm ci داخل web_application)")
-    for module, how in (("playwright", "setup_live_checks.bat"),):
+    for module, how in (("playwright", "setup_live_checks.bat"), ("mongomock", "setup_live_checks.bat")):
         if importlib.util.find_spec(module) is None:
             problems.append(f"الحزمة {module} غير مثبّتة في Python هذا ({sys.executable}); شغّل {how}")
     for port, owner in ((CORE_PORT, "Core Service"), (WEB_PORT, "الواجهة"), (SMTP_SINK_PORT, "صندوق البريد التجريبي")):

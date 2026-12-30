@@ -7,10 +7,10 @@ It is the only place that:
 The HTTP application never sends an email: it queues them in the outbox, and
 `email_notification_delivery_entrypoint.py` sends them.
 
-Sprint 2 (platform administration and tenant setup): the routers of Sprint 1 (login, registration, profile,
-password, employees, roles, the platform's organizations) with the platform's dashboard and plans, and the
-organization's profile, look, departments and complaint types. The message broker (Sprint 4), the Document
-Database of the complaint form (Sprint 3) and the complaint routers return with their sprints.
+Sprint 3 (complaint submission): the routers of Sprints 1 and 2 (accounts, the platform's organizations, dashboard
+and plans, the organization's setup) with the complaint form, submission, attachments and the customer's reading of
+their complaints, and the Document Database of the complaint form. The message broker (Sprint 4), the delegations
+(Sprint 4) and the audit log page (Sprint 6) return with their sprints.
 """
 
 import logging
@@ -32,12 +32,20 @@ from core_service.authentication.user_accounts.employee_account_management impor
     EMPLOYEE_INVITATION_LINK_LIFETIME,
 )
 from core_service.authentication.user_accounts.user_account_routes import user_account_router
+from core_service.complaint_api.complaint_api_routes import complaint_api_router
 from core_service.complaint_api.domain_error_http_mapping import register_domain_error_responses
+from core_service.complaint_lifecycle.complaint_lifecycle_routes import complaint_lifecycle_router
+from core_service.complaint_search_and_reporting.complaint_search_and_reporting_routes import (
+    complaint_search_and_reporting_router,
+)
 from core_service.email_delivery.email_template_rendering import EmailTemplateRendering
 from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventSubscriptions
 from core_service.event_publisher_consumer.domain_event_subscriptions import register_every_domain_event_subscriber
 from core_service.notifications_and_audit.audit_log_recording import AuditLogRecorder
 from core_service.repositories.authentication.user_account_repository import SqlAlchemyUserAccountRepository
+from core_service.repositories.dynamic_form_engine.complaint_form_answers_repository import (
+    DocumentComplaintFormAnswersRepository,
+)
 from core_service.repositories.notifications_and_audit.audit_log_repository import SqlAlchemyAuditLogRepository
 from core_service.notifications_and_audit.notification_email_composition import (
     NOTIFICATION_EMAIL_TEMPLATES_DIRECTORY,
@@ -55,6 +63,10 @@ from core_service.repositories.notifications_and_audit.email_notification_delive
 from core_service.repositories.tenant_database_session import DomainEventSubscriptionsFactory, unit_dispatcher_factory
 from core_service.repositories.tenant_setup.tenant_branding_repository import SqlAlchemyTenantBrandingRepository
 from core_service.repositories.tenant_setup.tenant_profile_repository import SqlAlchemyTenantProfileRepository
+from core_service.repositories.dynamic_form_engine.tenant_document_collections import (
+    TenantDocumentDatabase,
+    tenant_document_database_for,
+)
 from core_service.tenant_resolver.resolved_tenant import ResolvedTenant
 from core_service.tenant_file_storage.tenant_file_storage_dependencies import tenant_file_storage_for
 from core_service.tenant_setup.public_tenant_branding import public_tenant_branding_of
@@ -69,6 +81,9 @@ API_ROUTERS: tuple[APIRouter, ...] = (
     user_account_router,
     role_router,
     tenant_setup_router,
+    complaint_api_router,
+    complaint_search_and_reporting_router,
+    complaint_lifecycle_router,
     platform_administration_router,
 )
 
@@ -78,7 +93,11 @@ def include_api_routers(application: FastAPI, routers: Iterable[APIRouter] = API
         application.include_router(router, prefix=API_PREFIX)
 
 
-def domain_event_subscriptions_factory(settings: ApplicationSettings) -> DomainEventSubscriptionsFactory:
+def domain_event_subscriptions_factory(
+    settings: ApplicationSettings,
+    tenant_document_database: TenantDocumentDatabase | None = None,
+) -> DomainEventSubscriptionsFactory:
+    """Without `tenant_document_database` (the processes that submit no complaint) the form answers are not stored."""
     email_template_rendering = EmailTemplateRendering([NOTIFICATION_EMAIL_TEMPLATES_DIRECTORY])
 
     def build_domain_event_subscriptions(session: Session, tenant: ResolvedTenant) -> DomainEventSubscriptions:
@@ -100,6 +119,11 @@ def domain_event_subscriptions_factory(settings: ApplicationSettings) -> DomainE
             profile = SqlAlchemyTenantProfileRepository(session).get_tenant_profile().profile
             return public_tenant_branding_of(profile, tenant.display_name).organization_name_in(language)
 
+        answers_writer = (
+            DocumentComplaintFormAnswersRepository(tenant_document_database.collections_for(tenant.tenant_slug))
+            if tenant_document_database is not None
+            else None
+        )
         return register_every_domain_event_subscriber(
             DomainEventSubscriptions(),
             password_reset_link_notifier=PasswordResetEmailNotifier(queuing),
@@ -116,21 +140,32 @@ def domain_event_subscriptions_factory(settings: ApplicationSettings) -> DomainE
             ),
             audit_log_recorder=AuditLogRecorder(SqlAlchemyAuditLogRepository(session)),
             tenant_file_storage=tenant_file_storage_for(settings, tenant),
+            complaint_form_answers_writer=answers_writer,
         )
 
     return build_domain_event_subscriptions
 
 
-def create_app(settings: ApplicationSettings | None = None) -> FastAPI:
+def create_app(
+    settings: ApplicationSettings | None = None,
+    *,
+    tenant_document_database: TenantDocumentDatabase | None = None,
+) -> FastAPI:
+    """`tenant_document_database` replaces the MongoDB of DOCUMENT_DATABASE_URL (the tests give an in-memory one)."""
     settings = settings or ApplicationSettings.from_environment()
     directory_engine = create_engine(settings.directory_database_url, pool_pre_ping=True)
     connection_pooler = ConnectionPooler(settings.tenant_database_url_template, settings.maximum_open_tenant_engines)
+    document_database = tenant_document_database or tenant_document_database_for(
+        settings.required_document_database_url(), settings.document_database_name
+    )
 
     @asynccontextmanager
     async def lifespan(_application: FastAPI):
         yield
         connection_pooler.dispose_every_engine()
         directory_engine.dispose()
+        if tenant_document_database is None:
+            document_database.database.client.close()
 
     application = FastAPI(title="Complaint Management System - Core Service", version="0.1.0", lifespan=lifespan)
     state = application.state
@@ -142,7 +177,8 @@ def create_app(settings: ApplicationSettings | None = None) -> FastAPI:
     )
     state.directory_session_factory = sessionmaker(directory_engine, expire_on_commit=False)
     state.connection_pooler = connection_pooler
-    state.build_domain_event_subscriptions = domain_event_subscriptions_factory(settings)
+    state.tenant_document_database = document_database
+    state.build_domain_event_subscriptions = domain_event_subscriptions_factory(settings, document_database)
     state.build_unit_dispatcher = unit_dispatcher_factory(state.build_domain_event_subscriptions)
 
     include_api_routers(application)

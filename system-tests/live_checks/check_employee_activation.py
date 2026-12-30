@@ -4,9 +4,9 @@ Usage: python check_employee_activation.py
 
 Changes the plan's limit for one check and puts it back.
 
-Sprint 2 (platform administration and tenant setup): no complaint exists yet, so deactivation counts none and goes
-through. The cases that need complaints (refused while one is hers, the assignment picker, her closed complaint,
-reopening it) and the one that reads the organization audit log (Sprint 6) return with their sprints.
+Sprint 3 (complaint submission): complaints exist but none is assigned before Sprint 5, so deactivation counts none
+and goes through. The cases that need assigned complaints (refused while one is hers, the assignment picker, her closed
+complaint, reopening it) and the one that reads the organization audit log (Sprint 6) return with their sprints.
 """
 
 import email

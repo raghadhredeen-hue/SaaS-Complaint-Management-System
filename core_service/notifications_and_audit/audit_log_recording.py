@@ -12,8 +12,8 @@ action is one more method here and one more line in `subscribe_audit_log_recordi
 The tenant admin's profile form (FR-08) and the employee accounts the tenant admin
 creates and edits (FR-06) are audited the same way, with no complaint.
 
-Sprint 2 (platform administration and tenant setup): the employee accounts, the organization's profile and its
-look. The complaints' entries return with their sprints (3 to 6).
+Sprint 3 (complaint submission): the employee accounts, the organization's profile and its look, and the files
+added to and removed from a complaint (FR-30). The other complaints' entries return with their sprints (4 to 6).
 """
 
 from collections.abc import Callable
@@ -25,6 +25,10 @@ from core_service.authentication.authentication_domain_events import (
     EmployeeAccountDeactivated,
     EmployeeAccountReactivated,
     EmployeeAccountRevised,
+)
+from core_service.complaint_lifecycle.complaint_domain_events import (
+    ComplaintAttachmentAdded,
+    ComplaintAttachmentRemoved,
 )
 from core_service.event_publisher_consumer.domain_event_dispatcher import DomainEventSubscriptions
 from core_service.notifications_and_audit.audit_log_entry import AuditLogAction, AuditLogEntry
@@ -76,6 +80,22 @@ class AuditLogRecorder:
             reactivated.audited_values(),
         )
 
+    def record_attachment_addition(self, added: ComplaintAttachmentAdded) -> None:
+        self._append(
+            added.complaint_id, AuditLogAction.COMPLAINT_ATTACHMENT_ADDED, added.added_by_account_id,
+            {
+                "complaint_attachment_id": str(added.complaint_attachment_id),
+                "file_name": added.file_name,
+                "size_in_bytes": str(added.size_in_bytes),
+            },
+        )
+
+    def record_attachment_removal(self, removed: ComplaintAttachmentRemoved) -> None:
+        self._append(
+            removed.complaint_id, AuditLogAction.COMPLAINT_ATTACHMENT_REMOVED, removed.removed_by_account_id,
+            {"complaint_attachment_id": str(removed.complaint_attachment_id), "file_name": removed.file_name},
+        )
+
     def _append(
         self,
         complaint_id: UUID | None,
@@ -95,3 +115,5 @@ def subscribe_audit_log_recording(subscriptions: DomainEventSubscriptions, recor
     subscriptions.subscribe_in_transaction(EmployeeAccountRevised, recorder.record_employee_account_revision)
     subscriptions.subscribe_in_transaction(EmployeeAccountDeactivated, recorder.record_employee_account_deactivation)
     subscriptions.subscribe_in_transaction(EmployeeAccountReactivated, recorder.record_employee_account_reactivation)
+    subscriptions.subscribe_in_transaction(ComplaintAttachmentAdded, recorder.record_attachment_addition)
+    subscriptions.subscribe_in_transaction(ComplaintAttachmentRemoved, recorder.record_attachment_removal)

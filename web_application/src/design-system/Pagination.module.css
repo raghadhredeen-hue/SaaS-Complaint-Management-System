@@ -1,1 +1,63 @@
-/* مؤجل إلى Sprint 3 (تقديم الشكوى): تقسيم قائمة شكاوى الزبون إلى صفحات (FR-37). لا منطق فيه في Sprint 1 (إدارة الحسابات). */
+/* Under a list card: the range shown at the start, the page buttons at the end. */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-label);
+}
+
+.range {
+  margin-inline-end: auto;
+}
+
+.position {
+  flex: 1;
+  text-align: center;
+}
+
+.pageButton {
+  display: grid;
+  place-items: center;
+  min-width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pageButton:hover:not(:disabled) {
+  background-color: var(--muted);
+}
+
+.pageButton[aria-current="page"] {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.pageButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gap {
+  padding-inline: var(--space-1);
+}
+
+@media (pointer: coarse) {
+  .pageButton {
+    min-width: var(--touch-target-size);
+    height: var(--touch-target-size);
+  }
+}

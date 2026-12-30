@@ -27,9 +27,9 @@ export function RequirePermission({ permissionCode, children }: { permissionCode
   return permissions.has(permissionCode) ? <>{children}</> : <Navigate to="/workspace/profile" replace />;
 }
 
-/** `/`: each account type has its own home. Sprint 1 (account management): my profile, until the complaints pages return (Sprints 3 and 5). */
+/** `/`: each account type has its own home. Sprint 3 (complaint submission): the customer's complaints; the staff's my profile, until their complaints page returns (Sprint 5). */
 export function HomeForAuthenticatedAccount() {
   const authentication = useStoredAuthentication();
   if (!authentication) return <Navigate to={lastLoginPageAddress()} replace />;
-  return <Navigate to={authentication.account.account_type === AccountType.CUSTOMER ? "/my-profile" : "/workspace/profile"} replace />;
+  return <Navigate to={authentication.account.account_type === AccountType.CUSTOMER ? "/my-complaints" : "/workspace/profile"} replace />;
 }

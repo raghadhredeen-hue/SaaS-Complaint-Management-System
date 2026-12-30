@@ -106,7 +106,7 @@ with sync_playwright() as playwright:
         return run
 
     results.run("4 a customer on the employee tab is refused, then logs in from the customer tab", refused_then_sent(
-        f"/login/{TENANT}/employee", CUSTOMER, "هذا حساب عميل.", "ادخل من تبويب «عميل»", f"/login/{TENANT}", "/my-profile"),
+        f"/login/{TENANT}/employee", CUSTOMER, "هذا حساب عميل.", "ادخل من تبويب «عميل»", f"/login/{TENANT}", "/my-complaints"),
         screenshot_of_failure)
     results.run("5 an employee on the customer tab is refused, then logs in from the employee tab", refused_then_sent(
         f"/login/{TENANT}", EMPLOYEE, "هذا حساب موظف.", "ادخل من تبويب «موظف»", f"/login/{TENANT}/employee", "/workspace"),
@@ -115,11 +115,11 @@ with sync_playwright() as playwright:
         f"/login/{TENANT}/employee", ADMIN, "هذا حساب مدير الجهة.", "ادخل من رابط مدير الجهة", f"/login/{TENANT}/admin",
         "/workspace"), screenshot_of_failure)
     results.run("7 a customer on the admin link is refused, then logs in from the customer tab", refused_then_sent(
-        f"/login/{TENANT}/admin", CUSTOMER, "هذا حساب عميل.", "ادخل من تبويب «عميل»", f"/login/{TENANT}", "/my-profile"),
+        f"/login/{TENANT}/admin", CUSTOMER, "هذا حساب عميل.", "ادخل من تبويب «عميل»", f"/login/{TENANT}", "/my-complaints"),
         screenshot_of_failure)
 
     def logging_out_returns_to_the_page():
-        for start, account, landing in ((f"/login/{TENANT}", CUSTOMER, "/my-profile"),
+        for start, account, landing in ((f"/login/{TENANT}", CUSTOMER, "/my-complaints"),
                                         (f"/login/{TENANT}/employee", EMPLOYEE, "/workspace"),
                                         (f"/login/{TENANT}/admin", ADMIN, "/workspace")):
             page = fresh_page()
